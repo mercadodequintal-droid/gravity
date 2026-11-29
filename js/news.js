@@ -4,6 +4,10 @@
 (function () {
   'use strict';
   const CHANGELOG = [
+    { v: '0.55.1', date: '2026-11-29', items: [
+      { icon: 'minus', t: 'Excluir várias séries', d: 'No treino, segure uma série para selecionar várias e excluir de uma vez (com desfazer).', main: true },
+      { icon: 'download', t: 'Atualização no iPhone mais segura', d: 'A versão nova instala mesmo com a internet instável.' },
+    ] },
     { v: '0.55.0', date: '2026-11-27', items: [
       { icon: 'minus', t: 'Excluir séries', d: 'No treino, deslize a série para a esquerda para excluir (com desfazer). No fim do exercício, escolha se vale só hoje ou fica no plano.', main: true },
       { icon: 'info', t: 'Você escolhe o que compartilhar', d: 'Em Configurações › Seus dados: compartilhar dados de treino e, só se quiser, dados de saúde para ajudar a melhorar o Gravity. Política de Privacidade 1.1.' },

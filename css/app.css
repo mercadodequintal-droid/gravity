@@ -2446,3 +2446,15 @@ body.float-on .screen .content::after, body.float-on .screen .page::after { cont
 .undo-bar button { color: var(--gold-2); font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
 .set-del { visibility: hidden; }
 .set-sw.sw-on .set-del, .set-sw.open .set-del { visibility: visible; }
+
+/* v0.55.1 · selecionar várias séries (segurar) */
+.set-sw.selmode > .set { padding-left: 40px; transition: padding 160ms; }
+.set-sw.selmode > .set * { pointer-events: none; }
+.set-sw.picked > .set { background: linear-gradient(rgba(200,87,75,.14), rgba(200,87,75,.14)), var(--bg); box-shadow: inset 0 0 0 1.5px rgba(200,87,75,.7); }
+.sel-ck { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); z-index: 2; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--text-2); display: grid; place-items: center; color: #fff; pointer-events: none; }
+.set-sw.picked .sel-ck { background: #c8574b; border-color: #c8574b; }
+.sel-bar { position: fixed; left: 12px; right: 12px; bottom: calc(14px + var(--safe-b)); z-index: 55; display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 16px; border-radius: 16px; background: #1e1e21; border: 1px solid var(--line-2); box-shadow: 0 12px 32px rgba(0,0,0,.55); font-size: 13px; color: var(--text); }
+.sel-bar span { flex: 1; }
+.sel-bar button { height: 42px; padding: 0 14px; border-radius: 12px; font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; color: var(--text-2); }
+.sel-bar button.d { background: #c8574b; color: #fff; display: inline-flex; align-items: center; gap: 6px; }
+.sel-bar button.d[disabled] { opacity: .4; }

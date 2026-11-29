@@ -685,7 +685,8 @@
         <div class="stepper"><button data-a="rm" data-set="${x.id}">${icon('minus', 'sm')}</button><div class="val ${sides ? 'uni' : ''}" data-a="rEdit" data-set="${x.id}"><b class="num">${val}</b><small>${sides && !x.rir && !x.target ? 'cada lado' : repSmall}</small></div><button data-a="rp" data-set="${x.id}">${icon('plus', 'sm')}</button></div>
         ${btn}</div>`;
       // v0.54.1: deslizar a série para a esquerda mostra "Excluir".
-      const wrapped = `<div class="set-sw" data-sw="${x.id}"><button class="set-del" data-a="delSet" data-set="${x.id}">${icon('trash', 'sm')}<span>Excluir</span></button>${row}</div>`;
+      const selOn = selS && selS.item === x.itemId, picked = selOn && selS.ids.has(x.id);
+      const wrapped = `<div class="set-sw ${selOn ? 'selmode' : ''} ${picked ? 'picked' : ''}" data-sw="${x.id}">${selOn ? `<span class="sel-ck">${picked ? icon('check', 'sm') : ''}</span>` : ''}<button class="set-del" data-a="delSet" data-set="${x.id}">${icon('trash', 'sm')}<span>Excluir</span></button>${row}</div>`;
       // Pergunta rápida de esforço logo após concluir (some sozinha).
       const pick = rirFor && x.id === (rirAt || rirFor) ? `<div class="rir-pick"><span>Como foi essa série?</span><div class="rir-opts">${EFFORT.map((f) => `<button data-a="rir" data-set="${rirFor}" data-v="${f.v}"><b>${f.nome}</b><small>${f.desc}</small></button>`).join('')}</div></div>` : '';
       return wrapped + pick;
@@ -792,6 +793,34 @@
       }), 380);
     }
     // Excluir série com "Desfazer" por alguns segundos.
+    // v0.55.1 (item 31): segurar uma série abre o modo de seleção; marca várias e exclui juntas.
+    let selS = null, selBar = null;
+    function selPaint() {
+      if (!selS) { if (selBar) { selBar.remove(); selBar = null; } return; }
+      if (!selBar) { selBar = document.createElement('div'); selBar.className = 'sel-bar'; document.body.appendChild(selBar);
+        selBar.addEventListener('click', (e) => { const b = e.target.closest('[data-sb]'); if (!b) return; if (b.dataset.sb === 'x') selEnd(); else selDelete(); }); }
+      const n = selS.ids.size;
+      selBar.innerHTML = `<span>${n} ${n === 1 ? 'série selecionada' : 'séries selecionadas'}</span><button data-sb="x">Cancelar</button><button data-sb="del" class="d" ${n ? '' : 'disabled'}>${icon('trash', 'sm')}Excluir${n ? ' (' + n + ')' : ''}</button>`;
+    }
+    function selStart(id) {
+      const { x, i } = findSet(id); if (!x) return;
+      selS = { item: x.itemId, i, ids: new Set([id]) }; Native.vibrate(25); updatePage(i); selPaint();
+    }
+    function selToggle(id) { if (!selS) return; if (selS.ids.has(id)) selS.ids.delete(id); else selS.ids.add(id); Native.vibrate(6); updatePage(selS.i); selPaint(); }
+    function selEnd() { const i = selS ? selS.i : null; selS = null; selPaint(); if (i != null) updatePage(i); }
+    function selDelete() {
+      const { s, items } = ctx(), i = selS.i, it = items[i], ids = [...selS.ids];
+      const pick = s.sets.filter((y) => ids.includes(y.id)), mains = s.sets.filter((y) => y.itemId === it.id && !y.sub);
+      if (mains.every((y) => ids.includes(y.id))) { toast('Deixe pelo menos 1 série. Para tirar o exercício todo, use “Pular exercício”.'); return; }
+      const run = () => {
+        const undos = []; pick.slice().reverse().forEach((y) => { if (s.sets.includes(y)) { const u = Store.removeSet(s, y.id); if (u) undos.push(u); } });
+        selS = null; selPaint(); Native.vibrate(15); updatePage(i); Live.tick();
+        undoBar(undos.length === 1 ? '1 série excluída' : pick.length + ' séries excluídas', () => { undos.slice().reverse().forEach((u) => Store.restoreSets(s, u)); updatePage(i); Live.tick(); });
+      };
+      const done = pick.filter((y) => y.done).length;
+      if (done) UI.confirmSheet('Excluir séries feitas?', (done === 1 ? '1 das séries selecionadas já foi marcada como feita.' : done + ' das séries selecionadas já foram marcadas como feitas.') + ' Elas saem deste treino.', 'Excluir', run, true);
+      else run();
+    }
     let undoEl = null, undoT = 0;
     function undoBar(txt, fn) {
       if (undoEl) undoEl.remove(); clearTimeout(undoT);
@@ -816,7 +845,7 @@
     function go(i, smooth) {
       const { items } = ctx();
       i = Math.max(0, Math.min(items.length - 1, i));
-      if (i !== idx) askSets(idx);
+      if (i !== idx) { if (selS) selEnd(); askSets(idx); }
       const pager = def.el.querySelector('.pager');
       pager.scrollTo({ left: i * pager.clientWidth, behavior: smooth === false ? 'auto' : 'smooth' });
       if (i !== idx && Metro.running()) Metro.stop();
@@ -962,8 +991,22 @@
         // v0.54.1: deslizar a série para a esquerda revela "Excluir" (a linha não troca de exercício ao deslizar).
         let sw = null;
         const closeAll = (except) => el.querySelectorAll('.set-sw.open').forEach((w) => { if (w !== except) { w.classList.remove('open'); w.querySelector('.set').style.transform = ''; setTimeout(() => w.classList.remove('sw-on'), 220); } });
+        // segurar ~0,5 s numa série (fora dos botões) abre o modo de seleção; com ele aberto, tocar marca/desmarca
+        let lp = null;
+        const lpClear = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
         pager.addEventListener('pointerdown', (e) => {
-          const w = e.target.closest('.set-sw'); if (!w || e.target.closest('.set-del')) return;
+          const w = e.target.closest('.set-sw'); if (!w || selS || e.target.closest('button, .set-del')) return;
+          lp = { x: e.clientX, y: e.clientY, t: setTimeout(() => { lp = null; w.dataset.justSwiped = '1'; setTimeout(() => { delete w.dataset.justSwiped; }, 400); selStart(w.dataset.sw); }, 480) };
+        });
+        pager.addEventListener('pointermove', (e) => { if (lp && (Math.abs(e.clientX - lp.x) > 8 || Math.abs(e.clientY - lp.y) > 8)) lpClear(); });
+        ['pointerup', 'pointercancel'].forEach((t) => pager.addEventListener(t, lpClear));
+        pager.addEventListener('click', (e) => {
+          if (!selS) return; const w = e.target.closest('.set-sw'); if (!w) return;
+          e.stopPropagation(); e.preventDefault();
+          if (w.classList.contains('selmode') && !w.dataset.justSwiped) selToggle(w.dataset.sw);
+        }, true);
+        pager.addEventListener('pointerdown', (e) => {
+          const w = e.target.closest('.set-sw'); if (!w || e.target.closest('.set-del') || selS) return;
           closeAll(w);
           sw = { w, row: w.querySelector('.set'), x0: e.clientX, y0: e.clientY, dx: 0, on: false, open: w.classList.contains('open') };
         });
@@ -997,7 +1040,7 @@
         clearInterval(elapsedT);
         elapsedT = setInterval(() => { const e = el.querySelector('[data-elapsed]'); const s = Store.session(sid); if (e && s) e.textContent = clock(Store.activeMs(s)); }, 1000);
       },
-      leave() { Metro.stop(); clearInterval(elapsedT); clearTimeout(rirT); Native.keepOn(false); },
+      leave() { selS = null; selPaint(); Metro.stop(); clearInterval(elapsedT); clearTimeout(rirT); Native.keepOn(false); },
       actions: {
         back: pop,
         go: (ds) => go(Number(ds.i)),

@@ -1,14 +1,14 @@
 {
- "versionCode": 77,
- "versionName": "0.55.0",
- "date": "2026-11-27",
- "apk": "download/Gravity-v0.55.0.apk",
+ "versionCode": 78,
+ "versionName": "0.55.1",
+ "date": "2026-11-29",
+ "apk": "download/Gravity-v0.55.1.apk",
  "notes": [
   {
-   "t": "Excluir séries"
+   "t": "Excluir várias séries"
   },
   {
-   "t": "Você escolhe o que compartilhar"
+   "t": "Atualização no iPhone mais segura"
   }
  ]
 }
