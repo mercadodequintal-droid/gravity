@@ -78,6 +78,8 @@
     ['Compartilhar dados de treino', 'compartilhar dados treino painel privacidade', 'dados', 'shareTrain'],
     ['Compartilhar dados de saúde', 'compartilhar saude peso dor privacidade consentimento', 'dados', 'shareHealth'],
     ['Incluir fotos no backup', 'fotos progresso backup copia', 'dados', 'backupPhotos'],
+    ['Borrar as fotos até tocar', 'fotos progresso privacidade borrar esconder', 'dados', 'photoBlur'],
+    ['Esconder as fotos na tela Corpo', 'fotos progresso privacidade esconder ocultar', 'dados', 'photoHide'],
     ['Dados de exemplo', 'exemplo demo teste graficos', 'dados', 'demo'],
     ['Apagar tudo', 'apagar resetar limpar', 'menu', 'reset'],
     ['Perfil', 'perfil nome foto', 'perfil', ''],
@@ -195,6 +197,7 @@
           ${cap('Proteção')}${box(sw('Backup automático semanal', window.Android ? 'Salva toda semana em Downloads/Gravity (guarda os 4 últimos)' : 'Lembra toda semana de salvar o backup', 'autoBackup'))}
           ${cap('Backup')}${box(link('export', 'download', 'Fazer backup', 'Envie para o Drive, WhatsApp ou e-mail', 'export') + link('import', 'upload', 'Restaurar backup', 'Substitui os dados atuais', 'import') + sw('Incluir fotos de progresso no backup', 'O arquivo fica maior. As fotos não vão para a sincronização da conta', 'backupPhotos'))}
 ${cap('Compartilhar com o Gravity')}${box(`<div class="switch-row" data-a="shT" data-row="shareTrain"><div class="grow"><div>Compartilhar dados de treino</div><div class="small muted">Treinos, exercícios, recordes, funções e horários · com a Conta Gravity</div></div><div class="switch ${S().settings.shareTrain !== false ? 'on' : ''}"></div></div><div class="switch-row" data-a="shH" data-row="shareHealth"><div class="grow"><div>Compartilhar dados de saúde</div><div class="small muted">Peso, medidas, dores, fisioterapia, sono e energia, quanto paga · ao desligar, o que foi enviado é apagado</div></div><div class="switch ${S().settings.shareHealth ? 'on' : ''}"></div></div>`)}
+          ${cap('Privacidade das fotos')}${box(sw('Borrar as fotos até tocar', 'Na tela Corpo e na galeria. Um toque mostra todas até você sair da tela', 'photoBlur') + sw('Esconder as fotos na tela Corpo', 'Fica só o aviso de quantas fotos existem; elas abrem pela galeria', 'photoHide'))}
           ${cap('Teste')}${box(link('demo', 'sparkle', S().sessions.some((s) => s.demo) ? 'Remover dados de exemplo' : 'Criar dados de exemplo', 'Para ver os gráficos funcionando', 'demo'))}
           <div class="small muted cf-note">${icon('info', 'sm')} Seus treinos ficam neste aparelho. Faça backup para não perder nada.</div>`,
     };
@@ -454,7 +457,7 @@ ${cap('Compartilhar com o Gravity')}${box(`<div class="switch-row" data-a="shT" 
       render: () => { const u = Cloud.user() || (Cloud.state().uid ? {} : null), c = Cloud.state();
         return topbar('Dados e privacidade') + `<div class="content cf-c">
         <div class="card cf-app-now"><span class="ic-big">${icon('download')}</span><div class="grow"><b>${u && c.on ? 'Celular + nuvem' : 'Armazenamento local'}</b><small>${u && c.on ? 'Cópia na nuvem · última: ' + when(c.lastSync) : 'Nenhum dado enviado'}</small></div></div>
-        <div class="card cf-box cf-priv">${icon('info', 'sm')}<div><b>Seus treinos e dados do corpo são privados.</b><small>Ficam neste aparelho. Só vão para a nuvem se você entrar na Conta Gravity e ligar a sincronização. O responsável pelo app vê um resumo de uso e, só se você ligar abaixo, os dados de saúde.</small></div></div>
+        <div class="card cf-box cf-priv">${icon('info', 'sm')}<div><b>Seus treinos e dados do corpo são privados.</b><small>Ficam neste aparelho. Só vão para a nuvem se você entrar na Conta Gravity e ligar a sincronização. O responsável pelo Gravity e os sócios que ele autorizar veem um resumo de uso e, só se você ligar abaixo, os dados de saúde.</small></div></div>
         ${cap('Sincronização')}${box(`<button class="menu-item" data-a="acc"><span class="ic">${icon('repeat', 'sm')}</span><span class="grow">Treinos, planos e medidas<div class="small muted">${u ? (c.on ? 'Sincronizando com a nuvem' : 'Desligada') : 'Entre na Conta Gravity para ligar'}</div></span>${icon('next', 'sm')}</button>`
           + soon('camera', 'Fotos de progresso', 'Nunca sobem para a nuvem nem para o painel'))}
         ${cap('Controle dos dados')}${box(`<button class="menu-item" data-a="exp"><span class="ic">${icon('download', 'sm')}</span><span class="grow">Baixar meus dados<div class="small muted">Arquivo com todos os seus dados (backup)</div></span>${icon('next', 'sm')}</button>`

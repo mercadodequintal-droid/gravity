@@ -4,6 +4,12 @@
 (function () {
   'use strict';
   const CHANGELOG = [
+    { v: '0.56.0', date: '2026-12-03', items: [
+      { icon: 'sparkle', t: 'Necrotério, Extrato e Resumo sempre à mão', d: 'Em Progresso › Explorar, três atalhos novos: Necrotério, Extrato de Desculpas e Resumo do mês. O Necrotério agora usa o boneco realista.', main: true, go: 'explore' },
+      { icon: 'play', t: 'Linha do tempo das fotos', d: 'Em Corpo › Fotos, veja as fotos de uma posição passando em sequência, com data e peso.', go: 'body' },
+      { icon: 'lock', t: 'Privacidade das fotos', d: 'Deixe as fotos borradas até tocar ou esconda da tela Corpo. No cadeado da galeria ou em Configurações › Seus dados.' },
+      { icon: 'info', t: 'Política de Privacidade 1.2', d: 'Mais detalhes do treino ajudam a melhorar o Gravity, e sócios da Mercado de Quintal podem ver o resumo (alguns sem o seu nome). Você escolhe o que compartilhar em Configurações › Seus dados.' },
+    ] },
     { v: '0.55.1', date: '2026-11-29', items: [
       { icon: 'minus', t: 'Excluir várias séries', d: 'No treino, segure uma série para selecionar várias e excluir de uma vez (com desfazer).', main: true },
       { icon: 'download', t: 'Atualização no iPhone mais segura', d: 'A versão nova instala mesmo com a internet instável.' },
@@ -248,6 +254,7 @@
     muscles: () => { UI.switchTab('home', true); setTimeout(() => UI.push(Screens.MuscleMap()), 250); },
     month: () => { UI.switchTab('progress', true); setTimeout(() => UI.push(Screens.MonthSummary()), 250); },
     body: () => { UI.switchTab('progress', true); setTimeout(() => UI.push(Screens.Body()), 250); },
+    explore: () => { UI.switchTab('progress', true); setTimeout(() => spotlight('.pg-ex', 'Necrotério, Extrato e Resumo'), 350); },
     compare: () => { UI.switchTab('progress', true); setTimeout(() => { const b = document.querySelector('.screen [data-a="body"]'); if (b) b.click(); setTimeout(() => spotlight('[data-a="compare"]', 'Comparar fotos'), 500); }, 250); },
     power: () => { UI.switchTab('home', true); setTimeout(() => spotlight('.pw-card', 'Seu nível de poder'), 250); },
     settingsUpdate: () => Screens.settingsGo('app', 'checkUpdate', 'Verificar atualizações'),

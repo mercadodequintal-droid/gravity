@@ -1,14 +1,20 @@
 {
- "versionCode": 78,
- "versionName": "0.55.1",
- "date": "2026-11-29",
- "apk": "download/Gravity-v0.55.1.apk",
+ "versionCode": 79,
+ "versionName": "0.56.0",
+ "date": "2026-12-03",
+ "apk": "download/Gravity-v0.56.0.apk",
  "notes": [
   {
-   "t": "Excluir várias séries"
+   "t": "Necrotério, Extrato e Resumo sempre à mão"
   },
   {
-   "t": "Atualização no iPhone mais segura"
+   "t": "Linha do tempo das fotos"
+  },
+  {
+   "t": "Privacidade das fotos"
+  },
+  {
+   "t": "Política de Privacidade 1.2"
   }
  ]
 }

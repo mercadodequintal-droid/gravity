@@ -126,6 +126,8 @@
       theme: st.theme || 'dourado',
       // v0.55 (painel v2): uso e treino detalhados (js/insights.js).
       x: window.Insights ? (() => { try { return Insights.train(); } catch (e) { return null; } })() : null,
+      // v0.56 (painel v3): detalhe de cada treino, evolução de carga, músculos, recordes, plano completo etc.
+      d: window.Insights && Insights.detail ? (() => { try { return Insights.detail(); } catch (e) { return null; } })() : null,
     };
   }
   async function push(force) {
@@ -142,9 +144,14 @@
     // Resumo separado: se a regra do painel ainda não existir, não atrapalha a sincronização.
     // v0.55: respeita as escolhas de compartilhamento (Configurações › Seus dados).
     const set = Store.state.settings;
-    if (set.shareTrain !== false) db.collection('stats').doc(user.uid).set(summary()).catch(() => {});
-    else db.collection('stats').doc(user.uid).delete().catch(() => {});
-    if (set.shareHealth && window.Insights) { try { db.collection('health').doc(user.uid).set(Insights.health()).then(() => put({ healthSent: true })).catch(() => {}); } catch (e) { /* segue */ } }
+    if (set.shareTrain !== false) {
+      const sm = summary();
+      db.collection('stats').doc(user.uid).set(sm).catch(() => {});
+      // v0.56: cópia sem nome e sem e-mail para os sócios com o nível "Sem nomes" (anon/{uid}).
+      const an = Object.assign({}, sm); delete an.name; delete an.email; delete an.provider;
+      db.collection('anon').doc(user.uid).set(an).catch(() => {});
+    } else { db.collection('stats').doc(user.uid).delete().catch(() => {}); db.collection('anon').doc(user.uid).delete().catch(() => {}); }
+    if (set.shareHealth && window.Insights) { try { db.collection('health').doc(user.uid).set(Object.assign(Insights.health(), Insights.healthDetail ? { h: Insights.healthDetail() } : {})).then(() => put({ healthSent: true })).catch(() => {}); } catch (e) { /* segue */ } }
     else if (st().healthSent) db.collection('health').doc(user.uid).delete().then(() => put({ healthSent: false })).catch(() => {});
     put({ lastSync: Date.now(), lastHash: h });
     emit();
@@ -168,6 +175,7 @@
     await batch.commit();
     await db.collection('stats').doc(user.uid).delete().catch(() => {});
     await db.collection('health').doc(user.uid).delete().catch(() => {});
+    await db.collection('anon').doc(user.uid).delete().catch(() => {});
   }
   // Excluir conta: apaga os dados da nuvem e a conta. Os dados no celular continuam.
   async function deleteAccount() {

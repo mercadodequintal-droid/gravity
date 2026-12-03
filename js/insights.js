@@ -118,12 +118,77 @@
     };
   }
 
+  // ---------- v0.56 (painel v3, item 36): detalhe do treino ----------
+  // Vai junto em stats/{uid} (campo "d") e, sem nome e e-mail, em anon/{uid} (nível "Sem nomes" dos sócios).
+  // Tudo é calculado do que o app já guarda; nada novo é perguntado. Nunca vão fotos nem textos escritos.
+  const e1 = (kg, reps) => (Number(kg) || 0) * (1 + (Number(reps) || 0) / 30);
+  function detail() {
+    const s = S(), st = s.settings, ss = doneSessions();
+    const hm = (t) => { const d = new Date(t); return d.getHours() * 60 + d.getMinutes(); };
+    // cada treino (últimos 150): [data, minuto do dia, duração, letra, séries feitas, planejadas, volume, sensação, RIR médio, descanso real médio, descanso configurado médio, recordes, pulados]
+    const sessions = ss.slice(-150).map((x) => {
+      const fw = safe(() => Store.findWorkout(x.workoutId), null), items = fw ? fw.workout.items : [];
+      const planned = items.reduce((a, it) => a + (Number(it.sets) || 0), 0);
+      const ws = x.sets.filter(work), rir = ws.filter((y) => y.rir != null).map((y) => y.rir);
+      const rest = ws.filter((y) => y.rest > 0).map((y) => y.rest);
+      const cfg = items.filter((it) => it.rest > 0).map((it) => it.rest);
+      return [x.date, hm(x.start), x.end ? Store.sessionDuration(x) : 0, fw ? fw.workout.letter : '', ws.length, planned, Math.round(Store.sessionVolume(x)), x.feel || 0,
+        rir.length ? r1(rir.reduce((a, b) => a + b, 0) / rir.length) : null, rest.length ? Math.round(rest.reduce((a, b) => a + b, 0) / rest.length) : null,
+        cfg.length ? Math.round(cfg.reduce((a, b) => a + b, 0) / cfg.length) : null, safe(() => Store.sessionRecords(x).length, 0), (x.skipped || []).length];
+    });
+    // calendário: dias treinados nos últimos 365 dias
+    const since = Store.iso(Store.addDays(Store.today(), -365));
+    const days = [...new Set(ss.filter((x) => x.date >= since).map((x) => x.date))];
+    // evolução de carga: 8 exercícios mais feitos, melhor série por semana (16 semanas): [início da semana, kg, reps, 1RM]
+    const wk = Store.weeksBack(16), cnt = {};
+    ss.forEach((x) => x.sets.filter(work).forEach((y) => { cnt[y.exId] = (cnt[y.exId] || 0) + 1; }));
+    const load = top(cnt, 8).map(([id]) => ({ ex: exName(id), w: wk.map((w) => {
+      let best = null;
+      ss.filter((x) => x.date >= w.startISO && x.date <= w.endISO).forEach((x) => x.sets.filter((y) => work(y) && y.exId === id && Number(y.kg) > 0).forEach((y) => { const v = e1(y.kg, y.reps); if (!best || v > best[3]) best = [w.startISO, Number(y.kg), Number(y.reps) || 0, Math.round(v)]; }));
+      return best;
+    }).filter(Boolean) })).filter((x) => x.w.length);
+    // séries por músculo, por semana (8 semanas)
+    const muscles = {};
+    Store.weeksBack(8).forEach((w, i) => { const m = safe(() => Analytics.setsByRegion(w.startISO, w.endISO), {}); Object.keys(m).forEach((k) => { (muscles[k] = muscles[k] || new Array(8).fill(0))[i] = r1(m[k]); }); });
+    // recordes com data (últimos 40)
+    const records = [];
+    ss.slice(-120).forEach((x) => safe(() => Store.sessionRecords(x), []).forEach((r) => records.push([x.date, exName(r.exId), r.kg, r.prev])));
+    // plano ativo completo
+    const p = Store.activePlan();
+    const plan = p ? { name: p.name, goal: p.goal || '', weeks: p.weeks || 0, start: p.startDate, workouts: p.workouts.map((w) => ({ l: w.letter, n: w.name, days: w.days || [], items: w.items.map((it) => [exName(it.exId), it.sets, it.reps, it.kg, it.rest, it.tech ? it.tech.id || it.tech.type || 'tec' : '', it.group ? it.group.type : '']) })) } : null;
+    // trocas e pulos por exercício, técnicas usadas
+    const c = s.counters || {}, tech = {};
+    ss.forEach((x) => x.sets.forEach((y) => { if (y.sub && y.done) { const k = y.label || 'extra'; tech[k] = (tech[k] || 0) + 1; } }));
+    // testes físicos, conquistas, necrotério por músculo, desculpas por dia (90 dias; texto próprio vira "outra")
+    const tests = (s.tests || []).slice(-60).map((t) => [t.date, t.test, t.v]);
+    const medals = safe(() => [...Analytics.earned()], []);
+    const necro = (safe(() => Necro.status(), null) || []).map((x) => [x.id, x.days, x.st]);
+    const ex90 = Store.iso(Store.addDays(Store.today(), -90)), excuse = [];
+    Object.entries((s.excuse || {}).list || {}).forEach(([d, r]) => { if (d >= ex90 && r) excuse.push([d, r.t === 'exc' ? (r.c ? 'outra' : r.r || 'skip') : r.t]); });
+    const photos = {}; safe(() => Store.photos(), []).forEach((f) => { photos[f.pose] = (photos[f.pose] || 0) + 1; });
+    const keep = ['askSets', 'necro', 'restDefault', 'restStep', 'incKg', 'weekStart', 'sound', 'vibrate', 'suggest', 'colorPhotos', 'splash', 'bar', 'askRir', 'reminder', 'reminderTime', 'checkin', 'autoBackup', 'restSwap', 'rangeMode', 'theme', 'bodyType', 'backupPhotos', 'photoBlur', 'photoHide', 'excAsk', 'excMonthly', 'shareTrain', 'shareHealth'];
+    const settings = {}; keep.forEach((k) => { if (st[k] !== undefined) settings[k] = st[k]; });
+    const weak = s.weak ? { at: s.weak.at, regions: s.weak.regions || [], seen: !!s.weak.seen } : null;
+    return { v: 3, sessions, days, load, muscles, records: records.slice(-40), plan, swapEx: top(c.swapEx || {}, 10).map(([id, n]) => [exName(id), n]), skipEx: top(c.skipEx || {}, 10).map(([id, n]) => [exName(id), n]), tech, tests, medals, necro, excuse, photos, settings, weak };
+  }
+  // Saúde detalhada (vai junto em health/{uid}, só com a autorização de saúde).
+  function healthDetail() {
+    const s = S(), E = ((s.body || {}).entries || []).slice().sort((x, y) => (x.date < y.date ? -1 : 1));
+    const keys = (Store.MEASURES || []).map(([k]) => k);
+    const body = E.slice(-200).map((e) => { const o = { d: e.date }; keys.forEach((k) => { if (e[k] != null) o[k] = e[k]; }); return o; });
+    const checkins = doneSessions().filter((x) => x.checkin).slice(-120).map((x) => [x.date, x.checkin.sono, x.checkin.energia, x.checkin.dor, x.checkin.adj || 0]);
+    const y1 = Store.iso(Store.addDays(Store.today(), -365));
+    const pains = (s.pain || []).filter((p) => p.date >= y1).slice(-150).map((p) => [p.date, p.where || 'Outro', p.exId ? exName(p.exId) : '', p.level != null ? p.level : null]);
+    const rehab = {}; Object.entries((s.rehab || {}).regions || {}).forEach(([r, v]) => { rehab[r] = { start: v.start, mode: v.mode, phase: v.phase || 1, scores: (v.scores || []).map((x) => [x.date, x.v]) }; });
+    return { body, checkins, pains, rehab };
+  }
+
   // Pedido de consentimento (uma vez, para quem tem conta). Saúde vem desligada.
   function consentSheet(done) {
     const st = S().settings;
     let train = st.shareTrain !== false, hl = !!st.shareHealth;
     UI.sheet({
-      render: () => `<h3>Ajude a melhorar o Gravity</h3><div class="desc">Para entender o que funciona, o responsável pelo app pode ver os seus dados, ligados à sua conta. Escolha o que compartilhar:</div>
+      render: () => `<h3>Ajude a melhorar o Gravity</h3><div class="desc">Para entender o que funciona, o responsável pelo Gravity e os sócios que ele autorizar podem ver os seus dados de treino, ligados à sua conta (alguns sócios veem só números, sem o seu nome). Escolha o que compartilhar:</div>
         <div class="switch-row" data-a="t"><div class="grow"><div>Compartilhar dados de treino</div><div class="small muted">Treinos, exercícios, recordes, funções que você usa, horários</div></div><div class="switch ${train ? 'on' : ''}"></div></div>
         <div class="switch-row" data-a="h"><div class="grow"><div>Compartilhar dados de saúde</div><div class="small muted">Peso, medidas e meta · dores e fisioterapia · sono e energia do check-in · quanto paga para treinar</div></div><div class="switch ${hl ? 'on' : ''}"></div></div>
         <div class="small muted" style="margin:10px 2px 0">Fotos e textos que você escreve nunca são enviados. Dá para mudar quando quiser em Configurações › Seus dados; ao desligar a saúde, o que já foi enviado é apagado.</div>
@@ -132,7 +197,7 @@
         t: () => { train = !train; UI.sheetRefresh(); },
         h: () => { hl = !hl; UI.sheetRefresh(); },
         pol: () => { UI.closeSheet(); setTimeout(() => { try { UI.push(Screens.LegalDoc('privacidade')); } catch (e) { UI.toast('Abra em Configurações › App › Informações'); } }, 300); },
-        ok: () => { setShare(train, hl); st.consentAt = Date.now(); Store.save(); UI.closeSheet(); UI.toast('Escolha salva'); done && done(); },
+        ok: () => { setShare(train, hl); st.consentAt = Date.now(); st.consentV = '1.2'; Store.save(); UI.closeSheet(); UI.toast('Escolha salva'); done && done(); },
       },
     });
   }
@@ -144,9 +209,10 @@
   // Mostra o pedido uma vez para quem tem conta (chamado na tela inicial).
   function maybeAsk() {
     const st = S().settings;
-    if (st.consentAt || !window.Cloud || !Cloud.state().uid) return;
+    // v0.56: a Política 1.2 trouxe os sócios e mais detalhes do treino; quem já respondeu antes vê o pedido mais uma vez.
+    if ((st.consentAt && st.consentV === '1.2') || !window.Cloud || !Cloud.state().uid) return;
     setTimeout(() => { if (!document.querySelector('.sheet-wrap.open')) consentSheet(); }, 1200);
   }
 
-  window.Insights = { train, health, count, consentSheet, setShare, maybeAsk };
+  window.Insights = { train, health, detail, healthDetail, count, consentSheet, setShare, maybeAsk };
 })();

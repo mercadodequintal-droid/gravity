@@ -1,0 +1,479 @@
+// Painel do dono v3 (aprovado em 03/12, item 36).
+// Lê stats/{uid} (resumo + x = treino resumido + d = treino detalhado, ver js/insights.js do app), health/{uid} (saúde de
+// quem autorizou) e, para sócios com o nível "Sem nomes", anon/{uid} (o mesmo resumo sem nome e e-mail).
+// Acesso: quem manda é a regra do Firestore (docs/COWORK-REGRA-PAINEL.md). Sócios ficam em painelAcesso/{email} com o
+// nível (tudo | semsaude | semnomes); só o dono cria, troca e apaga. Abrir com ?demo mostra dados de exemplo.
+'use strict';
+const OWNER = 'ricardofdeveloper@gmail.com'; // só decide se mostra a tela "Acesso"; quem garante é a regra do Firestore
+const URL_PAINEL = 'https://mercadodequintal-droid.github.io/gravity/painel.html';
+const LOGO = 'img/g-logo.png';
+// Versões publicadas (marcas no gráfico de ativos). Acrescentar a data a cada publicação.
+const VERS = [['0.53.0', '2026-11-22', 'Extrato de Desculpas'], ['0.54.0', '2026-11-23', 'Necrotério e fotos'], ['0.55.0', '2026-11-27', 'excluir séries'], ['0.55.1', '2026-11-29', 'várias séries'], ['0.56.0', '2026-12-03', 'Explorar, linha do tempo e painel v3']];
+const LEVELS = { tudo: ['Tudo', 'Todo o painel, com nomes e os dados de saúde de quem autorizou.'], semsaude: ['Sem saúde', 'Tudo, menos peso, medidas, dores, check-in e quanto a pessoa paga.'], semnomes: ['Sem nomes', 'Só números e gráficos. Usuários aparecem como “Usuário 12”, sem e-mail e sem saúde.'] };
+const D = 864e5, $ = (s) => document.querySelector(s);
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const nf = (v, d) => (v == null || isNaN(v) ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: d == null ? 1 : d }));
+const pct = (n, t) => (t ? Math.round((n / t) * 100) : 0), avg = (l) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : null), sum = (l) => l.reduce((a, b) => a + b, 0);
+const iso = (t) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const TODAY = iso(Date.now()), dayMs = (s) => new Date(s + 'T12:00:00').getTime(), ddmm = (s) => (s ? s.slice(8, 10) + '/' + s.slice(5, 7) : '—');
+const MES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'], DOW = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'], DOWL = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const REASON = { cansaco: 'Cansaço', trabalho: 'Trabalho', chuva: 'Chuva', dor: 'Dor', compromisso: 'Compromisso', doente: 'Doente', preguica: 'Preguiça mesmo', cachorro: 'Cachorro comeu', outra: 'Outra (escrita)', skip: 'Sem desculpa' };
+const KIND = { mensal: 'Mensalidade', wellhub: 'Wellhub', totalpass: 'TotalPass', outro: 'Outro' };
+const REG = { peitoral: ['Peitoral', 10, 20], ombros: ['Ombros', 10, 20], biceps: ['Bíceps', 8, 16], triceps: ['Tríceps', 8, 16], antebracos: ['Antebraços', 4, 12], abdomen: ['Abdômen', 6, 16], trapezio: ['Trapézio', 6, 16], dorsais: ['Dorsais', 10, 20], meio: ['Meio das costas', 8, 16], lombar: ['Lombar', 3, 10], gluteos: ['Glúteos', 8, 16], quadriceps: ['Quadríceps', 10, 20], posteriores: ['Posteriores', 8, 16], panturrilhas: ['Panturrilhas', 8, 16] };
+const FEEL = ['', 'Muito leve', 'Leve', 'Moderado', 'Pesado', 'Exaustivo'];
+const ICON = { visao: 'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 8h6V4h-6z', usuarios: 'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8', treinos: 'M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12', saude: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z', funcoes: 'M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z', cruz: 'M4 19V9M10 19V5M16 19v-8M22 19H2', versoes: 'M7 2h10v20H7zM11 18h2', acesso: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', sair: 'M15 3h4v18h-4M10 17l5-5-5-5M15 12H3' };
+const NAVS = [['visao', 'Visão'], ['usuarios', 'Usuários'], ['treinos', 'Treinos'], ['saude', 'Saúde'], ['funcoes', 'Funções'], ['cruz', 'Cruzar'], ['versoes', 'Versões'], ['acesso', 'Acesso']];
+const svgI = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[k]}"/></svg>`;
+
+// ---------- estado ----------
+const DEMO = /[?&]demo/.test(location.search);
+let me = null, role = null, U = [], H = {}, page = 'visao', period = 30, q = '', fl = 'todos', sortK = 'last', openU = null, loadEx = 0, viewers = [], errs = [];
+let auth = null, db = null;
+
+// ---------- entrada ----------
+function loginView(msg) {
+  $('#root').innerHTML = `<div class="login"><div class="logo" style="background-image:url(${LOGO})"></div><h1>GRAVITY</h1><p>Painel do dono e dos sócios.<br>Entre com a conta que recebeu acesso.</p>
+    <button class="btn pri" id="g">Entrar com Google</button>${msg ? `<p style="color:var(--warn)">${msg}</p>` : ''}</div>`;
+  $('#g').onclick = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch((e) => loginView('Não deu certo: ' + esc(e.code || e.message)));
+}
+async function load() {
+  const email = (me.email || '').toLowerCase();
+  if (email === OWNER) role = 'admin';
+  else {
+    try { const v = await db.collection('painelAcesso').doc(email).get(); role = v.exists ? v.data().level : null; } catch (e) { role = null; }
+    if (!LEVELS[role]) { role = null; return loginView('O acesso de ' + esc(me.email) + ' ainda não foi liberado. Peça ao dono do Gravity.'); }
+    db.collection('painelAcesso').doc(email).update({ lastSeen: Date.now(), lastTab: 'Visão geral' }).catch(() => {});
+  }
+  const col = role === 'semnomes' ? 'anon' : 'stats';
+  try { const snap = await db.collection(col).get(); U = snap.docs.map((d) => Object.assign({ uid: d.id }, d.data())); }
+  catch (e) { return loginView(e.code === 'permission-denied' ? 'Acesso negado para ' + esc(me.email) + '. Falta aplicar a regra do Firestore (docs/COWORK-REGRA-PAINEL.md).' : 'Erro ao carregar: ' + esc(e.code || e.message)); }
+  if (canHealth()) { try { (await db.collection('health').get()).docs.forEach((d) => { H[d.id] = d.data(); }); } catch (e) { errs.push('Saúde: a regra do Firestore não deixou ler os dados de saúde.'); } }
+  if (role === 'admin') await loadViewers();
+  prep(); render();
+}
+async function loadViewers() { try { viewers = (await db.collection('painelAcesso').get()).docs.map((d) => Object.assign({ email: d.id }, d.data())); } catch (e) { viewers = []; errs.push('Acesso: falta aplicar a nova regra do Firestore (coleção painelAcesso).'); } }
+
+// ---------- preparo dos dados ----------
+const canHealth = () => role === 'admin' || role === 'tudo';
+function prep() {
+  const sorted = U.slice().sort((a, b) => (a.uid < b.uid ? -1 : 1));
+  U.forEach((r) => {
+    if (role === 'semnomes') { r.name = 'Usuário ' + (sorted.indexOf(r) + 1); r.email = ''; }
+    r.name = r.name || (r.email ? r.email.split('@')[0] : 'Sem nome');
+    const d = r.d || {};
+    r.S = (d.sessions || []).map((a) => ({ date: a[0], min: a[1], dur: a[2], l: a[3], done: a[4], plan: a[5], vol: a[6], feel: a[7], rir: a[8], rest: a[9], restCfg: a[10], recs: a[11], skip: a[12] }));
+    r.days = new Set(d.days || r.S.map((s) => s.date));
+    if (r.lastWorkout) r.days.add(iso(r.lastWorkout));
+    r.st = status(r);
+  });
+}
+function status(r) { const now = Date.now(); if (r.createdAt && now - r.createdAt < 7 * D && !(r.lastWorkout && now - r.lastWorkout > 7 * D)) return 'n'; if (!r.lastWorkout) return 'p'; const d = (now - r.lastWorkout) / D; return d <= 7 ? 'a' : d <= 14 ? 's' : 'p'; }
+const ST = { a: 'Ativo', n: 'Novo', s: 'Sumindo', p: 'Parado' };
+const X = (r) => r.x || {}, DD = (r) => r.d || {};
+const inR = (date, from, to) => date >= from && date <= to;
+const range = (days, back) => { const to = iso(Date.now() - (back || 0) * D), from = iso(Date.now() - ((back || 0) + days - 1) * D); return [from, to]; };
+const when = (t) => { if (!t) return '—'; const d = Math.floor((Date.now() - t) / D); return iso(t) === TODAY ? 'hoje' : d < 2 ? 'ontem' : d + ' dias'; };
+const avC = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 997; return `hsl(${28 + (h % 30)},${45 + (h % 25)}%,${58 + (h % 18)}%)`; };
+const ini = (n) => String(n || '?').replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+const P = () => (period || 3650);
+const sessIn = (r, from, to) => r.S.filter((s) => inR(s.date, from, to));
+
+// ---------- gráficos ----------
+function smooth(p) { let d = `M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`; for (let i = 1; i < p.length; i++) { const [x0, y0] = p[i - 1], [x1, y1] = p[i], cx = (x0 + x1) / 2; d += ` C${cx.toFixed(1)},${y0.toFixed(1)} ${cx.toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`; } return d; }
+function spark(vals, color, h) {
+  h = h || 40; const W = 200; vals = (vals || []).map((v) => Number(v) || 0); if (vals.length < 2) return '';
+  const hi = Math.max(1, ...vals), p = vals.map((v, i) => [(W * i) / (vals.length - 1), 4 + (h - 8) * (1 - v / hi)]), d = smooth(p);
+  return `<svg viewBox="0 0 ${W} ${h}" width="100%" height="${h}" preserveAspectRatio="none" style="display:block"><path d="${d} L${W},${h} L0,${h} Z" fill="${color}" fill-opacity=".1"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+// Linha com o período anterior tracejado, marcas de versão e o detalhe ao passar o mouse.
+const CH = {};
+function lineChart(id, labels, cur, prev, opts) {
+  opts = opts || {}; const W = 860, Hh = opts.h || 230, n = cur.length, lo = opts.lo || 0;
+  const hi = Math.max(lo + 4, ...cur, ...(prev || [])) * 1.08;
+  const X0 = (i) => (n === 1 ? W / 2 : (W * i) / (n - 1)), Y = (v) => 8 + (Hh - 16) * (1 - (v - lo) / (hi - lo));
+  const pc = cur.map((v, i) => [X0(i), Y(v)]), span = hi - lo, step = span > 160 ? 50 : span > 80 ? 20 : span > 40 ? 10 : 5;
+  let g = ''; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) g += `<line x1="0" x2="${W}" y1="${Y(v).toFixed(0)}" y2="${Y(v).toFixed(0)}" stroke="rgba(255,255,255,.05)"/><text x="${W + 8}" y="${(Y(v) + 4).toFixed(0)}" font-size="10" fill="#6f6a60">${v}</text>`;
+  const dd = smooth(pc);
+  let s = `<defs><linearGradient id="ga${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2b95b" stop-opacity=".28"/><stop offset="1" stop-color="#e2b95b" stop-opacity="0"/></linearGradient></defs>${g}<path d="${dd} L${pc[n - 1][0]},${Hh} L${pc[0][0]},${Hh} Z" fill="url(#ga${id})"/>`;
+  if (prev && prev.length === n) s += `<path d="${smooth(prev.map((v, i) => [X0(i), Y(v)]))}" fill="none" stroke="#6f6a60" stroke-width="1.6" stroke-dasharray="4 5"/>`;
+  s += `<path d="${dd}" fill="none" stroke="#e2b95b" stroke-width="2.6" stroke-linecap="round"/>`;
+  if (opts.dots) s += pc.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#e2b95b"/>`).join('');
+  (opts.marks || []).forEach(([i, lab], k) => { const x = X0(i); s += `<line x1="${x}" x2="${x}" y1="0" y2="${Hh}" stroke="rgba(226,185,91,.35)" stroke-dasharray="2 4"/><rect x="${x - 4}" y="${-2 + (k % 3) * 13}" width="8" height="8" rx="2" transform="rotate(45 ${x} ${2 + (k % 3) * 13})" fill="#e2b95b"/><text x="${x + 8}" y="${6 + (k % 3) * 13}" font-size="10.5" fill="#bdb6a6">${esc(lab)}</text>`; });
+  const every = Math.max(1, Math.ceil(n / 8));
+  const xl = labels.map((l, i) => ((n - 1 - i) % every === 0 ? `<text x="${X0(i)}" y="${Hh + 16}" font-size="10" fill="#6f6a60" text-anchor="middle">${esc(String(l).replace(/^.*, /, ''))}</text>` : '')).join('');
+  CH[id] = { labels, cur, prev, W, X0, Y, unit: opts.unit || '', fmt: opts.fmt };
+  return `<div data-ch="${id}" style="position:relative"><svg viewBox="0 -14 ${W + 30} ${Hh + 34}" width="100%" style="display:block;overflow:visible">${s}${xl}<g class="hov"></g></svg></div>`;
+}
+function bindCharts() {
+  document.querySelectorAll('[data-ch]').forEach((el) => {
+    const c = CH[el.dataset.ch]; if (!c) return; const svg = el.querySelector('svg'), hov = el.querySelector('.hov'), tip = $('#tip');
+    el.onmousemove = (e) => {
+      const b = svg.getBoundingClientRect(), sx = ((e.clientX - b.left) / b.width) * (c.W + 30); let i = 0, best = 1e9;
+      c.cur.forEach((_, k) => { const dx = Math.abs(c.X0(k) - sx); if (dx < best) { best = dx; i = k; } });
+      const x = c.X0(i), y = c.Y(c.cur[i]), f = c.fmt || ((v) => nf(v, 0)), dlt = c.prev ? c.cur[i] - c.prev[i] : null;
+      hov.innerHTML = `<line x1="${x}" x2="${x}" y1="0" y2="1000" stroke="rgba(255,255,255,.18)"/><circle cx="${x}" cy="${y}" r="6" fill="#0d0d0f" stroke="#e2b95b" stroke-width="3"/>`;
+      tip.innerHTML = `${esc(c.labels[i])}<b>${f(c.cur[i])}${c.unit}</b>${dlt != null ? `<em style="color:${dlt >= 0 ? 'var(--ok)' : 'var(--bad)'}">${dlt >= 0 ? '▲' : '▼'} ${f(Math.abs(dlt))} vs. período anterior</em>` : ''}`;
+      tip.hidden = false; tip.style.left = Math.min(window.innerWidth - 230, e.pageX + 14) + 'px'; tip.style.top = e.pageY + 14 + 'px';
+    };
+    el.onmouseleave = () => { hov.innerHTML = ''; tip.hidden = true; };
+  });
+}
+const HRS = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22];
+function heatmap(cells) {
+  const mx = Math.max(1, ...cells.flat()), order = [1, 2, 3, 4, 5, 6, 0];
+  return `<div class="heat">${order.map((d) => `<div class="r"><span>${DOW[d]}</span>${HRS.map((h, k) => `<i title="${DOW[d]} ${h}h: ${cells[d][k]} treinos" style="background:rgba(226,185,91,${(0.06 + 0.94 * cells[d][k] / mx).toFixed(2)})"></i>`).join('')}</div>`).join('')}<div class="r h"><span></span>${HRS.map((h, k) => `<span>${k % 2 ? '' : h + 'h'}</span>`).join('')}</div></div>`;
+}
+const fbar = (name, v, max, right, red) => `<div class="fr${red ? ' red' : ''}"><div><span>${esc(name)}</span><b>${right}</b></div><div class="b"><i style="width:${Math.max(1, Math.min(100, max ? (v / max) * 100 : 0))}%"></i></div></div>`;
+function delta(cur, prev, unit, invert) {
+  if (prev == null || isNaN(prev) || cur == null || isNaN(cur)) return '';
+  const d = cur - prev, good = invert ? d <= 0 : d >= 0, txt = unit === '%' ? (prev ? Math.abs(Math.round((d / prev) * 100)) + '%' : '—') : nf(Math.abs(d), 0) + (unit || '');
+  return `<span class="dl" style="color:${good ? 'var(--ok)' : 'var(--bad)'};background:${good ? 'rgba(127,209,154,.12)' : 'rgba(240,138,126,.12)'}">${d >= 0 ? '▲' : '▼'} ${txt}</span>`;
+}
+const kpi = (lab, val, unit, dl, note, sp, bad) => `<div class="tile kpi s3"><div class="kl">${lab}</div><div class="kv"><b>${val}</b><span>${unit}</span></div><div class="kd">${dl}<small>${note}</small></div><div class="ks">${spark(sp, bad ? '#f08a7e' : '#e2b95b')}</div></div>`;
+function weeklySeries(f, n) { const out = []; for (let i = n - 1; i >= 0; i--) out.push(f(iso(Date.now() - (i * 7 + 6) * D), iso(Date.now() - i * 7 * D)) || 0); return out; }
+
+// ---------- VISÃO GERAL ----------
+function visao() {
+  const N = U.length, Pd = Math.min(P(), 365), [f0, t0] = range(Pd), [f1, t1] = range(Pd, Pd);
+  const act = (from, to) => U.filter((r) => [...r.days].some((d) => inR(d, from, to))).length;
+  const a7 = act(...range(7)), a7p = act(...range(7, 7));
+  const tr = (from, to) => sum(U.map((r) => sessIn(r, from, to).length)), trC = tr(f0, t0), trP = tr(f1, t1);
+  const durs = (from, to) => U.flatMap((r) => sessIn(r, from, to).map((s) => s.dur).filter((v) => v > 0)), dC = avg(durs(f0, t0)), dP = avg(durs(f1, t1));
+  const recs = (from, to) => sum(U.map((r) => (DD(r).records || []).filter((x) => inR(x[0], from, to)).length)), rC = recs(f0, t0), rP = recs(f1, t1);
+  const withRec = U.filter((r) => (DD(r).records || []).some((x) => inR(x[0], f0, t0))).length, actP = act(f0, t0);
+  const newN = U.filter((r) => r.createdAt && r.createdAt >= dayMs(f0) - 12 * 3600e3).length;
+  const lab = period === 7 ? 'semana anterior' : 'período anterior';
+  // ativos por dia
+  const nd = Math.min(Pd, 90), labels = [], cur = [], prev = [];
+  for (let i = nd - 1; i >= 0; i--) { const d = iso(Date.now() - i * D), dp = iso(Date.now() - (i + nd) * D); labels.push(DOW[new Date(d + 'T12:00').getDay()] + ', ' + ddmm(d)); cur.push(U.filter((r) => r.days.has(d)).length); prev.push(U.filter((r) => r.days.has(dp)).length); }
+  const first = iso(Date.now() - (nd - 1) * D);
+  const marks = VERS.filter((v) => v[1] && v[1] >= first).map((v) => [nd - 1 - Math.round((dayMs(TODAY) - dayMs(v[1])) / D), 'v' + v[0].replace(/\.0$/, '')]);
+  // hoje
+  const today = U.map((r) => [r, r.S.filter((s) => s.date === TODAY)]).filter(([r, l]) => l.length || (r.lastWorkout && iso(r.lastWorkout) === TODAY));
+  // coorte por mês de entrada
+  const cohMap = {}; U.forEach((r) => { if (!r.createdAt) return; const k = iso(r.createdAt).slice(0, 7); (cohMap[k] = cohMap[k] || []).push(r); });
+  const coh = Object.entries(cohMap).sort().slice(-6).map(([k, L]) => [MES[Number(k.slice(5)) - 1], L.length, Array.from({ length: 8 }, (_, w) => {
+    const ok = L.filter((r) => r.createdAt + w * 7 * D <= Date.now()); if (!ok.length || ok.length < L.length * 0.5) return null;
+    return pct(ok.filter((r) => { const a = iso(r.createdAt + w * 7 * D), b = iso(r.createdAt + (w * 7 + 6) * D); return [...r.days].some((d) => inR(d, a, b)); }).length, ok.length);
+  })]);
+  // dia × horário
+  const cells = Array.from({ length: 7 }, () => new Array(HRS.length).fill(0)); let anyS = false;
+  U.forEach((r) => sessIn(r, f0, t0).forEach((s) => { const h = Math.floor(s.min / 60) - HRS[0]; if (h >= 0 && h < HRS.length) { cells[new Date(s.date + 'T12:00').getDay()][h]++; anyS = true; } }));
+  let peak = [0, 0, -1]; cells.forEach((row, d) => row.forEach((v, h) => { if (v > peak[2]) peak = [d, h, v]; }));
+  // funções
+  const A30 = U.filter((r) => r.lastWorkout && Date.now() - r.lastWorkout <= 30 * D), fx = (r) => X(r).featuresX || {}, fe = (r) => r.features || {}, set = (r) => DD(r).settings || X(r).settings || {};
+  const FT = [['Necrotério ligado', (r) => set(r).necro !== false], ['Extrato de Desculpas', (r) => fx(r).extrato], ['Trocar exercício', (r) => fx(r).trocar], ['Fotos de progresso', (r) => fx(r).fotos > 0 || fe(r).fotos], ['Fortalecer região', (r) => fe(r).fortalecer], ['Técnicas avançadas', (r) => fe(r).tecnicas], ['Check-in', (r) => fe(r).checkin], ['Testes físicos', (r) => fx(r).testes > 0]]
+    .map(([n, f]) => [n, pct(A30.filter(f).length, A30.length)]).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  // pede atenção
+  const sumindo = U.filter((r) => r.st === 's'), al = [];
+  if (sumindo.length) al.push(['crit', sumindo.length + (sumindo.length === 1 ? ' pessoa sumindo' : ' pessoas sumindo') + ' há 7 a 14 dias', sumindo.slice(0, 3).map((r) => r.name.split(' ')[0]).join(', ') + (sumindo.length > 3 ? '…' : ''), 'Ver lista', 'st:s']);
+  const byPlan = {}; U.forEach((r) => { if (r.plan) (byPlan[r.plan] = byPlan[r.plan] || []).push(r); });
+  const pw = Object.entries(byPlan).filter(([, l]) => l.length >= 3).map(([k, l]) => [k, pct(l.filter((r) => r.st === 'a' || r.st === 'n').length, l.length), l.length]).sort((a, b) => a[1] - b[1])[0];
+  if (pw && pw[1] < 60) al.push(['warn', 'Plano ' + pw[0] + ': ' + pw[1] + '% ativos', pw[2] + ' pessoas usam este plano', 'Ver usuários', 'plan:' + pw[0]]);
+  const stop = U.filter((r) => r.st === 'p' && (r.workouts || 0) >= 10).sort((a, b) => (b.workouts || 0) - (a.workouts || 0))[0];
+  if (stop) al.push(['warn', stop.name + ' parado há ' + Math.round((Date.now() - stop.lastWorkout) / D) + ' dias', 'tinha ' + stop.workouts + ' treinos', 'Ver ficha', 'u:' + stop.uid]);
+  const noFirst = U.filter((r) => !r.workouts && r.createdAt && Date.now() - r.createdAt > 2 * D);
+  if (noFirst.length) al.push(['warn', noFirst.length + (noFirst.length === 1 ? ' conta sem' : ' contas sem') + ' o 1º treino', 'criadas há mais de 2 dias', 'Ver lista', 'st:p']);
+  const best = coh.filter((c) => c[2][1] != null).sort((a, b) => b[2][1] - a[2][1])[0];
+  if (best) al.push(['ok', 'Quem entrou em ' + best[0].toLowerCase() + ' voltou ' + best[2][1] + '% na 2ª semana', 'a melhor turma até agora', '', '']);
+  // resumo escrito
+  const dir = trC >= trP;
+  const title = !N ? 'Ainda não há usuários sincronizados.' : newN && !dir ? 'A base cresce, mas o período está treinando menos que o anterior.' : newN && dir ? 'A base cresce e os treinos também.' : dir ? 'Os treinos subiram em relação ao período anterior.' : 'Os treinos caíram em relação ao período anterior.';
+  const text = `São <b>${N} contas${newN ? ' (+' + newN + ' no período)' : ''}</b> e <b>${a7} ativas</b> nos últimos 7 dias. Foram <b>${trC} treinos</b>${trP ? `, ${dir ? 'mais' : 'menos'} <b>${Math.abs(pct(trC - trP, trP))}%</b> que no ${lab}` : ''}.${best ? ` Melhor turma: quem entrou em <b>${best[0].toLowerCase()}</b> voltou <b>${best[2][1]}%</b> na 2ª semana.` : ''}${sumindo.length ? ` <b>${sumindo.length}</b> ${sumindo.length === 1 ? 'pessoa está' : 'pessoas estão'} sumindo.` : ''}`;
+  return `${errs.map((e) => `<div class="banner">${esc(e)}</div>`).join('')}<div class="bento">
+   <div class="tile hero s8"><span class="eyebrow">Resumo</span><span class="ai">escrito a partir dos dados · ${new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })}</span><h2>${title}</h2><p>${text}</p>
+    <div class="acts"><button class="btn pri" data-go="st:s">Ver quem está sumindo</button><button class="btn" data-go="page:usuarios">Ver todos os usuários</button><button class="btn" data-csv>Exportar planilha</button></div></div>
+   <div class="tile s4"><h3>Pede atenção <small>${al.length}</small></h3>${al.map(([c, t, s2, a, g]) => `<div class="al ${c}"><i></i><div><b>${esc(t)}</b><small>${esc(s2)}</small></div>${g ? `<a data-go="${esc(g)}">${a} ›</a>` : ''}</div>`).join('') || '<div class="empty">Nada pedindo atenção agora.</div>'}</div>
+   ${kpi('Ativos nos últimos 7 dias', a7, 'de ' + N, delta(a7, a7p), 'vs. semana anterior', weeklySeries(act, 8))}
+   ${kpi('Treinos no período', trC, 'treinos', delta(trC, trP, '%'), 'vs. ' + lab, weeklySeries(tr, 8), trC < trP)}
+   ${kpi('Duração média', dC ? Math.round(dC) : '—', 'min', dC && dP ? delta(Math.round(dC), Math.round(dP), ' min') : '', 'vs. ' + lab, weeklySeries((a, b) => avg(durs(a, b)), 8))}
+   ${kpi('Recordes no período', rC, 'recordes', delta(rC, rP), actP ? pct(withRec, actP) + '% dos ativos bateram' : '', weeklySeries(recs, 8))}
+   <div class="tile s8"><h3>Usuários ativos por dia <small>passe o mouse para ver o dia</small></h3><div class="lg"><span><i style="background:#e2b95b"></i>últimos ${nd} dias</span><span><i style="background:#6f6a60"></i>${nd} dias antes</span><span><i style="background:#e2b95b;width:8px;height:8px;transform:rotate(45deg)"></i>versão publicada (detalhes em Versões)</span></div>
+    <div style="margin-top:14px">${lineChart('ativos', labels, cur, prev, { marks, unit: ' ativos' })}</div></div>
+   <div class="tile s4"><h3><span class="pulse"></span>Hoje <small>${today.length} ${today.length === 1 ? 'pessoa treinou' : 'pessoas treinaram'}</small></h3>${today.slice(0, 7).map(([r, l]) => { const s = l[l.length - 1]; return `<div class="nw" data-u="${r.uid}"><span class="av" style="background:${avC(r.name)}">${ini(r.name)}</span><div><b>${esc(r.name)}</b><small>${s ? 'Treino ' + esc(s.l) + ' · ' + String(Math.floor(s.min / 60)).padStart(2, '0') + ':' + String(s.min % 60).padStart(2, '0') : 'treinou hoje'}</small></div><div class="t"><b>${s && s.dur ? s.dur + ' min' : '—'}</b><small>${s ? (s.recs ? s.recs + (s.recs === 1 ? ' recorde' : ' recordes') : s.done + ' séries') : ''}</small></div></div>`; }).join('') || '<div class="empty">Ninguém sincronizou um treino hoje ainda.</div>'}
+    <div class="note">Aparece quando o celular da pessoa sincroniza depois do treino.</div></div>
+   <div class="tile s5"><h3>Voltam a treinar? <small>% de cada turma que treinou na semana</small></h3><div class="ch-row ch-h"><span>Entrou em</span><span>Contas</span>${Array.from({ length: 8 }, (_, k) => `<span>S${k}</span>`).join('')}</div>
+    ${coh.map(([m, n, v]) => `<div class="ch-row"><span>${m}</span><span class="n">${n}</span>${v.map((p) => (p == null ? '<i class="na">·</i>' : `<i style="background:rgba(226,185,91,${(0.08 + 0.85 * p / 100).toFixed(2)});color:${p > 60 ? '#17120a' : '#e9e2d3'}">${p}%</i>`)).join('')}</div>`).join('') || '<div class="empty">Sem dados ainda.</div>'}
+    <div class="note">Leia na horizontal: S0 é a semana em que a pessoa criou a conta. “·” = semana que ainda não chegou para a maioria da turma.</div></div>
+   <div class="tile s4"><h3>Quando treinam <small>dia × horário</small></h3>${anyS ? heatmap(cells) + `<div class="leg">menos ${[0.1, 0.3, 0.55, 0.8, 1].map((a) => `<i style="background:rgba(226,185,91,${a})"></i>`).join('')} mais · pico: ${DOWL[peak[0]]}, ${HRS[peak[1]]}h</div>` : '<div class="empty">Aparece quando os usuários estiverem na versão 0.56.</div>'}</div>
+   <div class="tile s3"><h3>Funções <small>% dos ativos em 30 dias</small></h3>${FT.map(([n, v]) => fbar(n, v, 100, v + '%')).join('')}</div>
+  </div>`;
+}
+
+// ---------- USUÁRIOS ----------
+function filtered() {
+  const L = U.filter((r) => (fl === 'todos' || (fl.startsWith('plan:') ? r.plan === fl.slice(5) : r.st === fl)) && (!q || (r.name + ' ' + (r.email || '') + ' ' + (r.plan || '')).toLowerCase().includes(q)));
+  const k = { last: (r) => -(r.lastWorkout || 0), treinos: (r) => -(r.workouts || 0), nome: (r) => r.name.toLowerCase(), novo: (r) => -(r.createdAt || 0) }[sortK];
+  return L.sort((a, b) => (k(a) < k(b) ? -1 : k(a) > k(b) ? 1 : 0));
+}
+function wDelta(r) { const h = H[r.uid]; if (!h || !h.weight || h.weight.length < 2) return null; return h.weight[h.weight.length - 1][1] - h.weight[0][1]; }
+function usuarios() {
+  const L = filtered(), c = (k) => U.filter((r) => r.st === k).length, [f30, t30] = range(30);
+  return `<div class="chips">${[['todos', 'Todos', U.length], ['a', 'Ativos', c('a')], ['n', 'Novos', c('n')], ['s', 'Sumindo', c('s')], ['p', 'Parados', c('p')]].map(([k, l, n]) => `<button class="${fl === k ? 'on' : ''}" data-fl="${k}">${l} ${n}</button>`).join('')}${fl.startsWith('plan:') ? `<button class="on" data-fl="todos">Plano ${esc(fl.slice(5))} ✕</button>` : ''}
+    <span style="margin-left:auto;border:0;padding:0"><select id="sort" style="background:#141415;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:7px 10px;color:var(--t2)">${[['last', 'Último treino'], ['treinos', 'Mais treinos'], ['novo', 'Mais novos'], ['nome', 'Nome']].map(([k, l]) => `<option value="${k}" ${sortK === k ? 'selected' : ''}>Ordenar: ${l}</option>`).join('')}</select></span></div>
+  <div class="tile s12" style="padding:8px 16px;overflow-x:auto"><table><thead><tr><th>Nome</th><th class="hide-m">Plano</th><th class="r">Treinos 30d</th><th class="hide-m">12 semanas</th><th class="r hide-m">Sequência</th><th class="r hide-m">Recordes</th>${canHealth() ? '<th class="r hide-m">Peso</th>' : ''}<th>Último</th><th>Situação</th><th class="hide-m">Versão</th></tr></thead><tbody>
+   ${L.map((r) => { const w = wDelta(r); return `<tr class="cl" data-u="${r.uid}"><td><span class="av" style="width:26px;height:26px;font-size:10px;display:inline-grid;margin-right:8px;vertical-align:middle;background:${avC(r.name)}">${ini(r.name)}</span>${esc(r.name)}${H[r.uid] ? ' <span class="tag t-tudo">saúde</span>' : ''}${r.email ? `<small style="margin-left:34px">${esc(r.email)}</small>` : ''}</td>
+     <td class="hide-m">${esc(r.plan || '—')}</td><td class="r">${r.S.length ? sessIn(r, f30, t30).length : r.w30 || 0}</td><td class="hide-m" style="width:110px">${spark(X(r).weeks || [], '#e2b95b', 24)}</td><td class="r hide-m">${X(r).streak != null ? X(r).streak + ' sem' : '—'}</td><td class="r hide-m">${X(r).records != null ? X(r).records : '—'}</td>
+     ${canHealth() ? `<td class="r hide-m" style="color:${w == null ? 'var(--t4)' : w < 0 ? 'var(--ok)' : w > 0 ? 'var(--bad)' : 'var(--t3)'}">${w == null ? '—' : (w > 0 ? '+' : '') + nf(w) + ' kg'}</td>` : ''}<td>${when(r.lastWorkout)}</td><td><span class="st ${r.st}">${ST[r.st]}</span></td><td class="hide-m">${esc(r.app || '')}</td></tr>`; }).join('') || '<tr><td colspan="10" class="empty">Ninguém com esse filtro.</td></tr>'}</tbody></table></div>
+  <div class="note">Ativo: treinou nos últimos 7 dias · Sumindo: 7 a 14 dias · Parado: mais de 14 dias ou nunca treinou · Novo: conta criada nesta semana.${role === 'semnomes' ? ' Nomes escondidos pelo seu nível de acesso.' : ''}</div>`;
+}
+
+// ---------- FICHA ----------
+function ficha(r) {
+  const x = X(r), d = DD(r), h = canHealth() ? H[r.uid] : null, hd = (h && h.h) || {}, set = d.settings || x.settings || {};
+  const kv = (k, v) => (v == null || v === '' ? '' : `<div class="kvl"><span>${k}</span><b>${v}</b></div>`);
+  const L = d.load || [], ex = L[Math.min(loadEx, L.length - 1)];
+  const loadCh = ex ? (ex.w.length >= 2 ? lineChart('load', ex.w.map((w) => 'semana de ' + ddmm(w[0])), ex.w.map((w) => w[1]), null, { unit: ' kg', h: 190, fmt: (v) => nf(v, 1), lo: Math.max(0, Math.floor(Math.min(...ex.w.map((w) => w[1])) * 0.85)), dots: true }) : '') + `<div class="note">${esc(ex.ex)}: ${nf(ex.w[0][1])} → ${nf(ex.w[ex.w.length - 1][1])} kg na melhor série da semana · carga máxima estimada (1RM) ${ex.w[0][3]} → ${ex.w[ex.w.length - 1][3]} kg</div>` : '<div class="empty">Aparece quando a pessoa estiver na versão 0.56.</div>';
+  const start = Date.now() - (7 * 15 + new Date().getDay()) * D;
+  const cal = Array.from({ length: 16 }, (_, w) => `<div>${Array.from({ length: 7 }, (_, k) => { const t = start + (w * 7 + k) * D, ds = iso(t); return `<i class="${t > Date.now() ? 'fut' : r.days.has(ds) ? 'on' : ''}" title="${ddmm(ds)}"></i>`; }).join('')}</div>`).join('');
+  const nCal = [...r.days].filter((ds) => ds >= iso(start)).length;
+  const mus = Object.entries(d.muscles || {}).filter(([k]) => REG[k]).map(([k, v]) => [k, avg(v.slice(-4)) || 0]).sort((a, b) => b[1] - a[1]);
+  const S30 = r.S.filter((s) => s.date >= iso(Date.now() - 30 * D)), rirL = S30.map((s) => s.rir).filter((v) => v != null), restL = S30.map((s) => s.rest).filter(Boolean), cfgL = S30.map((s) => s.restCfg).filter(Boolean);
+  const doneP = sum(S30.map((s) => s.done)), planP = sum(S30.map((s) => s.plan)), feelL = S30.map((s) => s.feel).filter(Boolean);
+  const exc = {}; (d.excuse || []).forEach(([, k]) => { if (k !== 'fora' && k !== 'descanso') exc[k] = (exc[k] || 0) + 1; }); const exTop = Object.entries(exc).sort((a, b) => b[1] - a[1])[0];
+  const mm = (s) => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+  const w = (h && h.weight) || [], body = hd.body || [];
+  let health = '';
+  if (h) {
+    const keys = ['gordura', 'cintura', 'peito', 'braco', 'coxa', 'quadril', 'panturrilha'], nm = { gordura: 'Gordura', cintura: 'Cintura', peito: 'Peito', braco: 'Braço', coxa: 'Coxa', quadril: 'Quadril', panturrilha: 'Panturrilha' };
+    const fl2 = (k) => { const l = body.filter((b) => b[k] != null); return l.length ? [l[0][k], l[l.length - 1][k]] : (h.meas || {})[k] || null; };
+    const wAll = body.filter((b) => b.peso != null).map((b) => b.peso), wl = wAll.length >= 2 ? wAll : w.map((e) => e[1]);
+    health = `<div class="tile s4"><h3>Peso <small>${wl.length} registros</small></h3>${wl.length >= 2 ? `<div class="kv"><b>${nf(wl[wl.length - 1])}</b><span>kg</span>${delta(wl[wl.length - 1], wl[0], ' kg', true)}</div>` + spark(wl, '#7fd19a', 60) : '<div class="empty">Menos de 2 registros.</div>'}${kv('Meta', h.goal ? nf(h.goal) + ' kg' : '')}
+      ${keys.map((k) => { const v = fl2(k); return v ? kv(nm[k], nf(v[0]) + (v[1] !== v[0] ? ' → ' + nf(v[1]) : '') + (k === 'gordura' ? '%' : ' cm')) : ''; }).join('')}</div>
+     <div class="tile s4"><h3>Dor e fisioterapia</h3>${(hd.pains || []).slice(-6).reverse().map((p) => `<div class="tl"><em style="background:var(--bad)"></em><span><b>${esc(p[1])}</b>${p[2] ? '<small style="display:block;color:var(--t3)">' + esc(p[2]) + '</small>' : ''}</span><small>${ddmm(p[0])}</small></div>`).join('') || kv('Dores (90 dias)', (h.pains || []).map(([k, v]) => esc(k) + ' ' + v + '×').join(', ') || 'nenhuma')}
+      ${Object.entries(hd.rehab || h.rehab || {}).map(([k, v]) => kv('Fortalecer ' + k, 'fase ' + (v.phase || 1) + (v.scores && v.scores.length ? ' · dor ' + v.scores[0][1] + ' → ' + v.scores[v.scores.length - 1][1] : v.first != null ? ' · dor ' + v.first + ' → ' + v.last : ''))).join('')}</div>
+     <div class="tile s4"><h3>Check-in e dinheiro</h3>${h.checkin && h.checkin.n ? kv('Sono · energia · dor (0 a 2)', nf(h.checkin.sono) + ' · ' + nf(h.checkin.energia) + ' · ' + nf(h.checkin.dor)) + kv('Dias com treino aliviado', h.checkin.badDays) : kv('Check-in', 'sem registros')}
+      ${(hd.checkins || []).length ? kv('Último check-in', ddmm(hd.checkins[hd.checkins.length - 1][0])) : ''}${kv('Pagamento', h.pay ? (h.pay.none ? 'não paga para treinar' : (KIND[h.pay.kind] || '') + ' · R$ ' + nf(h.pay.v, 2) + '/mês' + (h.pay.cpt ? ' · R$ ' + nf(h.pay.cpt, 2) + ' por treino' : '')) : 'não informado')}</div>`;
+  } else health = `<div class="tile s12"><div class="empty">${canHealth() ? 'Esta pessoa não autorizou compartilhar dados de saúde.' : 'Dados de saúde não aparecem no seu nível de acesso.'}</div></div>`;
+  const plan = d.plan, dev = /iPhone|iPad/.test(r.device || '') ? 'iPhone' : /Android/.test(r.device || '') ? 'Android' : r.device ? 'navegador' : '';
+  const pf = r.profile || {};
+  return `<div><button class="btn" data-back>‹ Voltar</button></div><div class="bento">
+   <div class="tile hero s12"><div class="uhead"><span class="av" style="background:${avC(r.name)}">${ini(r.name)}</span><div><h2>${esc(r.name)}</h2><p>${[r.email, r.createdAt ? 'conta desde ' + new Date(r.createdAt).toLocaleDateString('pt-BR') : '', dev, r.app ? 'versão ' + r.app : '', x.hourBucket ? 'treina de ' + { manha: 'manhã', tarde: 'tarde', noite: 'noite' }[x.hourBucket] : ''].filter(Boolean).map(esc).join(' · ')}</p>
+     <div class="chips" style="margin-top:10px"><span class="st ${r.st}">${ST[r.st]}</span>${r.plan ? `<span>${esc(r.plan)}</span>` : ''}${pf.goal ? `<span>${esc(pf.goal)}</span>` : ''}${pf.exp ? `<span>${esc(pf.exp)}</span>` : ''}${pf.age ? `<span>${pf.age} anos</span>` : ''}${H[r.uid] ? '<span class="tag t-tudo">compartilha saúde</span>' : ''}</div></div>
+     <div class="ust"><div><b>${r.workouts || 0}</b><span>treinos</span></div><div><b>${x.streak != null ? x.streak : '—'}</b><span>semanas seguidas</span></div><div><b>${x.records != null ? x.records : '—'}</b><span>recordes</span></div><div><b>${x.avgMin ? x.avgMin + ' min' : '—'}</b><span>duração média</span></div></div></div></div>
+   <div class="tile s8"><h3>Evolução de carga <small>melhor série de cada semana</small></h3>${L.length > 1 ? `<div class="chips" style="margin-bottom:10px">${L.map((e, i) => `<button class="${i === Math.min(loadEx, L.length - 1) ? 'on' : ''}" data-ex="${i}">${esc(e.ex)}</button>`).join('')}</div>` : ''}${loadCh}</div>
+   <div class="tile s4"><h3>Calendário <small>16 semanas · ${nCal} treinos</small></h3><div class="cal">${cal}</div><div class="note">Cada coluna é uma semana, com domingo em cima.</div></div>
+   <div class="tile s4"><h3>Recordes recentes</h3>${(d.records || []).slice(-6).reverse().map((rc) => `<div class="tl"><em></em><span><b>${esc(rc[1])}</b><small style="display:block;color:var(--t3)">antes ${nf(rc[3])} kg</small></span><b>${nf(rc[2])} kg<small style="display:block;color:var(--t4);font-weight:500">${ddmm(rc[0])}</small></b></div>`).join('') || (x.lastRecord ? kv(esc(x.lastRecord.ex), nf(x.lastRecord.kg) + ' kg · ' + ddmm(x.lastRecord.date)) : '<div class="empty">Nenhum recorde ainda.</div>')}</div>
+   <div class="tile s4"><h3>Séries por músculo <small>média por semana · faixa ideal tracejada</small></h3>${mus.slice(0, 9).map(([k, v]) => { const [nm, lo, hi] = REG[k], mx = 26, okk = v >= lo && v <= hi; return `<div class="mb"><span>${nm}</span><div class="b"><em style="left:${(lo / mx) * 100}%;width:${((hi - lo) / mx) * 100}%"></em><i style="width:${Math.min(100, (v / mx) * 100)}%;background:${okk ? 'var(--g)' : v < lo ? '#7d776c' : 'var(--bad)'}"></i></div><b class="r">${nf(v)}</b></div>`; }).join('') || '<div class="empty">Aparece na versão 0.56.</div>'}</div>
+   <div class="tile s4"><h3>Como treina <small>últimos 30 dias</small></h3>${kv('Treinos', S30.length || r.w30)}${kv('Séries feitas × planejadas', planP ? pct(doneP, planP) + '%' : '')}${kv('Esforço médio (RIR)', rirL.length ? nf(avg(rirL)) + (avg(rirL) <= 1.5 ? ' · perto da falha' : '') : '')}${kv('Descanso real × configurado', restL.length && cfgL.length ? mm(avg(restL)) + ' × ' + mm(avg(cfgL)) : '')}${kv('Sensação mais comum', feelL.length ? FEEL[Math.round(avg(feelL))] : '')}
+     ${kv('Mais trocados', (d.swapEx || x.topSwap || []).slice(0, 2).map(([k, v]) => esc(k) + ' (' + v + ')').join(', '))}${kv('Mais pulados', (d.skipEx || x.topSkip || []).filter((e) => e[1]).slice(0, 2).map(([k, v]) => esc(k) + ' (' + v + ')').join(', '))}${kv('Desculpa favorita', exTop ? REASON[exTop[0]] || exTop[0] : '')}${kv('Presença no mês', (x.excuses || {}).presence != null ? x.excuses.presence + '%' : '')}</div>
+   <div class="tile s6"><h3>Plano completo <small>${plan ? esc(plan.name) : ''}</small></h3>${plan ? plan.workouts.map((wo) => `<div class="kvl" style="display:block"><b style="display:block;margin-bottom:4px;text-align:left">Treino ${esc(wo.l)} · ${esc(wo.n)} <small style="color:var(--t4);font-weight:500">${(wo.days || []).map((k) => DOW[k]).join(', ')}</small></b><span style="font-size:12px;line-height:1.6">${wo.items.map((it) => esc(it[0]) + ' ' + it[1] + '×' + esc(it[2]) + (it[3] ? ' · ' + nf(it[3]) + ' kg' : '')).join(' · ')}</span></div>`).join('') : '<div class="empty">Aparece na versão 0.56.</div>'}</div>
+   <div class="tile s6"><h3>Mais detalhes</h3>${kv('Nível de força', esc(x.strength || ''))}${kv('Cargas máximas estimadas (1RM)', (x.lifts || []).map((l) => esc(l.nome) + ' ' + l.e1rm).join(' · '))}${kv('Progressão de carga em 4 semanas', x.progression != null ? (x.progression > 0 ? '+' : '') + nf(x.progression) + '%' : '')}
+     ${kv('Necrotério', (d.necro || []).length ? d.necro.filter((n) => n[2] === 'morto').length + ' em óbito · ' + d.necro.filter((n) => n[2] === 'atrof').length + ' graves' + (x.necro ? ' · ' + x.necro.revived + ' ressuscitados' : '') : x.necro ? x.necro.dead + ' em óbito' : '')}${kv('Testes físicos', (d.tests || []).slice(-3).map((t) => esc(t[1]) + ' ' + nf(t[2])).join(' · '))}${kv('Conquistas', (d.medals || []).length ? d.medals.length + (x.medalsTotal ? ' de ' + x.medalsTotal : '') : x.medals != null ? x.medals + ' de ' + x.medalsTotal : '')}
+     ${kv('Técnicas usadas', Object.entries(d.tech || {}).map(([k, v]) => esc(k) + ' ' + v).join(' · '))}${kv('Fotos de progresso', Object.entries(d.photos || {}).map(([k, v]) => k + ' ' + v).join(' · ') || ((x.featuresX || {}).fotos ? x.featuresX.fotos + ' fotos' : ''))}${kv('Pontos fracos', (x.weakPoints || []).map(esc).join(', '))}${kv('Tema · lembrete', esc((set.theme || r.theme || '') + (set.reminder ? ' · lembrete ' + (set.reminderTime || '') : '')))}</div>
+   ${health}
+   </div><div class="note">Nunca chegam ao painel: fotos, observações e desculpas escritas pela pessoa.</div>`;
+}
+
+// ---------- TREINOS ----------
+function treinos() {
+  const [f0, t0] = range(Math.min(P(), 365)), SS = U.flatMap((r) => sessIn(r, f0, t0));
+  const dur = SS.map((s) => s.dur).filter((v) => v > 0), done = sum(SS.map((s) => s.done)), plan = sum(SS.map((s) => s.plan)), rir = SS.map((s) => s.rir).filter((v) => v != null);
+  const rest = SS.map((s) => s.rest).filter(Boolean), cfg = SS.map((s) => s.restCfg).filter(Boolean), skip = sum(SS.map((s) => s.skip || 0));
+  const bk = [[0, 30, 'até 30'], [30, 45, '30 a 45'], [45, 60, '45 a 60'], [60, 75, '60 a 75'], [75, 999, 'mais de 75']].map(([a, b, l]) => [l, dur.filter((v) => v >= a && v < b).length]);
+  const feel = [1, 2, 3, 4, 5].map((k) => [FEEL[k], SS.filter((s) => s.feel === k).length]);
+  const agg = (f) => { const m = {}; U.forEach((r) => (f(r) || []).forEach(([k, v]) => { m[k] = (m[k] || 0) + v; })); return Object.entries(m).filter((e) => e[1]).sort((a, b) => b[1] - a[1]).slice(0, 8); };
+  const tx = agg((r) => X(r).topEx), ts = agg((r) => DD(r).swapEx || X(r).topSwap), tk = agg((r) => DD(r).skipEx || X(r).topSkip), tech = agg((r) => Object.entries(DD(r).tech || {}));
+  const pr = {}; U.forEach((r) => (DD(r).load || []).forEach((e) => { if (e.w.length >= 2) { const a = e.w[0][3], b = e.w[e.w.length - 1][3]; if (a > 0) (pr[e.ex] = pr[e.ex] || []).push((b - a) / a * 100); } }));
+  const prl = Object.entries(pr).map(([k, l]) => [k, avg(l), l.length]).sort((a, b) => b[2] - a[2] || b[1] - a[1]).slice(0, 8);
+  const mx = (L) => Math.max(1, ...L.map((x) => x[1])), mm = (s) => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+  const med = dur.length ? dur.slice().sort((a, b) => a - b)[Math.floor(dur.length / 2)] : null;
+  return `<div class="bento">
+   ${kpi('Treinos no período', SS.length, 'treinos', '', U.filter((r) => sessIn(r, f0, t0).length).length + ' pessoas treinaram', weeklySeries((a, b) => sum(U.map((r) => sessIn(r, a, b).length)), 8))}
+   ${kpi('Duração média', dur.length ? Math.round(avg(dur)) : '—', 'min', '', med ? 'metade treina até ' + med + ' min' : '', weeklySeries((a, b) => avg(U.flatMap((r) => sessIn(r, a, b).map((s) => s.dur).filter(Boolean))), 8))}
+   ${kpi('Séries feitas × planejadas', plan ? pct(done, plan) : '—', '%', '', done + ' séries feitas', weeklySeries((a, b) => { const l = U.flatMap((r) => sessIn(r, a, b)), p = sum(l.map((s) => s.plan)); return p ? pct(sum(l.map((s) => s.done)), p) : 0; }, 8))}
+   ${kpi('Esforço médio (RIR)', rir.length ? nf(avg(rir)) : '—', 'repetições sobrando', '', rir.length ? pct(rir.filter((v) => v <= 1).length, rir.length) + '% dos treinos perto da falha' : 'de quem responde o esforço', weeklySeries((a, b) => avg(U.flatMap((r) => sessIn(r, a, b).map((s) => s.rir).filter((v) => v != null))), 8))}
+   <div class="tile s4"><h3>Duração dos treinos <small>minutos</small></h3>${bk.map(([l, v]) => fbar(l, v, mx(bk), v)).join('')}</div>
+   <div class="tile s4"><h3>Sensação no fim <small>como a pessoa marcou</small></h3>${feel.map(([l, v]) => fbar(l, v, mx(feel), v)).join('')}</div>
+   <div class="tile s4"><h3>Descanso e pulos</h3><div class="kvl"><span>Descanso real médio</span><b>${rest.length ? mm(avg(rest)) : '—'}</b></div><div class="kvl"><span>Descanso configurado médio</span><b>${cfg.length ? mm(avg(cfg)) : '—'}</b></div><div class="kvl"><span>Exercícios pulados</span><b>${skip}</b></div><div class="kvl"><span>Treinos com recorde</span><b>${pct(SS.filter((s) => s.recs).length, SS.length)}%</b></div>
+    <div class="note">Descanso real bem maior que o configurado costuma indicar academia lotada ou celular na mão.</div></div>
+   <div class="tile s4"><h3>Exercícios mais feitos <small>treinos</small></h3>${tx.map(([k, v]) => fbar(k, v, mx(tx), v)).join('') || '<div class="empty">Sem dados.</div>'}</div>
+   <div class="tile s4"><h3>Progressão de carga <small>1RM estimado, início × fim</small></h3>${prl.map(([k, v, n]) => fbar(k + ' (' + n + ')', Math.abs(v), Math.max(1, ...prl.map((y) => Math.abs(y[1]))), (v > 0 ? '+' : '') + nf(v) + '%', v < 0)).join('') || '<div class="empty">Aparece na versão 0.56.</div>'}</div>
+   <div class="tile s4"><h3>Trocados, pulados e técnicas</h3>${ts.slice(0, 3).map(([k, v]) => fbar('Trocou: ' + k, v, mx(ts), v)).join('')}${tk.slice(0, 3).map(([k, v]) => fbar('Pulou: ' + k, v, mx(tk), v, true)).join('')}${tech.slice(0, 3).map(([k, v]) => fbar('Técnica: ' + k, v, mx(tech), v)).join('')}${!ts.length && !tk.length && !tech.length ? '<div class="empty">Sem dados.</div>' : ''}</div>
+  </div>`;
+}
+
+// ---------- SAÚDE ----------
+function saude() {
+  if (!canHealth()) return '<div class="tile s12"><div class="empty">Dados de saúde não aparecem no seu nível de acesso.</div></div>';
+  const HR = U.filter((r) => H[r.uid]).map((r) => [r, H[r.uid]]), N = U.length;
+  const pains = {}; HR.forEach(([, h]) => (h.pains || []).forEach(([k, v]) => { const reg = k.split(' · ')[0]; pains[reg] = (pains[reg] || 0) + v; }));
+  const pl = Object.entries(pains).sort((a, b) => b[1] - a[1]), ck = HR.map(([, h]) => h.checkin || {}).filter((c) => c.n);
+  const reh = {}; HR.forEach(([, h]) => Object.keys(h.rehab || {}).forEach((k) => { reh[k] = (reh[k] || 0) + 1; }));
+  const wch = HR.map(([, h]) => { const w = h.weight || []; return w.length >= 2 ? w[w.length - 1][1] - w[0][1] : null; }).filter((v) => v != null);
+  const pays = HR.map(([, h]) => h.pay).filter((p) => p && p.v), kinds = {}; pays.forEach((p) => { const k = KIND[p.kind] || 'Outro'; kinds[k] = (kinds[k] || 0) + 1; });
+  const byGoal = {}; HR.forEach(([r, h]) => { const w = h.weight || []; if (w.length >= 2) { const k = (r.profile || {}).goal || 'Sem objetivo'; (byGoal[k] = byGoal[k] || []).push(w[w.length - 1][1] - w[0][1]); } });
+  const bg = Object.entries(byGoal).map(([k, l]) => [k, avg(l), l.length]), mxg = Math.max(0.1, ...bg.map((x) => Math.abs(x[1])));
+  return `${errs.filter((e) => e.startsWith('Saúde')).map((e) => `<div class="banner">${esc(e)}</div>`).join('')}<div class="bento">
+   ${kpi('Compartilham saúde', HR.length, 'de ' + N, '', pct(HR.length, N) + '% dos usuários', [])}
+   ${kpi('Peso (média)', wch.length ? (avg(wch) > 0 ? '+' : '') + nf(avg(wch)) : '—', 'kg', '', wch.length + ' pessoas com 2 ou mais registros', [])}
+   ${kpi('Sono · energia', ck.length ? nf(avg(ck.map((c) => c.sono))) + ' · ' + nf(avg(ck.map((c) => c.energia))) : '—', '0 a 2', '', ck.length + ' pessoas fazem check-in', [])}
+   ${kpi('Pagam para treinar', pays.length ? 'R$ ' + nf(avg(pays.map((p) => p.v)), 0) : '—', 'por mês', '', pays.filter((p) => p.cpt).length ? 'R$ ' + nf(avg(pays.filter((p) => p.cpt).map((p) => p.cpt)), 2) + ' por treino' : '', [])}
+   <div class="tile s4"><h3>Dor por região <small>90 dias</small></h3>${pl.map(([k, v]) => fbar(k, v, Math.max(1, ...pl.map((y) => y[1])), v, true)).join('') || '<div class="empty">Nenhuma dor registrada.</div>'}</div>
+   <div class="tile s4"><h3>Peso por objetivo <small>variação média</small></h3>${bg.map(([k, v, n]) => fbar(k + ' (' + n + ')', Math.abs(v), mxg, (v > 0 ? '+' : '') + nf(v) + ' kg')).join('') || '<div class="empty">Sem dados.</div>'}</div>
+   <div class="tile s4"><h3>Fisioterapia e pagamento</h3>${Object.entries(reh).map(([k, v]) => fbar('Fortalecer ' + k, v, HR.length || 1, v)).join('')}${Object.entries(kinds).map(([k, v]) => fbar(k, v, pays.length, v)).join('')}${!Object.keys(reh).length && !pays.length ? '<div class="empty">Sem dados.</div>' : ''}</div>
+  </div>`;
+}
+
+// ---------- FUNÇÕES ----------
+function funcoes() {
+  const N = U.length, fx = (r) => X(r).featuresX || {}, fe = (r) => r.features || {}, st = (r) => DD(r).settings || X(r).settings || {};
+  const list = [['Recordes', (r) => fe(r).recordes], ['Check-in', (r) => fe(r).checkin], ['Técnicas avançadas', (r) => fe(r).tecnicas], ['Voz', (r) => fe(r).voz], ['Lembrete', (r) => fe(r).lembrete], ['Fotos de progresso', (r) => fx(r).fotos > 0 || fe(r).fotos], ['Pontos fracos', (r) => fe(r).fracos], ['Fortalecer região', (r) => fe(r).fortalecer], ['Extrato de desculpas', (r) => fx(r).extrato], ['Valor pago informado', (r) => fx(r).pagamentoInformado], ['Excluir série', (r) => fx(r).excluirSerie], ['Adicionar série', (r) => fx(r).adicionarSerie], ['Trocar exercício', (r) => fx(r).trocar], ['Pular exercício', (r) => fx(r).pular], ['Testes físicos', (r) => fx(r).testes > 0], ['Plano de esporte', (r) => fx(r).esporte], ['Fotos borradas', (r) => st(r).photoBlur], ['Fotos escondidas no Corpo', (r) => st(r).photoHide]]
+    .map(([k, f]) => [k, U.filter(f).length]).sort((a, b) => b[1] - a[1]);
+  const why = {}; U.forEach((r) => Object.entries(((X(r).excuses || {}).why) || {}).forEach(([k, v]) => { why[k] = (why[k] || 0) + v; })); const wl = Object.entries(why).filter((e) => e[1]).sort((a, b) => b[1] - a[1]);
+  const th = {}; U.forEach((r) => { const t = st(r).theme || r.theme || 'dourado'; th[t] = (th[t] || 0) + 1; });
+  const half = Math.ceil(list.length / 2);
+  return `<div class="bento"><div class="tile s4"><h3>Funções usadas <small>% das contas</small></h3>${list.slice(0, half).map(([k, v]) => fbar(k, v, N, pct(v, N) + '%')).join('')}</div>
+   <div class="tile s4"><h3>Mais funções <small>% das contas</small></h3>${list.slice(half).map(([k, v]) => fbar(k, v, N, pct(v, N) + '%')).join('')}</div>
+   <div class="tile s4"><h3>Extrato de desculpas <small>todos os usuários</small></h3>${wl.map(([k, v]) => fbar(REASON[k] || k, v, wl[0][1], v)).join('') || '<div class="empty">Nenhuma desculpa ainda.</div>'}<h3 style="margin-top:18px">Temas</h3>${Object.entries(th).sort((a, b) => b[1] - a[1]).map(([k, v]) => fbar(k, v, N, pct(v, N) + '%')).join('')}</div></div>`;
+}
+
+// ---------- CRUZAMENTOS ----------
+function cruz() {
+  const grp = (key, val) => { const m = {}; U.forEach((r) => { const k = key(r), v = val(r); if (!k || v == null) return; (m[k] = m[k] || []).push(v); }); return Object.entries(m).map(([k, l]) => [k, avg(l), l.length]).sort((a, b) => b[1] - a[1]); };
+  const bars = (L, fmt) => { const mx = Math.max(0.001, ...L.map((x) => Math.abs(x[1]))); return L.map(([k, v, n]) => fbar(k + ' (' + n + ')', Math.abs(v), mx, fmt(v))).join('') || '<div class="empty">Sem dados suficientes.</div>'; };
+  const a30 = (r) => (r.lastWorkout && Date.now() - r.lastWorkout <= 30 * D ? 100 : 0);
+  const box = (t, d, inner) => `<div class="tile s4"><h3>${t}</h3><div class="note" style="margin:-6px 0 10px">${d}</div>${inner}</div>`;
+  const HR = canHealth() ? U.filter((r) => H[r.uid]).map((r) => [r, H[r.uid]]) : [];
+  const g = HR.reduce((a, [, h]) => { const c = h.checkin || {}; a.gn += (c.good || [])[0] || 0; a.gr += (c.good || [])[1] || 0; a.bn += (c.bad || [])[0] || 0; a.br += (c.bad || [])[1] || 0; return a; }, { gn: 0, gr: 0, bn: 0, br: 0 });
+  const rg = g.gn ? g.gr / g.gn : null, rb = g.bn ? g.br / g.bn : null, mxs = Math.max(rg || 0, rb || 0) || 1;
+  const feat = [['Extrato', (r) => (X(r).featuresX || {}).extrato], ['Fotos', (r) => (X(r).featuresX || {}).fotos > 0], ['Lembrete', (r) => (r.features || {}).lembrete], ['Check-in', (r) => (r.features || {}).checkin], ['Excluir série', (r) => (X(r).featuresX || {}).excluirSerie]]
+    .map(([k, f]) => { const y = U.filter(f), n = U.filter((r) => !f(r)); return [k, pct(y.filter((r) => a30(r)).length, y.length), y.length, pct(n.filter((r) => a30(r)).length, n.length)]; });
+  const ageB = (a) => (!a ? '' : a < 25 ? 'até 24' : a < 35 ? '25 a 34' : a < 45 ? '35 a 44' : a < 60 ? '45 a 59' : '60+');
+  return `<div class="bento">
+   ${box('Plano × retenção', '% ativos nos últimos 30 dias, por plano', bars(grp((r) => r.plan, a30), (v) => Math.round(v) + '%'))}
+   ${box('Horário × constância', 'Melhor sequência (semanas) pelo horário habitual', bars(grp((r) => ({ manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' })[X(r).hourBucket], (r) => X(r).streakBest), (v) => nf(v) + ' sem'))}
+   ${box('Funções × retenção', 'Ativos em 30 dias: quem usa × quem não usa', feat.map(([k, y, n, no]) => fbar(k + ' (' + n + ')', y, 100, y + '% × ' + no + '%')).join(''))}
+   ${box('Esforço × progressão', 'Progressão de carga em 4 semanas', bars(grp((r) => (X(r).effortLimit == null ? null : X(r).effortLimit >= 30 ? 'Treina no limite' : 'Mais tranquilo'), (r) => X(r).progression), (v) => (v > 0 ? '+' : '') + nf(v) + '%'))}
+   ${box('Idade × frequência', 'Treinos por semana por faixa de idade', bars(grp((r) => ageB((r.profile || {}).age), (r) => r.perWeek), (v) => nf(v) + '/sem'))}
+   ${box('Experiência × frequência', 'Treinos por semana pelo nível declarado', bars(grp((r) => (r.profile || {}).exp, (r) => r.perWeek), (v) => nf(v) + '/sem'))}
+   ${canHealth() ? box('Sono × recordes', 'Recordes por treino pelo sono do check-in', rg || rb ? fbar('Dormiu bem', rg || 0, mxs, rg != null ? nf(rg, 2) + '/treino' : '—') + fbar('Dormiu mal', rb || 0, mxs, rb != null ? nf(rb, 2) + '/treino' : '—') : '<div class="empty">Sem check-ins suficientes.</div>') : ''}
+   ${canHealth() ? box('Pagamento × frequência', 'Treinos por semana pelo tipo de pagamento', bars(grp((r) => H[r.uid] && H[r.uid].pay && KIND[H[r.uid].pay.kind], (r) => r.perWeek), (v) => nf(v) + '/sem')) : ''}
+   ${box('Tema × retenção', '% ativos em 30 dias por tema (curiosidade)', bars(grp((r) => (DD(r).settings || X(r).settings || {}).theme || r.theme, a30), (v) => Math.round(v) + '%'))}
+  </div><div class="note">Cruzamentos com poucos usuários variam muito: use como pista, não como conclusão. O número entre parênteses é quantas pessoas entram no grupo.</div>`;
+}
+
+// ---------- VERSÕES ----------
+function versoes() {
+  const N = U.length, cnt = (f) => { const m = {}; U.forEach((r) => { const k = f(r); if (k) m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  const dev = (r) => (/iPhone|iPad/.test(r.device || '') ? 'iPhone' : /Android/.test(r.device || '') ? 'Android' : 'Navegador');
+  const sec = (t, L) => `<div class="tile s4"><h3>${t}</h3>${L.map(([k, v]) => fbar(k, v, N, v + ' · ' + pct(v, N) + '%')).join('') || '<div class="empty">Sem dados.</div>'}</div>`;
+  return `<div class="bento">${sec('Aparelho', cnt(dev))}${sec('Versão do app', cnt((r) => r.app && 'v' + r.app))}${sec('Entrada', cnt((r) => (r.provider === 'google' ? 'Google' : r.provider === 'email' ? 'E-mail e senha' : '')))}
+   <div class="tile s12"><h3>Versões publicadas</h3>${VERS.slice().reverse().map(([v, d, t]) => `<div class="kvl"><span>v${v} · ${esc(t)}</span><b>${d ? ddmm(d) + '/' + d.slice(0, 4) : 'ainda não publicada'}</b></div>`).join('')}</div></div>`;
+}
+
+// ---------- ACESSO (só o dono) ----------
+let newEmail = '', newLevel = 'semnomes';
+function acesso() {
+  if (role !== 'admin') return '<div class="tile s12"><div class="empty">Só o dono gerencia o acesso.</div></div>';
+  const list = viewers.slice().sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+  const log = viewers.filter((v) => v.lastSeen).sort((a, b) => b.lastSeen - a.lastSeen).slice(0, 6);
+  const wa = (v) => 'https://wa.me/?text=' + encodeURIComponent(`Oi! Liberei para você o painel do Gravity. Abra ${URL_PAINEL} e entre com o Google usando o e-mail ${v.email}.`);
+  const dt = (t) => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return `${errs.filter((e) => e.startsWith('Acesso')).map((e) => `<div class="banner">${esc(e)}</div>`).join('')}<div class="bento">
+   <div class="tile s12"><h3>Dar acesso a um sócio</h3><div class="add"><input class="inp" id="em" type="email" placeholder="e-mail do sócio" value="${esc(newEmail)}" autocomplete="off">
+     <div class="chips">${Object.entries(LEVELS).map(([k, [l]]) => `<button class="${newLevel === k ? 'on' : ''}" data-lv="${k}">${l}</button>`).join('')}</div><button class="btn pri" id="addv" style="padding:12px 18px;font-size:14px">Dar acesso</button></div>
+    <div class="note">Vale na hora, sem convite: a pessoa abre ${esc(URL_PAINEL)} e entra com o Google usando este e-mail. Para avisar, use “Mandar link no WhatsApp”.</div></div>
+   <div class="tile s7"><h3>Quem vê o painel <small>${list.length + 1} ${list.length ? 'pessoas' : 'pessoa'}</small></h3>
+    <div class="pr"><span class="av" style="background:${avC(OWNER)}">${ini(me.displayName || me.email)}</span><div><b>${esc(me.displayName || 'Você')}</b><small>${esc(me.email)} · dono · único que adiciona e remove</small></div><span class="tag t-own">Dono</span><span></span><span></span></div>
+    ${list.map((v) => `<div class="pr"><span class="av" style="background:${avC(v.email)}">${ini(v.email)}</span><div><b>${esc(v.email)}</b><small>${v.lastSeen ? 'último acesso ' + dt(v.lastSeen) : 'ainda não entrou · <a href="' + wa(v) + '" target="_blank" rel="noopener" style="color:var(--g2)">Mandar link no WhatsApp</a>'}</small></div>
+      <select data-chg="${esc(v.email)}" aria-label="Nível">${Object.entries(LEVELS).map(([k, [l]]) => `<option value="${k}" ${v.level === k ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="tag t-${esc(v.level)}">${(LEVELS[v.level] || ['?'])[0]}</span><button class="x" data-del="${esc(v.email)}" title="Tirar o acesso">✕</button></div>`).join('') || '<div class="empty">Nenhum sócio com acesso ainda.</div>'}</div>
+   <div style="display:flex;flex-direction:column;gap:16px;grid-column:span 5" class="s5"><div class="tile"><h3>O que cada nível vê</h3>${Object.entries(LEVELS).map(([k, [l, t]]) => `<div class="kvl" style="justify-content:flex-start;gap:12px"><span class="tag t-${k}" style="flex:none">${l}</span><span style="color:var(--t2)">${t}</span></div>`).join('')}</div>
+    <div class="tile"><h3>Últimos acessos</h3>${log.map((v) => `<div class="kvl"><b style="text-align:left;font-weight:500">${esc(v.email)}</b><span>${dt(v.lastSeen)} · ${esc(v.lastTab || '')}</span></div>`).join('') || '<div class="empty">Ninguém entrou ainda.</div>'}</div></div></div>`;
+}
+function toast(t) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2800); }
+async function addViewer() {
+  const em = ($('#em').value || '').trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return toast('Digite um e-mail válido');
+  if (em === OWNER) return toast('Esse já é o seu e-mail');
+  const doc = { level: newLevel, addedAt: Date.now(), addedBy: me.email };
+  if (!DEMO) { try { await db.collection('painelAcesso').doc(em).set(doc); } catch (e) { return toast('Não deu: ' + (e.code || e.message)); } }
+  viewers = viewers.filter((v) => v.email !== em).concat([Object.assign({ email: em }, doc)]); newEmail = ''; render(); toast('✓ ' + em + ' já pode entrar no painel');
+}
+async function chgViewer(em, lv) { if (!DEMO) { try { await db.collection('painelAcesso').doc(em).update({ level: lv }); } catch (e) { return toast('Não deu: ' + (e.code || e.message)); } } viewers.forEach((v) => { if (v.email === em) v.level = lv; }); render(); toast('Nível de ' + em + ': ' + LEVELS[lv][0]); }
+async function delViewer(em) { if (!confirm('Tirar o acesso de ' + em + '? Vale na hora.')) return; if (!DEMO) { try { await db.collection('painelAcesso').doc(em).delete(); } catch (e) { return toast('Não deu: ' + (e.code || e.message)); } } viewers = viewers.filter((v) => v.email !== em); render(); toast('Acesso de ' + em + ' removido'); }
+
+// ---------- planilha ----------
+function csv() {
+  const rows = [['nome', 'email', 'situacao', 'plano', 'treinos', 'treinos_30d', 'sequencia_semanas', 'recordes', 'ultimo_treino', 'versao']].concat(U.map((r) => [r.name, r.email || '', ST[r.st], r.plan || '', r.workouts || 0, r.w30 || 0, X(r).streak || 0, X(r).records || 0, r.lastWorkout ? iso(r.lastWorkout) : '', r.app || '']));
+  const blob = new Blob(['﻿' + rows.map((l) => l.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'gravity-usuarios-' + TODAY + '.csv'; a.click();
+}
+
+// ---------- tela ----------
+const TITLES = { visao: 'Visão geral', usuarios: 'Usuários', treinos: 'Treinos', saude: 'Saúde', funcoes: 'Funções', cruz: 'Cruzamentos', versoes: 'Versões e aparelhos', acesso: 'Acesso ao painel' };
+function go(t) {
+  if (t.startsWith('st:')) { fl = t.slice(3); page = 'usuarios'; openU = null; }
+  else if (t.startsWith('plan:')) { fl = t; page = 'usuarios'; openU = null; }
+  else if (t.startsWith('u:')) { openU = t.slice(2); loadEx = 0; }
+  else if (t.startsWith('page:')) { page = t.slice(5); openU = null; }
+  render(); window.scrollTo(0, 0);
+}
+function render() {
+  const nav = NAVS.filter(([k]) => (k !== 'acesso' || role === 'admin') && (k !== 'saude' || canHealth()));
+  const r = openU && U.find((u) => u.uid === openU);
+  const body = r ? ficha(r) : { visao, usuarios, treinos, saude, funcoes, cruz, versoes, acesso }[page]();
+  const nToday = U.filter((u) => u.days && u.days.has(TODAY)).length, showPeriod = !r && ['visao', 'treinos'].includes(page);
+  $('#root').innerHTML = `<div class="app"><nav class="side"><div class="logo" style="background-image:url(${LOGO})"></div>${nav.map(([k, l]) => `<a class="${page === k ? 'on' : ''}" data-p="${k}">${svgI(k)}<span>${l}</span></a>`).join('')}<span class="sp"></span><a data-out>${svgI('sair')}<span>Sair</span></a></nav>
+   <main><div class="top"><div><div class="crumb">Painel do dono${role !== 'admin' ? ' · seu nível: ' + (LEVELS[role] || ['?'])[0] : ''}${DEMO ? ' · dados de exemplo' : ''}</div><h1>${r ? 'Ficha' : TITLES[page]}</h1></div>
+    ${page === 'usuarios' && !r ? `<label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="Buscar nome, e-mail ou plano" value="${esc(q)}"><kbd>/</kbd></label>` : '<span style="margin-left:auto"></span>'}
+    ${showPeriod ? `<div class="seg">${[[7, '7 dias'], [30, '30 dias'], [90, '90 dias'], [0, 'Tudo']].map(([n, l]) => `<button class="${period === n ? 'on' : ''}" data-per="${n}">${l}</button>`).join('')}</div>` : ''}
+    <div class="live"><i></i>${nToday} ${nToday === 1 ? 'treinou' : 'treinaram'} hoje</div><div class="me" title="${esc(me.email)}">${ini(me.displayName || me.email)}</div></div>${body}</main></div>`;
+  bindCharts();
+  document.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { page = b.dataset.p; openU = null; if (fl.startsWith('plan:')) fl = 'todos'; logTab(); render(); window.scrollTo(0, 0); }));
+  document.querySelectorAll('[data-per]').forEach((b) => (b.onclick = () => { period = Number(b.dataset.per); render(); }));
+  document.querySelectorAll('[data-fl]').forEach((b) => (b.onclick = () => { fl = b.dataset.fl; render(); }));
+  document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go)));
+  document.querySelectorAll('[data-u]').forEach((b) => (b.onclick = () => go('u:' + b.dataset.u)));
+  document.querySelectorAll('[data-ex]').forEach((b) => (b.onclick = () => { loadEx = Number(b.dataset.ex); render(); }));
+  document.querySelectorAll('[data-lv]').forEach((b) => (b.onclick = () => { newEmail = ($('#em') || {}).value || ''; newLevel = b.dataset.lv; render(); }));
+  document.querySelectorAll('[data-chg]').forEach((s) => (s.onchange = () => chgViewer(s.dataset.chg, s.value)));
+  document.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => delViewer(b.dataset.del)));
+  const bk = $('[data-back]'); if (bk) bk.onclick = () => { openU = null; render(); };
+  const ad = $('#addv'); if (ad) ad.onclick = addViewer; const em = $('#em'); if (em) em.onkeydown = (e) => { if (e.key === 'Enter') addViewer(); };
+  const cs = $('[data-csv]'); if (cs) cs.onclick = csv;
+  const so = $('#sort'); if (so) so.onchange = () => { sortK = so.value; render(); };
+  const qi = $('#q'); if (qi) qi.oninput = () => { q = qi.value.toLowerCase(); render(); const n = $('#q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
+  const out = $('[data-out]'); if (out) out.onclick = () => (DEMO ? location.reload() : auth.signOut().then(() => location.reload()));
+}
+document.addEventListener('keydown', (e) => { if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && role) { e.preventDefault(); page = 'usuarios'; openU = null; render(); const qi = $('#q'); if (qi) qi.focus(); } });
+let lastLog = 0;
+function logTab() { if (DEMO || role === 'admin' || !me || Date.now() - lastLog < 60000) return; lastLog = Date.now(); db.collection('painelAcesso').doc(me.email.toLowerCase()).update({ lastSeen: Date.now(), lastTab: TITLES[page] }).catch(() => {}); }
+
+// ---------- dados de exemplo (?demo) ----------
+function demoData() {
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const names = ['Ana Souza', 'Bruno Lima', 'Carla Mendes', 'Diego Rocha', 'Elisa Prado', 'Felipe Nunes', 'Gabi Torres', 'Henrique Alves', 'Igor Martins', 'Júlia Castro', 'Kaio Ribeiro', 'Laura Dias', 'Marcos Pires', 'Nina Lopes', 'Otávio Reis', 'Paula Gomes', 'Rafael Costa', 'Sofia Melo'];
+  const plans = ['ABCDE · Hipertrofia', 'ABC · Força', 'Longevidade 60+', 'AB · Emagrecimento'], exs = ['Supino reto com barra', 'Agachamento livre', 'Puxada frontal', 'Leg press 45°', 'Rosca direta', 'Desenvolvimento com halteres'];
+  U = names.map((n, i) => {
+    const created = Date.now() - (5 + Math.floor(rnd() * 110)) * D, pace = [0.75, 0.6, 0.45, 0.3, 0.12][i % 5], quit = i % 7 === 6 ? 12 + Math.floor(rnd() * 20) : i % 5 === 4 ? 9 : 0, hr = [6, 7, 12, 18, 19, 20][i % 6];
+    const S = []; for (let t = created; t < Date.now() - quit * D; t += D) if (rnd() < pace) { const plan = 16 + Math.floor(rnd() * 6); S.push([iso(t), hr * 60 + Math.floor(rnd() * 50), 38 + Math.floor(rnd() * 35), 'ABCDE'[S.length % 5], plan - (rnd() < 0.3 ? 2 : 0), plan, 4000 + Math.floor(rnd() * 9000), 2 + Math.floor(rnd() * 3), Math.round(rnd() * 30) / 10, 75 + Math.floor(rnd() * 60), 90, rnd() < 0.25 ? 1 + Math.floor(rnd() * 2) : 0, rnd() < 0.1 ? 1 : 0]); }
+    const last = S.length ? dayMs(S[S.length - 1][0]) - 12 * 3600e3 + S[S.length - 1][1] * 60e3 : null;
+    const wk = []; for (let w = 11; w >= 0; w--) { const a = iso(Date.now() - (w * 7 + 6) * D), b = iso(Date.now() - w * 7 * D); wk.push(S.filter((s) => s[0] >= a && s[0] <= b).length); }
+    const load = exs.slice(0, 3 + (i % 3)).map((e, k) => { const base = [40, 60, 45, 120, 12, 14][k] * (0.7 + rnd() * 0.6); return { ex: e, w: Array.from({ length: 12 }, (_, w) => { const kg = Math.round((base * (1 + w * (0.008 + rnd() * 0.012))) * 2) / 2; return [iso(Date.now() - (11 - w) * 7 * D), kg, 8, Math.round(kg * 1.27)]; }) }; });
+    const recs = S.filter((s) => s[11]).map((s) => [s[0], exs[Math.floor(rnd() * 6)], 40 + Math.floor(rnd() * 60), 38 + Math.floor(rnd() * 55)]);
+    const mus = {}; Object.keys(REG).forEach((k) => { mus[k] = Array.from({ length: 8 }, () => Math.round(rnd() * (k === 'antebracos' ? 6 : 20))); });
+    const theme = ['dourado', 'sangue', 'azul', 'planta'][i % 4];
+    const r = { uid: 'u' + String(i).padStart(2, '0'), name: n, email: n.toLowerCase().split(' ')[0] + '@gmail.com', createdAt: created, lastWorkout: last, app: i % 4 ? '0.56.0' : '0.55.1', device: i % 3 ? 'Android 14' : 'iPhone 15', provider: i % 3 ? 'google' : 'email',
+      workouts: S.length, w30: S.filter((s) => s[0] >= iso(Date.now() - 30 * D)).length, perWeek: Math.round(S.length / Math.max(1, (Date.now() - created) / (7 * D)) * 10) / 10, plan: plans[i % 4], theme,
+      profile: { age: 22 + ((i * 7) % 45), sex: i % 2 ? 'm' : 'f', goal: ['Ganhar massa muscular', 'Emagrecer', 'Saúde e longevidade', 'Ganhar força'][i % 4], exp: ['Iniciante', 'Intermediário', 'Avançado'][i % 3] },
+      features: { recordes: true, checkin: i % 2 === 0, tecnicas: i % 3 === 0, lembrete: i % 4 === 0, fotos: i % 3 === 1, fracos: i % 5 === 0, fortalecer: i % 6 === 0 ? 1 : 0 },
+      x: { weeks: wk, streak: Math.max(0, wk.slice().reverse().findIndex((v) => !v)), streakBest: 3 + (i % 6), records: recs.length, avgMin: Math.round(avg(S.map((s) => s[2])) || 0), hourBucket: hr < 12 ? 'manha' : hr < 18 ? 'tarde' : 'noite', topEx: exs.map((e) => [e, Math.floor(rnd() * 30)]), topSwap: [['Leg press 45°', 1 + (i % 3)]], topSkip: [['Panturrilha em pé', i % 4]], effortLimit: (i * 13) % 50, progression: Math.round((rnd() * 14 - 2) * 10) / 10, strength: ['Iniciante', 'Intermediário', 'Avançado'][i % 3], lifts: [{ nome: 'Supino', e1rm: 60 + i * 3 }, { nome: 'Agachamento', e1rm: 80 + i * 4 }], medals: 4 + (i % 8), medalsTotal: 20,
+        featuresX: { extrato: i % 2 === 1, fotos: i % 3 === 1 ? 6 : 0, excluirSerie: i % 3 === 2, adicionarSerie: i % 2 === 0, trocar: i % 2 === 0, pular: i % 4 === 1, testes: i % 5 === 1 ? 2 : 0, pagamentoInformado: i % 3 === 0 }, excuses: { why: { trabalho: i % 4, cansaco: i % 3, chuva: i % 2 }, presence: 60 + (i * 7) % 40 }, necro: { dead: i % 5, grave: i % 3, revived: i % 2 } },
+      d: { v: 3, sessions: S.slice(-150), days: S.map((s) => s[0]), load, muscles: mus, records: recs.slice(-40), plan: { name: plans[i % 4], workouts: ['A', 'B', 'C'].map((l, k) => ({ l, n: ['Peito e tríceps', 'Costas e bíceps', 'Pernas'][k], days: [1 + k, 4 + k], items: exs.slice(k * 2, k * 2 + 3).map((e) => [e, 4, '8-12', 20 + k * 10, 90, '', '']) })) }, swapEx: [['Leg press 45°', 2]], skipEx: [['Panturrilha em pé', 1]], tech: i % 3 === 0 ? { 'drop-set': 4 } : {}, tests: [], medals: ['primeiro', 't10'], necro: [['antebracos', 24, 'morto'], ['lombar', 15, 'atrof']], excuse: [[iso(Date.now() - 5 * D), 'trabalho']], photos: i % 3 === 1 ? { Frente: 4, Lado: 2 } : {}, settings: { theme, necro: true } } };
+    if (i % 2 === 0) H[r.uid] = { weight: Array.from({ length: 8 }, (_, k) => [iso(created + k * 10 * D), Math.round((78 - i * 0.6 - k * (i % 4 === 0 ? 0.4 : -0.1)) * 10) / 10]), goal: 72, meas: { cintura: [86, 83] }, pains: i % 4 === 0 ? [['Joelho · Agachamento livre', 2]] : [], painTotal: i % 4 === 0 ? 2 : 0, rehab: i % 6 === 0 ? { joelho: { phase: 2, first: 6, last: 3 } } : {}, checkin: { n: 10, sono: 1.4, energia: 1.2, dor: 0.3, badDays: 1, good: [6, 3], bad: [2, 0] }, pay: i % 3 === 0 ? { v: 129.9, kind: 'mensal', cpt: 9.9 } : null,
+      h: { body: [{ d: iso(created), peso: 78, cintura: 86 }, { d: iso(Date.now() - 20 * D), peso: 76.1, cintura: 84 }, { d: iso(Date.now() - 5 * D), peso: 75.4, cintura: 83 }], checkins: [[iso(Date.now() - 2 * D), 2, 1, 0, 0]], pains: i % 4 === 0 ? [[iso(Date.now() - 12 * D), 'Joelho', 'Agachamento livre', 1]] : [], rehab: {} } };
+    return r;
+  });
+  viewers = [{ email: 'dev.sazonal@gmail.com', level: 'tudo', addedAt: Date.now() - 3 * D, lastSeen: Date.now() - 2 * 3600e3, lastTab: 'Visão geral' }, { email: 'nutri1@gmail.com', level: 'semsaude', addedAt: Date.now() - 2 * D, lastSeen: Date.now() - 20 * 3600e3, lastTab: 'Treinos' }, { email: 'nutri2@gmail.com', level: 'semnomes', addedAt: Date.now() - 600e3 }];
+  prep();
+}
+
+// ---------- início ----------
+if (DEMO) { me = { email: OWNER, displayName: 'Ricardo' }; role = 'admin'; demoData(); render(); }
+else {
+  firebase.initializeApp({ apiKey: 'AIzaSyCQ9vXmqoswdzpHjUy32XlH1rhjzhdo5Ww', authDomain: 'gravity-app-241d8.firebaseapp.com', projectId: 'gravity-app-241d8', appId: '1:966186252453:web:ba6b476625f56a13f8f54c' });
+  auth = firebase.auth(); db = firebase.firestore();
+  loginView('');
+  auth.onAuthStateChanged(async (u) => { if (!u) return loginView(''); me = u; await load(); });
+}

@@ -1,5 +1,5 @@
 // Gerado por tools/web.sh. Guarda o app no celular para abrir sem internet; versão nova troca o cache.
-const CACHE = 'gravity-0.55.1-20261129194819';
+const CACHE = 'gravity-0.56.0-20261203191523';
 const FILES = [
   './',
   "css/app.css",
@@ -774,7 +774,9 @@ const FILES = [
   "js/voice.js",
   "js/weak.js",
   "manifest.webmanifest",
+  "painel.css",
   "painel.html",
+  "painel.js",
 ];
 self.addEventListener('install', (e) => {
   // v0.55.1: guarda arquivo por arquivo; se um falhar (rede instável, iPhone), a versão nova instala mesmo assim

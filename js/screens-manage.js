@@ -935,12 +935,36 @@
         tests: () => push(Screens.Tests()),
         medals: () => push(Screens.Medals()),
         hist: () => push(Screens.History()),
+        necro: () => { if (window.Necro) Necro.seen(); push(Screens.MuscleMap('necro')); },
+        extrato: () => {
+          if (!window.Excuse) return;
+          const n = new Date(), cur = Excuse.month(n.getFullYear(), n.getMonth());
+          // Mês atual se já tiver treinos ou faltas; senão, o mês anterior.
+          const [y, m] = cur.total ? [n.getFullYear(), n.getMonth()] : n.getMonth() ? [n.getFullYear(), n.getMonth() - 1] : [n.getFullYear() - 1, 11];
+          const M = Excuse.month(y, m);
+          if (!M.total) { toast('Seu extrato aparece quando o mês tiver treinos ou faltas registrados'); return; }
+          Excuse.act({ op: 'open', y, m });
+        },
+        month: () => push(Screens.MonthSummary()),
       },
     };
+    // v0.56 (item 33): Necrotério, Extrato de Desculpas e Resumo do mês com lugar fixo no Explorar.
+    function necroSub() {
+      const L = window.Necro ? Necro.status() : null;
+      if (!L) return 'músculos esquecidos';
+      const d = L.filter((x) => x.st === 'morto').length, g = L.filter((x) => x.st === 'atrof').length;
+      return d ? d + (d === 1 ? ' óbito' : ' óbitos') : g ? g + ' em estado grave' : 'todos vivos';
+    }
+    function extratoSub() {
+      if (!window.Excuse) return 'do mês';
+      const n = new Date(), M = Excuse.month(n.getFullYear(), n.getMonth());
+      return M.faltas ? M.faltas + (M.faltas === 1 ? ' desculpa' : ' desculpas') : 'de desculpas';
+    }
     function explore(nRec, nSess) {
       const got = Analytics.earned().size;
       const T = [['muscles', 'chart', 'Músculos', 'mapa e equilíbrio'], ['records', 'trophy', 'Recordes', nRec ? nRec + (nRec === 1 ? ' novo' : ' novos') : 'suas marcas'], ['body', 'weight', 'Corpo', 'peso e fotos'],
-        ['tests', 'target', 'Testes', 'salto, sprint…'], ['medals', 'star', 'Conquistas', got + ' de ' + Analytics.MEDALS.length], ['hist', 'calendar', 'Histórico', nSess ? nSess + ' treinos' : 'seus treinos']];
+        ['tests', 'target', 'Testes', 'salto, sprint…'], ['medals', 'star', 'Conquistas', got + ' de ' + Analytics.MEDALS.length], ['hist', 'calendar', 'Histórico', nSess ? nSess + ' treinos' : 'seus treinos'],
+        ['necro', 'tomb', 'Necrotério', necroSub()], ['extrato', 'receipt', 'Extrato', extratoSub()], ['month', 'sparkle', 'Resumo', Analytics.month(new Date().getFullYear(), new Date().getMonth()).nome.toLowerCase()]];
       return `<div class="pg-ex">${T.map(([a, ic, l, d]) => `<button class="press" data-a="${a}">${icon(ic, 'sm')}<b>${l}</b><small>${d}</small></button>`).join('')}</div>`;
     }
   }

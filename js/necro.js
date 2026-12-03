@@ -47,6 +47,36 @@
   // Boneco com o efeito: cada músculo encolhe no próprio centro, perde a cor e ganha o contorno do "antes".
   const REG = () => Analytics.REGIONS.map((g) => g.id);
   const code = (k) => '#0102' + String(REG().indexOf(k) + 10).padStart(2, '0');
+  // v0.56 (item 34, aprovado em 01/12): o Necrotério usa o boneco realista (AnatomyReal). Vivo = dourado como
+  // no mapa; nos outros estágios a área do músculo escurece e a imagem dele, em cinza, volta menor no centro
+  // (86% fraco, 70% atrofiando, 50% óbito), com o contorno do "antes" tracejado (vermelho no óbito).
+  // Usa sempre a imagem do boneco (não a "Minha foto"). A imagem de compartilhar continua no boneco simples.
+  let rseq = 0;
+  function realHTML(h, map, opt) {
+    if (!window.AnatomyReal) return bodyHTML(h, map, opt);
+    opt = opt || {};
+    const g = AnatomyReal.gender(), b = AnatomyReal.BODIES[g], P = AnatomyReal.paths(), id = 'nr' + (++rseq);
+    const ctr = (d) => { const n = d.match(/-?\d+(\.\d+)?/g).map(Number); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i + 1 < n.length; i += 2) { x0 = Math.min(x0, n[i]); x1 = Math.max(x1, n[i]); y0 = Math.min(y0, n[i + 1]); y1 = Math.max(y1, n[i + 1]); } return [(x0 + x1) / 2, (y0 + y1) / 2]; };
+    const SC = { fraco: 0.86, atrof: 0.7, morto: 0.5 };
+    let defs = `<filter id="${id}b" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3"/></filter><filter id="${id}g"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope=".75"/><feFuncG type="linear" slope=".75"/><feFuncB type="linear" slope=".75"/></feComponentTransfer></filter>`;
+    let live = '', dark = '', img = '', line = '';
+    P.forEach((p, i) => {
+      const st = opt.gold ? 'vivo' : (map && map[p.k]) || 'vivo';
+      if (st === 'vivo') { live += `<path d="${p.d}" fill="var(--map-ideal, #e2b95b)"/>`; return; }
+      if (st === 'fraco') live += `<path d="${p.d}" fill="#b9a77d"/>`;
+      const [cx, cy] = ctr(p.d), tf = `translate(${cx} ${cy}) scale(${SC[st]}) translate(${-cx} ${-cy})`;
+      if (st !== 'fraco') {
+        dark += `<path d="${p.d}" fill="#08080a" opacity="${st === 'morto' ? 0.92 : 0.75}"/>`;
+        defs += `<clipPath id="${id}c${i}"><path d="${p.d}" transform="${tf}"/></clipPath>`;
+        img += `<image href="${b.img}" x="0" y="0" width="1536" height="1024" preserveAspectRatio="none" clip-path="url(#${id}c${i})" filter="url(#${id}g)" opacity="${st === 'morto' ? 0.55 : 0.8}"/>`;
+      }
+      line += `<path d="${p.d}" fill="none" stroke="${st === 'morto' ? '#e0574a' : 'rgba(220,210,190,.55)'}" stroke-width="2.4" stroke-dasharray="7 6"/>`;
+    });
+    return `<svg viewBox="120 0 1290 1010" class="bodymap real nc-real" style="height:${h}px" role="img" aria-label="Necrotério muscular"><defs>${defs}</defs>
+      <image href="${b.img}" x="0" y="0" width="1536" height="1024" preserveAspectRatio="none"/>
+      <g filter="url(#${id}b)" style="mix-blend-mode:color">${live}</g><g filter="url(#${id}b)" style="mix-blend-mode:soft-light">${live}</g>
+      <g filter="url(#${id}b)">${dark}</g>${img}${line}</svg>`;
+  }
   function bodyHTML(h, map, opt) {
     opt = opt || {};
     const box = document.createElement('div');
@@ -82,7 +112,7 @@
     const L = status();
     if (!L) return `<div class="card small muted" style="margin-top:12px">Registre alguns treinos para o necrotério começar a funcionar.</div>`;
     const bad = L.filter((x) => x.st !== 'vivo');
-    return `<div class="card nc-card" style="margin-top:12px;text-align:center">${bodyHTML(270, mapOf(L))}${legend()}</div>
+    return `<div class="card nc-card" style="margin-top:12px;text-align:center">${realHTML(300, mapOf(L))}${AnatomyReal ? '<div style="margin-top:6px">' + AnatomyReal.genderSwitch() + '</div>' : ''}${legend()}</div>
       <div class="small muted" style="margin:10px 2px 0">${bad.length ? 'Toque num músculo da ficha para ver a etiqueta e ressuscitar.' : 'Ninguém no necrotério. Todos os músculos treinados nos últimos 7 dias.'}</div>
       ${bad.length ? `<div class="section-title"><h2>Ficha do necrotério</h2></div><div class="card nc-list">${bad.map((x) => `<button class="nc-row press" data-a="nc" data-r="${x.id}"><span class="e">${EMO[x.st]}</span><span class="grow">${esc(x.nome)}</span><span class="d">${x.days} dias</span><span class="nc-st ${x.st}">${STG[x.st].nome}</span></button>`).join('')}</div>` : ''}
       <div class="tiny faint" style="margin-top:14px">Conta os dias desde o último treino em que o músculo foi o principal do exercício. Brincadeira para lembrar de não abandonar ninguém.</div>`;
@@ -136,7 +166,7 @@
     const t = [dead.length ? dead.length + (dead.length === 1 ? ' óbito' : ' óbitos') : '', grave.length ? grave.length + ' em estado grave' : ''].filter(Boolean).join(', ');
     const w = L[0];
     return `<div class="card nc-home appear"><button class="exc-x" data-a="ncX" aria-label="Fechar">${icon('x', 'sm')}</button><div class="row" style="align-items:center;gap:10px">
-      <div class="nc-mini">${bodyHTML(110, mapOf(L))}</div><div class="grow"><span class="k">Necrotério muscular</span><b>${t}</b><small>${esc(w.nome)} não ${ve(w.id)} treino há ${w.days} dias.</small>
+      <div class="nc-mini">${realHTML(112, mapOf(L))}</div><div class="grow"><span class="k">Necrotério muscular</span><b>${t}</b><small>${esc(w.nome)} não ${ve(w.id)} treino há ${w.days} dias.</small>
       <button class="link gold" data-a="ncOpen">Ver necrotério ›</button></div></div></div>`;
   }
   function seen() { st().seen = Date.now(); Store.save(); }
@@ -156,7 +186,7 @@
     const title = names.length === 1 ? names[0] + ' ' + rezWord(list[0].id) + '!' : names.length + ' músculos ressuscitados!';
     const el = document.createElement('div');
     el.className = 'fm-full nc-rez';
-    el.innerHTML = `<div class="fm-in"><div class="nc-glow">${bodyHTML(240, {}, { gold: true })}</div><div class="k">Milagre na academia</div><div class="fm-h">${esc(title.toUpperCase())}</div>
+    el.innerHTML = `<div class="fm-in"><div class="nc-glow">${realHTML(250, {}, { gold: true })}</div><div class="k">Milagre na academia</div><div class="fm-h">${esc(title.toUpperCase())}</div>
       <div class="fm-sub">${names.length > 1 ? esc(names.join(', ')) + '. ' : ''}Saíram do necrotério depois de ${days} dias. Não deixa morrer de novo.</div></div>
       <div class="fm-btns"><button class="btn ghost" data-nc="ok">Fechar</button><button class="btn lime" data-nc="share">${icon('share', 'sm')}Compartilhar</button></div>`;
     document.body.appendChild(el);
@@ -188,5 +218,5 @@
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
 
-  window.Necro = { status, stageOf, bodyHTML, tabHTML, tagSheet, homeCard, seen, revived, celebrate, STG };
+  window.Necro = { status, stageOf, bodyHTML, realHTML, tabHTML, tagSheet, homeCard, seen, revived, celebrate, STG };
 })();

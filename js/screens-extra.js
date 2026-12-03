@@ -448,6 +448,20 @@
   }
   // ====================== v0.54 · FOTOS DE PROGRESSO (aprovado em 23/11, item 27) ======================
   let bodyPose = 'Frente';
+  // v0.56 · privacidade das fotos: borrar até tocar (vale até sair da tela) e esconder do Corpo.
+  let phShown = false;
+  const phBlur = () => !!S().settings.photoBlur && !phShown;
+  const phHide = () => !!S().settings.photoHide;
+  const eyeChip = () => `<b class="ph-eye">${icon('eye', 'sm')}Toque para ver</b>`;
+  function photoPrivacy(done) {
+    const row = (k, t, d) => `<div class="switch-row" data-a="t" data-k="${k}"><div class="grow"><div>${t}</div><div class="small muted">${d}</div></div><div class="switch ${S().settings[k] ? 'on' : ''}"></div></div>`;
+    sheet({
+      render: () => `<h3>Privacidade das fotos</h3><div class="desc">As fotos ficam só neste celular. Estas opções evitam que alguém veja por cima do seu ombro.</div>
+        ${row('photoBlur', 'Borrar as fotos até tocar', 'Na tela Corpo e na galeria. Um toque mostra todas até você sair da tela')}
+        ${row('photoHide', 'Esconder as fotos na tela Corpo', 'Fica só o aviso de quantas fotos existem; elas abrem pela galeria')}`,
+      actions: { t: (ds) => { S().settings[ds.k] = !S().settings[ds.k]; Store.save(); Native.vibrate(6); sheetRefresh(); done && done(); } },
+    });
+  }
   const ddmm = (d) => d.split('-').reverse().join('/');
   const wTxt = (f) => { const w = Store.weightOn(f.date); return w != null ? ' · ' + nf(w, 1) + ' kg' : ''; };
   // Cartão do Corpo: "antes" (escolhido ou o mais antigo) × mais recente, por posição.
@@ -456,7 +470,8 @@
     if (!has.includes(bodyPose)) bodyPose = has[0] || 'Frente';
     const l = Store.photosOf(bodyPose), ref = Store.photoRef(bodyPose), last = l[l.length - 1];
     const pair = ref && last && ref.id !== last.id ? [ref, last] : ref ? [ref] : [];
-    return `<div class="cp-ph">${pair.map((f, i) => `<button class="press" data-a="view" data-id="${f.id}" style="background-image:url('${f.data}')">${i === 0 && pair.length > 1 ? '<i class="ph-ref">Antes</i>' : ''}<em>${shortDate(f.date)}${wTxt(f)}</em></button>`).join('')}</div>
+    const bl = phBlur();
+    return `<div class="cp-ph${bl ? ' ph-blur' : ''}">${pair.map((f, i) => `<button class="press" data-a="${bl ? 'reveal' : 'view'}" data-id="${f.id}" style="background-image:url('${f.data}')">${i === 0 && pair.length > 1 ? '<i class="ph-ref">Antes</i>' : ''}${bl ? eyeChip() : ''}<em>${shortDate(f.date)}${wTxt(f)}</em></button>`).join('')}</div>
       ${has.length > 1 || bodyPose === 'Livre' ? `<div class="seg ph-seg">${Store.POSES.map((p) => `<button class="${p === bodyPose ? 'on' : ''}" data-a="bpose" data-p="${p}" ${Store.photosOf(p).length ? '' : 'disabled style="opacity:.35"'}>${p}</button>`).join('')}</div>` : ''}`;
   }
   // Folha de uma foto: grande + opções.
@@ -488,15 +503,19 @@
   // Galeria: todas as fotos por posição, com seleção para apagar várias ou comparar duas.
   function PhotoGallery(pose0) {
     let tab = pose0 || 'Todas', sel = null;
+    phShown = false;
+    const tlPose = () => (tab !== 'Todas' ? (Store.photosOf(tab).length > 1 ? tab : null) : Store.POSES.find((p) => Store.photosOf(p).length > 1) || null);
     const list = () => Store.photosOf(tab === 'Todas' ? null : tab).slice().reverse();
     return {
       hideNav: true,
       render() {
         const L = list(), n = sel ? sel.size : 0;
-        const right = Store.photos().length ? `<button class="link ph-selbtn" data-a="selmode">${sel ? 'Cancelar' : 'Selecionar'}</button>` : '';
+        const right = Store.photos().length ? `<button class="icon-btn" data-a="priv" aria-label="Privacidade das fotos">${icon('lock', 'sm')}</button><button class="link ph-selbtn" data-a="selmode">${sel ? 'Cancelar' : 'Selecionar'}</button>` : '';
+        const bl = phBlur() && !sel, tp = tlPose();
         return topbar('Fotos', right) + `<div class="content pg-c">
           <div class="seg ph-seg">${['Todas'].concat(Store.POSES).map((p) => `<button class="${p === tab ? 'on' : ''}" data-a="tab" data-p="${p}">${p}</button>`).join('')}</div>
-          ${L.length ? `<div class="photo-grid ph-grid">${L.map((f) => { const r = (Store.photoRef(f.pose) || {}).id === f.id && Store.photosOf(f.pose).length > 1; return `<button class="${sel && sel.has(f.id) ? 'sel' : ''}" data-a="tap" data-id="${f.id}"><img src="${f.data}" alt="" loading="lazy">${r ? '<i class="ph-ref">Antes</i>' : ''}${sel ? '<b class="ph-ck">' + (sel.has(f.id) ? icon('check', 'sm') : '') + '</b>' : ''}<span>${shortDate(f.date)}${tab === 'Todas' ? ' · ' + esc(f.pose) : ''}</span></button>`; }).join('')}</div>`
+          ${tp && !sel ? `<button class="ph-tl-row press" data-a="tl"><span class="ph-tl-ic">${icon('play', 'sm')}</span><span class="grow"><b>Linha do tempo</b><small>${esc(tp)} · ${Store.photosOf(tp).length} fotos em sequência</small></span>${icon('next', 'sm')}</button>` : ''}
+          ${L.length ? `<div class="photo-grid ph-grid${bl ? ' ph-blur' : ''}">${L.map((f) => { const r = (Store.photoRef(f.pose) || {}).id === f.id && Store.photosOf(f.pose).length > 1; return `<button class="${sel && sel.has(f.id) ? 'sel' : ''}" data-a="tap" data-id="${f.id}"><img src="${f.data}" alt="" loading="lazy">${bl ? '<b class="ph-eye">' + icon('eye', 'sm') + '</b>' : ''}${r ? '<i class="ph-ref">Antes</i>' : ''}${sel ? '<b class="ph-ck">' + (sel.has(f.id) ? icon('check', 'sm') : '') + '</b>' : ''}<span>${shortDate(f.date)}${tab === 'Todas' ? ' · ' + esc(f.pose) : ''}</span></button>`; }).join('')}</div>`
             : `<div class="card small muted" style="margin-top:12px">Nenhuma foto ${tab === 'Todas' ? 'ainda' : 'nesta posição'}.</div>`}
           ${sel ? `<div class="fs-btns ph-bar"><button class="btn ghost fs-rm" data-a="delsel" ${n ? '' : 'disabled'}>${icon('trash', 'sm')}Apagar${n ? ' (' + n + ')' : ''}</button><button class="btn lime" data-a="cmpsel" ${n === 2 ? '' : 'disabled'}>${icon('layers', 'sm')}Comparar${n === 2 ? '' : ' (2)'}</button></div>`
             : `<div class="fs-btns ph-bar"><button class="btn ghost" data-a="cmp">${icon('layers', 'sm')}Comparar</button><button class="btn lime" data-a="new">${icon('camera', 'sm')}Nova foto</button></div>`}</div>`;
@@ -505,13 +524,72 @@
         back: pop,
         tab: (ds) => { tab = ds.p; if (sel) sel.clear(); refresh(); },
         selmode: () => { sel = sel ? null : new Set(); refresh(); },
-        tap: (ds) => { if (sel) { if (sel.has(ds.id)) sel.delete(ds.id); else sel.add(ds.id); Native.vibrate(5); refresh(); } else photoMenu(ds.id, refresh); },
+        priv: () => photoPrivacy(refresh),
+        tl: () => push(PhotoTimeline(tlPose())),
+        tap: (ds) => { if (!sel && phBlur()) { phShown = true; refresh(); return; } if (sel) { if (sel.has(ds.id)) sel.delete(ds.id); else sel.add(ds.id); Native.vibrate(5); refresh(); } else photoMenu(ds.id, refresh); },
         delsel: () => { const ids = [...sel]; confirmSheet('Apagar ' + ids.length + (ids.length === 1 ? ' foto?' : ' fotos?'), 'Elas serão apagadas deste celular.', 'Apagar', () => { Store.deletePhotos(ids); sel = null; toast(ids.length === 1 ? 'Foto apagada' : ids.length + ' fotos apagadas'); refresh(); }, true); },
         cmpsel: () => { const [a, b] = [...sel].map((id) => Store.photos().find((x) => x.id === id)).sort((x, y) => (x.date < y.date ? -1 : 1)); sel = null; push(PhotoCompare(null, a.id, b.id)); },
         cmp: () => { const p = tab === 'Todas' ? null : tab, r = Store.photoRef(p), l = Store.photosOf(p); push(PhotoCompare(p, r && r.id, l.length > 1 ? l[l.length - 1].id : null)); },
         new: () => photoSheet(refresh),
       },
     };
+  }
+  // v0.56 · Linha do tempo animada: as fotos de uma posição passam em sequência, com data e peso.
+  function PhotoTimeline(pose0) {
+    const poses = () => Store.POSES.filter((p) => Store.photosOf(p).length > 1);
+    let pose = poses().includes(pose0) ? pose0 : poses()[0] || pose0 || 'Frente';
+    let i = 0, playing = true, speed = 1, timer = null;
+    const SPD = [[1700, 'Lenta'], [1000, 'Normal'], [550, 'Rápida']];
+    const L = () => Store.photosOf(pose);
+    const stop = () => { if (timer) clearTimeout(timer); timer = null; };
+    const label = (f) => `<b>${ddmm(f.date)}</b><span>${wTxt(f).replace(' · ', '') || esc(f.pose)}</span>`;
+    function show() {
+      const el = def.el; if (!el) return;
+      const l = L(), f = l[i]; if (!f) return;
+      el.querySelectorAll('.tl-stage img').forEach((im, k) => im.classList.toggle('on', k === i));
+      const lab = el.querySelector('.tl-lab'); if (lab) lab.innerHTML = label(f);
+      const n = el.querySelector('.tl-n'); if (n) n.textContent = (i + 1) + ' de ' + l.length;
+      el.querySelectorAll('.tl-bars i').forEach((b, k) => b.classList.toggle('on', k <= i));
+    }
+    function tick() {
+      stop(); if (!playing) return;
+      const l = L(), last = i >= l.length - 1;
+      timer = setTimeout(() => { i = last ? 0 : i + 1; show(); tick(); }, SPD[speed][0] * (last ? 1.8 : 1));
+    }
+    const def = {
+      hideNav: true,
+      render() {
+        const l = L();
+        if (l.length < 2) return topbar('Linha do tempo') + '<div class="content pg-c"><div class="card small muted" style="margin-top:12px">Tire pelo menos 2 fotos na mesma posição para ver a linha do tempo.</div></div>';
+        if (i >= l.length) i = 0;
+        const a = l[0], b = l[l.length - 1], wa = Store.weightOn(a.date), wb = Store.weightOn(b.date);
+        const days = Math.round((Store.parseISO(b.date) - Store.parseISO(a.date)) / 864e5);
+        return topbar('Linha do tempo') + `<div class="content pg-c">
+          ${poses().length > 1 ? `<div class="seg ph-seg">${poses().map((p) => `<button class="${p === pose ? 'on' : ''}" data-a="pose" data-p="${p}">${p}</button>`).join('')}</div>` : ''}
+          <div class="tl-stage" data-a="toggle">${l.map((f, k) => `<img src="${f.data}" alt="" class="${k === i ? 'on' : ''}">`).join('')}
+            <div class="tl-bars">${l.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
+            <div class="tl-lab">${label(l[i])}</div><span class="tl-n">${i + 1} de ${l.length}</span></div>
+          <div class="tl-ctl"><button class="icon-btn" data-a="prev" aria-label="Anterior">${icon('back', 'sm')}</button>
+            <button class="tl-play" data-a="toggle" aria-label="${playing ? 'Pausar' : 'Tocar'}">${icon(playing ? 'pause' : 'play')}</button>
+            <button class="icon-btn" data-a="next" aria-label="Próxima">${icon('next', 'sm')}</button></div>
+          <div class="seg tl-speed">${SPD.map(([, n], k) => `<button class="${k === speed ? 'on' : ''}" data-a="spd" data-k="${k}">${n}</button>`).join('')}</div>
+          <div class="tl-sum"><div><span>Período</span><b>${days} ${days === 1 ? 'dia' : 'dias'}</b><small>${ddmm(a.date)} → ${ddmm(b.date)}</small></div>
+            <div><span>Fotos</span><b>${l.length}</b><small>${esc(pose.toLowerCase())}</small></div>
+            <div><span>Peso</span><b>${wa != null && wb != null ? (wb - wa > 0 ? '+' : wb - wa < 0 ? '−' : '') + nf(Math.abs(wb - wa), 1) + ' kg' : '—'}</b><small>${wa != null && wb != null ? nf(wa, 1) + ' → ' + nf(wb, 1) : 'sem registro'}</small></div></div>
+          <div class="tiny faint" style="margin-top:12px">Toque na foto para pausar. A ordem é pela data de cada foto; corrija datas tocando na foto, na galeria.</div></div>`;
+      },
+      after: () => tick(),
+      leave: () => { stop(); playing = false; },
+      actions: {
+        back: () => { stop(); pop(); },
+        toggle: () => { playing = !playing; if (playing) tick(); else stop(); const b = def.el.querySelector('.tl-play'); if (b) { b.innerHTML = icon(playing ? 'pause' : 'play'); b.setAttribute('aria-label', playing ? 'Pausar' : 'Tocar'); } },
+        prev: () => { const n = L().length; i = (i - 1 + n) % n; show(); tick(); },
+        next: () => { i = (i + 1) % L().length; show(); tick(); },
+        spd: (ds) => { speed = Number(ds.k); def.el.querySelectorAll('.tl-speed button').forEach((b, k) => b.classList.toggle('on', k === speed)); tick(); },
+        pose: (ds) => { pose = ds.p; i = 0; playing = true; stop(); refresh(); },
+      },
+    };
+    return def;
   }
   // Imagem "antes e depois" para compartilhar (1080x1350), com opções de rosto, peso/medidas e datas.
   function shareBA(a, b) {
@@ -561,6 +639,7 @@
 
   function Body() {
     const again = () => UI.refresh();
+    phShown = false;
     return {
       hideNav: true,
       render() {
@@ -583,9 +662,10 @@
             : `<button class="ed-box cp-w press" data-a="add"><div class="l">Peso</div><div class="small muted" style="padding:10px 0">Toque para registrar o peso.</div></button>`}
           <div class="pg-cap">Medidas · variação do mês<button class="cp-ob" data-a="meas">${icon('plus', 'sm')}Registrar</button></div>
           ${meas.length ? `<div class="cp-g">${meas.map(([k, n, un]) => { const d = monthDelta(k), good = d == null ? null : GOOD_DOWN[k] ? d < 0 : d > 0; return `<button class="press" data-a="metric" data-k="${k}"><span class="l">${n}</span><b class="num">${nf(lastOf(k)[k], 1)} ${un}</b>${d != null && d !== 0 ? `<small class="${good ? 'gd' : 'bd'}">${d > 0 ? '+' : '−'}${nf(Math.abs(d), 1)}</small>` : '<small>&nbsp;</small>'}</button>`; }).join('')}</div>` : '<div class="small muted" style="padding:4px 2px">Nenhuma medida ainda. Registre junto com o peso.</div>'}
-          <div class="pg-cap">Fotos${photos.length ? `<button class="cp-ob" data-a="gallery">Ver todas (${photos.length})</button>` : ''}</div>
-          ${photos.length ? photoCard() : '<div class="small muted" style="padding:4px 2px">Tire uma foto de frente, de lado e de costas, sempre no mesmo lugar e luz. A foto “antes” e a mais recente aparecem lado a lado aqui.</div>'}
-          <div class="fs-btns" style="margin-top:10px">${photos.length >= 2 ? `<button class="btn ghost" data-a="compare">${icon('layers', 'sm')}Comparar</button>` : '<span></span>'}<button class="btn lime" data-a="photo">${icon('camera', 'sm')}Nova foto</button></div></div>`;
+          <div class="pg-cap">Fotos${photos.length ? `<span class="cp-obs">${!phHide() && Store.photosOf(bodyPose).length > 1 ? `<button class="cp-ob" data-a="timeline" aria-label="Linha do tempo">${icon('play', 'sm')}Linha do tempo</button>` : ''}<button class="cp-ob" data-a="gallery">Ver todas (${photos.length})</button></span>` : ''}</div>
+          ${photos.length && phHide() ? `<button class="fa-row press ph-hidden" data-a="gallery"><span>${icon('lock', 'sm')} ${photos.length} ${photos.length === 1 ? 'foto escondida' : 'fotos escondidas'} nesta tela</span><small>Abrir galeria ${icon('next', 'sm')}</small></button>`
+            : photos.length ? photoCard() : '<div class="small muted" style="padding:4px 2px">Tire uma foto de frente, de lado e de costas, sempre no mesmo lugar e luz. A foto “antes” e a mais recente aparecem lado a lado aqui.</div>'}
+          <div class="fs-btns" style="margin-top:10px">${photos.length >= 2 && !phHide() ? `<button class="btn ghost" data-a="compare">${icon('layers', 'sm')}Comparar</button>` : '<span></span>'}<button class="btn lime" data-a="photo">${icon('camera', 'sm')}Nova foto</button></div></div>`;
       },
       actions: {
         back: pop,
@@ -598,6 +678,8 @@
         gallery: () => push(PhotoGallery(bodyPose)),
         bpose: (ds) => { bodyPose = ds.p; refresh(); },
         view: (ds) => photoMenu(ds.id, again),
+        reveal: () => { phShown = true; refresh(); },
+        timeline: () => push(PhotoTimeline(bodyPose)),
       },
     };
   }
@@ -803,5 +885,5 @@
     Native.widget(JSON.stringify({ line1, line2, done, total }));
   }
 
-  Object.assign(window.Screens, { volumeData, VCOL, balanceCard, balanceWarnHTML, balanceAlertsHTML, volumeAlertsHTML, metaSheet, MonthSummary, shareMonth, PhotoCompare, PhotoGallery, strengthCard, syncNative, MuscleMap, muscleCard, bodySVG, Records, History, recordsTable, Body, Medals, calendarCard, shareSession, measureSheet });
+  Object.assign(window.Screens, { volumeData, VCOL, balanceCard, balanceWarnHTML, balanceAlertsHTML, volumeAlertsHTML, metaSheet, MonthSummary, shareMonth, PhotoCompare, PhotoGallery, PhotoTimeline, photoPrivacy, strengthCard, syncNative, MuscleMap, muscleCard, bodySVG, Records, History, recordsTable, Body, Medals, calendarCard, shareSession, measureSheet });
 })();
