@@ -76,3 +76,81 @@ tr.cl{cursor:pointer}tr.cl:hover td{background:rgba(226,185,91,.04)}.r{text-alig
 @media(max-width:720px){.app{grid-template-columns:1fr}.side{position:fixed;bottom:0;top:auto;height:auto;width:100%;flex-direction:row;justify-content:space-around;padding:6px 4px;z-index:30;overflow-x:auto;border-right:0;border-top:1px solid var(--line)}
  .side .logo,.side .sp{display:none}.side a{width:auto;min-width:54px;padding:6px 4px}main{padding:16px 14px 90px}.s3{grid-column:span 12}.top h1{font-size:22px}.kv b{font-size:36px}.hero h2{font-size:24px}.hide-m{display:none}.ust{margin-left:0}.ust div{text-align:left}
  .pr{grid-template-columns:40px 1fr 34px}.pr select{grid-column:2}.pr .tag{display:none}}
+
+/* ===== Elementos novos (04/12) no tema Dourado ===== */
+.brand{display:flex;flex-direction:column;align-items:center}.brand span{display:none}.kic{display:none}
+.seg.tema svg{width:14px;height:14px;margin-right:5px;vertical-align:-2px}
+
+/* ===== Temas Claro e Escuro do painel (item 37, 04/12; referências em docs/referencias/painel-tema-*-referencia) ===== */
+@font-face{font-family:Manrope;font-weight:200 800;src:url(painel-assets/manrope-latin.woff2) format("woff2")}
+[data-theme=claro]{--g:#6f9e6b;--g2:#4f8a4c;--g3:#5d8c59;--bg:#e9ebec;--side:#e4e6e8;--card:#f8f9fa;--t:#2b2b2b;--t1:#1f1f1f;--t2:#54575b;--t3:#7a7d81;--t4:#989b9f;--sage:#6f9e6b;--sage-s:rgba(111,158,107,.15);--coral:#e8775f;--coral-s:rgba(232,119,95,.14);--line:rgba(0,0,0,.07);--shadow:0 1px 2px rgba(0,0,0,.04),0 10px 26px rgba(30,40,30,.06);--ok:#4f9a5b;--bad:#d9634b;--warn:#c98a1b;--blue:#4a7fb8}
+[data-theme=escuro]{--g:#8db38a;--g2:#a9cfa6;--g3:#6f9e6b;--bg:#232323;--side:#1d1d1d;--card:#2c2d2a;--t:#ece6dd;--t1:#f6f1e9;--t2:#c9c3b9;--t3:#a39d93;--t4:#827d75;--sage:#8db38a;--sage-s:rgba(141,179,138,.16);--coral:#fa8d70;--coral-s:rgba(250,141,112,.15);--line:rgba(255,255,255,.07);--shadow:0 10px 28px rgba(0,0,0,.28);--ok:#8fd19a;--bad:#fa8d70;--warn:#f0b65a;--blue:#9cc3ef}
+:is([data-theme=claro],[data-theme=escuro]) body{background:var(--bg);color:var(--t);font-family:Manrope,Inter,system-ui,sans-serif}
+:is([data-theme=claro],[data-theme=escuro]) .app{grid-template-columns:224px 1fr}
+:is([data-theme=claro],[data-theme=escuro]) .side{background:var(--side);border-right:1px solid var(--line);align-items:stretch;padding:20px 14px;gap:4px}
+:is([data-theme=claro],[data-theme=escuro]) .brand{flex-direction:row;align-items:center;gap:10px;padding:4px 6px 22px}
+:is([data-theme=claro],[data-theme=escuro]) .brand span{display:flex;flex-direction:column;line-height:1.15}
+:is([data-theme=claro],[data-theme=escuro]) .brand b{font-weight:800;font-size:15px;letter-spacing:.32em;color:var(--t1)}
+:is([data-theme=claro],[data-theme=escuro]) .brand small{font-size:9px;letter-spacing:.22em;color:var(--t3);font-weight:700}
+:is([data-theme=claro],[data-theme=escuro]) .side .logo{width:40px;height:40px;margin:0;border-radius:12px;box-shadow:none;flex:none}
+:is([data-theme=claro],[data-theme=escuro]) .side a{width:auto;flex-direction:row;gap:14px;padding:11px 14px;font-size:15px;font-weight:600;color:var(--t2);border-radius:12px}
+:is([data-theme=claro],[data-theme=escuro]) .side a svg{width:21px;height:21px}
+:is([data-theme=claro],[data-theme=escuro]) .side a.on{background:var(--sage-s);color:var(--t1)}
+:is([data-theme=claro],[data-theme=escuro]) .side a.on svg{color:var(--sage)}
+:is([data-theme=claro],[data-theme=escuro]) main{padding:22px 28px 40px}
+:is([data-theme=claro],[data-theme=escuro]) .top h1{font-family:Manrope;font-weight:800;font-size:28px;letter-spacing:-.01em;text-transform:none}
+:is([data-theme=claro],[data-theme=escuro]) .crumb{color:var(--t3)}
+:is([data-theme=claro],[data-theme=escuro]) .tile{clip-path:none;background:var(--card);border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--line)}
+:is([data-theme=claro],[data-theme=escuro]) .tile::after,:is([data-theme=claro],[data-theme=escuro]) .tile h3::before{display:none}
+:is([data-theme=claro],[data-theme=escuro]) .tile h3{font-size:16px;font-weight:700;color:var(--t1)}
+:is([data-theme=claro],[data-theme=escuro]) .tile h3 small{color:var(--t3)}
+:is([data-theme=claro],[data-theme=escuro]) .eyebrow{color:var(--sage);font-weight:800}
+:is([data-theme=claro],[data-theme=escuro]) .hero h2{font-family:Manrope;font-weight:800;font-size:26px;letter-spacing:-.01em}
+:is([data-theme=claro],[data-theme=escuro]) .hero p{color:var(--t2)}:is([data-theme=claro],[data-theme=escuro]) .hero p b{color:var(--t1)}
+:is([data-theme=claro],[data-theme=escuro]) .ai{color:var(--t3)}
+:is([data-theme=claro],[data-theme=escuro]) .btn{border-color:var(--sage);color:var(--sage);font-weight:700;border-radius:12px}
+:is([data-theme=claro],[data-theme=escuro]) .btn.pri{background:var(--sage);color:#fff}
+:is([data-theme=claro],[data-theme=escuro]) .kic{display:grid;place-items:center;position:absolute;left:18px;top:18px;width:46px;height:46px;border-radius:50%;background:var(--sage-s);color:var(--sage)}
+:is([data-theme=claro],[data-theme=escuro]) .kic svg{width:22px;height:22px}
+:is([data-theme=claro],[data-theme=escuro]) .kpi{padding-left:78px}
+:is([data-theme=claro],[data-theme=escuro]) .kpi .kl{color:var(--t1);font-weight:600;font-size:14px}
+:is([data-theme=claro],[data-theme=escuro]) .kv b{font-family:Manrope;font-weight:800;font-size:34px;color:var(--t1)}
+:is([data-theme=claro],[data-theme=escuro]) .kv span,:is([data-theme=claro],[data-theme=escuro]) .kd small{color:var(--t3)}
+:is([data-theme=claro],[data-theme=escuro]) .ks{margin:6px -20px 0 -78px}
+:is([data-theme=claro],[data-theme=escuro]) .seg,:is([data-theme=claro],[data-theme=escuro]) .live,:is([data-theme=claro],[data-theme=escuro]) .search{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+:is([data-theme=claro],[data-theme=escuro]) .seg{border-radius:99px;padding:4px}
+:is([data-theme=claro],[data-theme=escuro]) .seg button{color:var(--t2);border-radius:99px;font-weight:600}
+:is([data-theme=claro],[data-theme=escuro]) .seg button.on{background:var(--sage);color:#fff;box-shadow:none}
+:is([data-theme=claro],[data-theme=escuro]) .search{border-radius:14px}:is([data-theme=claro],[data-theme=escuro]) .search input{color:var(--t)}
+:is([data-theme=claro],[data-theme=escuro]) .live{color:var(--t2)}
+:is([data-theme=claro],[data-theme=escuro]) .me{background:var(--sage);color:#fff}
+:is([data-theme=claro],[data-theme=escuro]) .al{border-color:var(--line)}:is([data-theme=claro],[data-theme=escuro]) .al.crit i{background:var(--coral)}:is([data-theme=claro],[data-theme=escuro]) .al.ok i{background:var(--sage)}
+:is([data-theme=claro],[data-theme=escuro]) .al a{color:var(--sage);font-weight:700}:is([data-theme=claro],[data-theme=escuro]) .al small{color:var(--t3)}
+:is([data-theme=claro],[data-theme=escuro]) .fr .b{background:var(--line)}
+:is([data-theme=claro],[data-theme=escuro]) .fr .b i{background:var(--coral)}
+:is([data-theme=claro],[data-theme=escuro]) .fr.red .b i{background:var(--bad)}
+:is([data-theme=claro],[data-theme=escuro]) .note,:is([data-theme=claro],[data-theme=escuro]) .empty,:is([data-theme=claro],[data-theme=escuro]) .lg,:is([data-theme=claro],[data-theme=escuro]) .leg{color:var(--t3)}
+:is([data-theme=claro],[data-theme=escuro]) .chips button,:is([data-theme=claro],[data-theme=escuro]) .chips span{border-color:var(--line);color:var(--t2);background:var(--card)}
+:is([data-theme=claro],[data-theme=escuro]) .chips .on{background:var(--sage);color:#fff;box-shadow:none;border-color:var(--sage)}
+:is([data-theme=claro],[data-theme=escuro]) th{color:var(--t3);border-color:var(--line)}:is([data-theme=claro],[data-theme=escuro]) td{border-color:var(--line)}
+:is([data-theme=claro],[data-theme=escuro]) tr.cl:hover td{background:var(--sage-s)}
+:is([data-theme=claro],[data-theme=escuro]) .kvl{border-color:var(--line)}:is([data-theme=claro],[data-theme=escuro]) .kvl span{color:var(--t3)}:is([data-theme=claro],[data-theme=escuro]) .kvl b{color:var(--t1)}
+:is([data-theme=claro],[data-theme=escuro]) .nw{border-color:var(--line)}:is([data-theme=claro],[data-theme=escuro]) .nw small{color:var(--t3)}
+:is([data-theme=claro],[data-theme=escuro]) .cal i{background:var(--line)}:is([data-theme=claro],[data-theme=escuro]) .cal i.on{background:var(--sage)}:is([data-theme=claro],[data-theme=escuro]) .cal i.fut{background:none}
+:is([data-theme=claro],[data-theme=escuro]) .tl{border-color:var(--line)}:is([data-theme=claro],[data-theme=escuro]) .tl em{background:var(--sage);box-shadow:0 0 0 4px var(--sage-s)}
+:is([data-theme=claro],[data-theme=escuro]) .mb .b{background:var(--line)}:is([data-theme=claro],[data-theme=escuro]) .mb .b em{border-color:var(--t4)}
+:is([data-theme=claro],[data-theme=escuro]) .ch-row i.na{background:var(--line);color:var(--t4)}
+:is([data-theme=claro],[data-theme=escuro]) .uhead h2,:is([data-theme=claro],[data-theme=escuro]) .ust b{font-family:Manrope;font-weight:800}
+:is([data-theme=claro],[data-theme=escuro]) .tip{background:var(--card);border-color:var(--line);color:var(--t3);box-shadow:var(--shadow)}:is([data-theme=claro],[data-theme=escuro]) .tip b{color:var(--t1)}
+:is([data-theme=claro],[data-theme=escuro]) .inp{background:var(--bg);border-color:var(--sage);color:var(--t1)}
+:is([data-theme=claro],[data-theme=escuro]) .pr{border-color:var(--line)}:is([data-theme=claro],[data-theme=escuro]) .pr select{background:var(--card);color:var(--t2);border-color:var(--line)}
+:is([data-theme=claro],[data-theme=escuro]) .x{border-color:var(--line);color:var(--t3)}
+:is([data-theme=claro],[data-theme=escuro]) .toast{background:var(--card);color:var(--t1);border-color:var(--sage)}
+:is([data-theme=claro],[data-theme=escuro]) .hbanner{position:relative}
+.hbanner{margin:-22px -28px -64px;padding:20px 28px 92px;min-height:300px;background:linear-gradient(90deg,var(--bg) 0%,var(--bg) 26%,transparent 58%),linear-gradient(0deg,var(--bg) 0%,transparent 42%),linear-gradient(180deg,var(--bg) 0%,transparent 14%),var(--hero) right top/auto 100% no-repeat,var(--bg)}
+.hbanner .top{justify-content:flex-end}.bn-img{display:none}.bn-tx{margin-top:14px;max-width:620px}
+.bn-tx .eb{font-size:12px;letter-spacing:.32em;font-weight:800;color:var(--t3)}.bn-tx h1{font-family:Manrope;font-weight:800;font-size:46px;letter-spacing:-.015em;margin:8px 0 6px;color:var(--t1)}.bn-tx p{margin:0;color:var(--t2);font-size:14.5px}
+.hbanner + div{position:relative}
+@media(max-width:1100px){:is([data-theme=claro],[data-theme=escuro]) .app{grid-template-columns:84px 1fr}:is([data-theme=claro],[data-theme=escuro]) .side a{flex-direction:column;gap:4px;font-size:10px;padding:9px 0 7px}:is([data-theme=claro],[data-theme=escuro]) .brand span{display:none}:is([data-theme=claro],[data-theme=escuro]) .brand{justify-content:center}}
+@media(max-width:720px){:is([data-theme=claro],[data-theme=escuro]) .app{grid-template-columns:1fr}:is([data-theme=claro],[data-theme=escuro]) .brand{display:none}:is([data-theme=claro],[data-theme=escuro]) .side{flex-direction:row;padding:6px 4px;border-top:1px solid var(--line)}:is([data-theme=claro],[data-theme=escuro]) .side a{min-width:54px}
+ .hbanner{margin:-16px -14px -24px;padding:16px 14px 40px;min-height:0;background:var(--bg)}.bn-img{display:block;margin-top:12px;aspect-ratio:4/1;border-radius:16px;background:var(--hero-m) center/cover no-repeat}.hbanner .bn-tx{margin-top:16px}.bn-tx h1{font-size:32px}.hbanner .top{justify-content:flex-start}}

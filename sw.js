@@ -1,5 +1,5 @@
 // Gerado por tools/web.sh. Guarda o app no celular para abrir sem internet; versão nova troca o cache.
-const CACHE = 'gravity-0.56.0-20261203191523';
+const CACHE = 'gravity-0.56.0-20261204162533';
 const FILES = [
   './',
   "css/app.css",
@@ -774,6 +774,23 @@ const FILES = [
   "js/voice.js",
   "js/weak.js",
   "manifest.webmanifest",
+  "painel-assets/hero-1-claro-celular.webp",
+  "painel-assets/hero-1-claro.webp",
+  "painel-assets/hero-1-escuro-celular.webp",
+  "painel-assets/hero-1-escuro.webp",
+  "painel-assets/hero-2-claro-celular.webp",
+  "painel-assets/hero-2-claro.webp",
+  "painel-assets/hero-2-escuro-celular.webp",
+  "painel-assets/hero-2-escuro.webp",
+  "painel-assets/hero-3-claro-celular.webp",
+  "painel-assets/hero-3-claro.webp",
+  "painel-assets/hero-3-escuro-celular.webp",
+  "painel-assets/hero-3-escuro.webp",
+  "painel-assets/hero-4-claro-celular.webp",
+  "painel-assets/hero-4-claro.webp",
+  "painel-assets/hero-4-escuro-celular.webp",
+  "painel-assets/hero-4-escuro.webp",
+  "painel-assets/manrope-latin.woff2",
   "painel.css",
   "painel.html",
   "painel.js",

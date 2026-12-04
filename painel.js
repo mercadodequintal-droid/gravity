@@ -21,9 +21,25 @@ const REASON = { cansaco: 'Cansaço', trabalho: 'Trabalho', chuva: 'Chuva', dor:
 const KIND = { mensal: 'Mensalidade', wellhub: 'Wellhub', totalpass: 'TotalPass', outro: 'Outro' };
 const REG = { peitoral: ['Peitoral', 10, 20], ombros: ['Ombros', 10, 20], biceps: ['Bíceps', 8, 16], triceps: ['Tríceps', 8, 16], antebracos: ['Antebraços', 4, 12], abdomen: ['Abdômen', 6, 16], trapezio: ['Trapézio', 6, 16], dorsais: ['Dorsais', 10, 20], meio: ['Meio das costas', 8, 16], lombar: ['Lombar', 3, 10], gluteos: ['Glúteos', 8, 16], quadriceps: ['Quadríceps', 10, 20], posteriores: ['Posteriores', 8, 16], panturrilhas: ['Panturrilhas', 8, 16] };
 const FEEL = ['', 'Muito leve', 'Leve', 'Moderado', 'Pesado', 'Exaustivo'];
-const ICON = { visao: 'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 8h6V4h-6z', usuarios: 'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8', treinos: 'M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12', saude: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z', funcoes: 'M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z', cruz: 'M4 19V9M10 19V5M16 19v-8M22 19H2', versoes: 'M7 2h10v20H7zM11 18h2', acesso: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', sair: 'M15 3h4v18h-4M10 17l5-5-5-5M15 12H3' };
+const ICON = { visao: 'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 8h6V4h-6z', usuarios: 'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8', treinos: 'M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12', saude: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z', funcoes: 'M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z', cruz: 'M4 19V9M10 19V5M16 19v-8M22 19H2', versoes: 'M7 2h10v20H7zM11 18h2', acesso: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', sair: 'M15 3h4v18h-4M10 17l5-5-5-5M15 12H3', sol: 'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', lua: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', relogio: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', trofeu: 'M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3', raio: 'M13 2 4 14h7l-1 8 9-12h-7z', moeda: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.8 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.6-.6-3-1.6M12 6v2M12 16v2' };
 const NAVS = [['visao', 'Visão'], ['usuarios', 'Usuários'], ['treinos', 'Treinos'], ['saude', 'Saúde'], ['funcoes', 'Funções'], ['cruz', 'Cruzar'], ['versoes', 'Versões'], ['acesso', 'Acesso']];
 const svgI = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[k]}"/></svg>`;
+
+// ---------- temas (item 37, 04/12): Claro e Escuro (referências do dono) + o Dourado aprovado em 03/12 ----------
+const PAL = {
+  gravity: { line: '#e2b95b', heat: '226,185,91', prev: '#6f6a60', axis: '#6f6a60', grid: 'rgba(255,255,255,.05)', mark: '#bdb6a6', dot: '#0d0d0f', bad: '#f08a7e', cohT: ['#17120a', '#e9e2d3'] },
+  claro: { line: '#6f9e6b', heat: '111,158,107', prev: '#b4b7ba', axis: '#8a8d91', grid: 'rgba(0,0,0,.06)', mark: '#6b6e72', dot: '#ffffff', bad: '#e8775f', cohT: ['#ffffff', '#2b2b2b'] },
+  escuro: { line: '#8db38a', heat: '141,179,138', prev: '#5d5c58', axis: '#8a857c', grid: 'rgba(255,255,255,.06)', mark: '#a39d93', dot: '#2c2d2a', bad: '#fa8d70', cohT: ['#1c1d1b', '#ece6dd'] },
+};
+const THEMES = [['claro', 'Claro'], ['escuro', 'Escuro'], ['gravity', 'Dourado']];
+let theme = (() => { try { return localStorage.getItem('gp-tema') || 'claro'; } catch (e) { return 'claro'; } })();
+if (!PAL[theme]) theme = 'claro';
+const C = () => PAL[theme];
+function setTheme(t) { theme = t; document.documentElement.dataset.theme = t; try { localStorage.setItem('gp-tema', t); } catch (e) { /* segue */ } }
+document.documentElement.dataset.theme = theme;
+// Foto do topo: 4 opções (GPT, 04/12) que trocam a cada dia, a mesma nos dois temas.
+const HERO_N = 4, heroIdx = () => (Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / D) % HERO_N) + 1;
+const heroUrl = (mob) => `painel-assets/hero-${heroIdx()}-${theme === 'claro' ? 'claro' : 'escuro'}${mob ? '-celular' : ''}.webp`;
 
 // ---------- estado ----------
 const DEMO = /[?&]demo/.test(location.search);
@@ -92,15 +108,15 @@ function lineChart(id, labels, cur, prev, opts) {
   const hi = Math.max(lo + 4, ...cur, ...(prev || [])) * 1.08;
   const X0 = (i) => (n === 1 ? W / 2 : (W * i) / (n - 1)), Y = (v) => 8 + (Hh - 16) * (1 - (v - lo) / (hi - lo));
   const pc = cur.map((v, i) => [X0(i), Y(v)]), span = hi - lo, step = span > 160 ? 50 : span > 80 ? 20 : span > 40 ? 10 : 5;
-  let g = ''; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) g += `<line x1="0" x2="${W}" y1="${Y(v).toFixed(0)}" y2="${Y(v).toFixed(0)}" stroke="rgba(255,255,255,.05)"/><text x="${W + 8}" y="${(Y(v) + 4).toFixed(0)}" font-size="10" fill="#6f6a60">${v}</text>`;
+  let g = ''; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) g += `<line x1="0" x2="${W}" y1="${Y(v).toFixed(0)}" y2="${Y(v).toFixed(0)}" stroke="${C().grid}"/><text x="${W + 8}" y="${(Y(v) + 4).toFixed(0)}" font-size="10" fill="${C().axis}">${v}</text>`;
   const dd = smooth(pc);
-  let s = `<defs><linearGradient id="ga${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2b95b" stop-opacity=".28"/><stop offset="1" stop-color="#e2b95b" stop-opacity="0"/></linearGradient></defs>${g}<path d="${dd} L${pc[n - 1][0]},${Hh} L${pc[0][0]},${Hh} Z" fill="url(#ga${id})"/>`;
-  if (prev && prev.length === n) s += `<path d="${smooth(prev.map((v, i) => [X0(i), Y(v)]))}" fill="none" stroke="#6f6a60" stroke-width="1.6" stroke-dasharray="4 5"/>`;
-  s += `<path d="${dd}" fill="none" stroke="#e2b95b" stroke-width="2.6" stroke-linecap="round"/>`;
-  if (opts.dots) s += pc.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#e2b95b"/>`).join('');
-  (opts.marks || []).forEach(([i, lab], k) => { const x = X0(i); s += `<line x1="${x}" x2="${x}" y1="0" y2="${Hh}" stroke="rgba(226,185,91,.35)" stroke-dasharray="2 4"/><rect x="${x - 4}" y="${-2 + (k % 3) * 13}" width="8" height="8" rx="2" transform="rotate(45 ${x} ${2 + (k % 3) * 13})" fill="#e2b95b"/><text x="${x + 8}" y="${6 + (k % 3) * 13}" font-size="10.5" fill="#bdb6a6">${esc(lab)}</text>`; });
+  let s = `<defs><linearGradient id="ga${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C().line}" stop-opacity=".28"/><stop offset="1" stop-color="${C().line}" stop-opacity="0"/></linearGradient></defs>${g}<path d="${dd} L${pc[n - 1][0]},${Hh} L${pc[0][0]},${Hh} Z" fill="url(#ga${id})"/>`;
+  if (prev && prev.length === n) s += `<path d="${smooth(prev.map((v, i) => [X0(i), Y(v)]))}" fill="none" stroke="${C().prev}" stroke-width="1.6" stroke-dasharray="4 5"/>`;
+  s += `<path d="${dd}" fill="none" stroke="${C().line}" stroke-width="2.6" stroke-linecap="round"/>`;
+  if (opts.dots) s += pc.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="${C().line}"/>`).join('');
+  (opts.marks || []).forEach(([i, lab], k) => { const x = X0(i); s += `<line x1="${x}" x2="${x}" y1="0" y2="${Hh}" stroke="rgba(${C().heat},.45)" stroke-dasharray="2 4"/><rect x="${x - 4}" y="${-2 + (k % 3) * 13}" width="8" height="8" rx="2" transform="rotate(45 ${x} ${2 + (k % 3) * 13})" fill="${C().line}"/><text x="${x + 8}" y="${6 + (k % 3) * 13}" font-size="10.5" fill="${C().mark}">${esc(lab)}</text>`; });
   const every = Math.max(1, Math.ceil(n / 8));
-  const xl = labels.map((l, i) => ((n - 1 - i) % every === 0 ? `<text x="${X0(i)}" y="${Hh + 16}" font-size="10" fill="#6f6a60" text-anchor="middle">${esc(String(l).replace(/^.*, /, ''))}</text>` : '')).join('');
+  const xl = labels.map((l, i) => ((n - 1 - i) % every === 0 ? `<text x="${X0(i)}" y="${Hh + 16}" font-size="10" fill="${C().axis}" text-anchor="middle">${esc(String(l).replace(/^.*, /, ''))}</text>` : '')).join('');
   CH[id] = { labels, cur, prev, W, X0, Y, unit: opts.unit || '', fmt: opts.fmt };
   return `<div data-ch="${id}" style="position:relative"><svg viewBox="0 -14 ${W + 30} ${Hh + 34}" width="100%" style="display:block;overflow:visible">${s}${xl}<g class="hov"></g></svg></div>`;
 }
@@ -111,7 +127,7 @@ function bindCharts() {
       const b = svg.getBoundingClientRect(), sx = ((e.clientX - b.left) / b.width) * (c.W + 30); let i = 0, best = 1e9;
       c.cur.forEach((_, k) => { const dx = Math.abs(c.X0(k) - sx); if (dx < best) { best = dx; i = k; } });
       const x = c.X0(i), y = c.Y(c.cur[i]), f = c.fmt || ((v) => nf(v, 0)), dlt = c.prev ? c.cur[i] - c.prev[i] : null;
-      hov.innerHTML = `<line x1="${x}" x2="${x}" y1="0" y2="1000" stroke="rgba(255,255,255,.18)"/><circle cx="${x}" cy="${y}" r="6" fill="#0d0d0f" stroke="#e2b95b" stroke-width="3"/>`;
+      hov.innerHTML = `<line x1="${x}" x2="${x}" y1="0" y2="1000" stroke="rgba(255,255,255,.18)"/><circle cx="${x}" cy="${y}" r="6" fill="${C().dot}" stroke="${C().line}" stroke-width="3"/>`;
       tip.innerHTML = `${esc(c.labels[i])}<b>${f(c.cur[i])}${c.unit}</b>${dlt != null ? `<em style="color:${dlt >= 0 ? 'var(--ok)' : 'var(--bad)'}">${dlt >= 0 ? '▲' : '▼'} ${f(Math.abs(dlt))} vs. período anterior</em>` : ''}`;
       tip.hidden = false; tip.style.left = Math.min(window.innerWidth - 230, e.pageX + 14) + 'px'; tip.style.top = e.pageY + 14 + 'px';
     };
@@ -121,7 +137,7 @@ function bindCharts() {
 const HRS = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22];
 function heatmap(cells) {
   const mx = Math.max(1, ...cells.flat()), order = [1, 2, 3, 4, 5, 6, 0];
-  return `<div class="heat">${order.map((d) => `<div class="r"><span>${DOW[d]}</span>${HRS.map((h, k) => `<i title="${DOW[d]} ${h}h: ${cells[d][k]} treinos" style="background:rgba(226,185,91,${(0.06 + 0.94 * cells[d][k] / mx).toFixed(2)})"></i>`).join('')}</div>`).join('')}<div class="r h"><span></span>${HRS.map((h, k) => `<span>${k % 2 ? '' : h + 'h'}</span>`).join('')}</div></div>`;
+  return `<div class="heat">${order.map((d) => `<div class="r"><span>${DOW[d]}</span>${HRS.map((h, k) => `<i title="${DOW[d]} ${h}h: ${cells[d][k]} treinos" style="background:rgba(${C().heat},${(0.06 + 0.94 * cells[d][k] / mx).toFixed(2)})"></i>`).join('')}</div>`).join('')}<div class="r h"><span></span>${HRS.map((h, k) => `<span>${k % 2 ? '' : h + 'h'}</span>`).join('')}</div></div>`;
 }
 const fbar = (name, v, max, right, red) => `<div class="fr${red ? ' red' : ''}"><div><span>${esc(name)}</span><b>${right}</b></div><div class="b"><i style="width:${Math.max(1, Math.min(100, max ? (v / max) * 100 : 0))}%"></i></div></div>`;
 function delta(cur, prev, unit, invert) {
@@ -129,7 +145,9 @@ function delta(cur, prev, unit, invert) {
   const d = cur - prev, good = invert ? d <= 0 : d >= 0, txt = unit === '%' ? (prev ? Math.abs(Math.round((d / prev) * 100)) + '%' : '—') : nf(Math.abs(d), 0) + (unit || '');
   return `<span class="dl" style="color:${good ? 'var(--ok)' : 'var(--bad)'};background:${good ? 'rgba(127,209,154,.12)' : 'rgba(240,138,126,.12)'}">${d >= 0 ? '▲' : '▼'} ${txt}</span>`;
 }
-const kpi = (lab, val, unit, dl, note, sp, bad) => `<div class="tile kpi s3"><div class="kl">${lab}</div><div class="kv"><b>${val}</b><span>${unit}</span></div><div class="kd">${dl}<small>${note}</small></div><div class="ks">${spark(sp, bad ? '#f08a7e' : '#e2b95b')}</div></div>`;
+const KIC = [[/Ativos|Compartilham/, 'usuarios'], [/Treinos|Séries/, 'treinos'], [/Duração/, 'relogio'], [/Recordes/, 'trofeu'], [/Esforço/, 'raio'], [/Peso|Sono/, 'saude'], [/Pagam/, 'moeda']];
+const kic = (lab) => { const f = KIC.find(([re]) => re.test(lab)); return f ? `<span class="kic">${svgI(f[1])}</span>` : ''; };
+const kpi = (lab, val, unit, dl, note, sp, bad) => `<div class="tile kpi s3">${kic(lab)}<div class="kl">${lab}</div><div class="kv"><b>${val}</b><span>${unit}</span></div><div class="kd">${dl}<small>${note}</small></div><div class="ks">${spark(sp, bad ? C().bad : C().line)}</div></div>`;
 function weeklySeries(f, n) { const out = []; for (let i = n - 1; i >= 0; i--) out.push(f(iso(Date.now() - (i * 7 + 6) * D), iso(Date.now() - i * 7 * D)) || 0); return out; }
 
 // ---------- VISÃO GERAL ----------
@@ -188,14 +206,14 @@ function visao() {
    ${kpi('Treinos no período', trC, 'treinos', delta(trC, trP, '%'), 'vs. ' + lab, weeklySeries(tr, 8), trC < trP)}
    ${kpi('Duração média', dC ? Math.round(dC) : '—', 'min', dC && dP ? delta(Math.round(dC), Math.round(dP), ' min') : '', 'vs. ' + lab, weeklySeries((a, b) => avg(durs(a, b)), 8))}
    ${kpi('Recordes no período', rC, 'recordes', delta(rC, rP), actP ? pct(withRec, actP) + '% dos ativos bateram' : '', weeklySeries(recs, 8))}
-   <div class="tile s8"><h3>Usuários ativos por dia <small>passe o mouse para ver o dia</small></h3><div class="lg"><span><i style="background:#e2b95b"></i>últimos ${nd} dias</span><span><i style="background:#6f6a60"></i>${nd} dias antes</span><span><i style="background:#e2b95b;width:8px;height:8px;transform:rotate(45deg)"></i>versão publicada (detalhes em Versões)</span></div>
+   <div class="tile s8"><h3>Usuários ativos por dia <small>passe o mouse para ver o dia</small></h3><div class="lg"><span><i style="background:${C().line}"></i>últimos ${nd} dias</span><span><i style="background:${C().prev}"></i>${nd} dias antes</span><span><i style="background:${C().line};width:8px;height:8px;transform:rotate(45deg)"></i>versão publicada (detalhes em Versões)</span></div>
     <div style="margin-top:14px">${lineChart('ativos', labels, cur, prev, { marks, unit: ' ativos' })}</div></div>
    <div class="tile s4"><h3><span class="pulse"></span>Hoje <small>${today.length} ${today.length === 1 ? 'pessoa treinou' : 'pessoas treinaram'}</small></h3>${today.slice(0, 7).map(([r, l]) => { const s = l[l.length - 1]; return `<div class="nw" data-u="${r.uid}"><span class="av" style="background:${avC(r.name)}">${ini(r.name)}</span><div><b>${esc(r.name)}</b><small>${s ? 'Treino ' + esc(s.l) + ' · ' + String(Math.floor(s.min / 60)).padStart(2, '0') + ':' + String(s.min % 60).padStart(2, '0') : 'treinou hoje'}</small></div><div class="t"><b>${s && s.dur ? s.dur + ' min' : '—'}</b><small>${s ? (s.recs ? s.recs + (s.recs === 1 ? ' recorde' : ' recordes') : s.done + ' séries') : ''}</small></div></div>`; }).join('') || '<div class="empty">Ninguém sincronizou um treino hoje ainda.</div>'}
     <div class="note">Aparece quando o celular da pessoa sincroniza depois do treino.</div></div>
    <div class="tile s5"><h3>Voltam a treinar? <small>% de cada turma que treinou na semana</small></h3><div class="ch-row ch-h"><span>Entrou em</span><span>Contas</span>${Array.from({ length: 8 }, (_, k) => `<span>S${k}</span>`).join('')}</div>
-    ${coh.map(([m, n, v]) => `<div class="ch-row"><span>${m}</span><span class="n">${n}</span>${v.map((p) => (p == null ? '<i class="na">·</i>' : `<i style="background:rgba(226,185,91,${(0.08 + 0.85 * p / 100).toFixed(2)});color:${p > 60 ? '#17120a' : '#e9e2d3'}">${p}%</i>`)).join('')}</div>`).join('') || '<div class="empty">Sem dados ainda.</div>'}
+    ${coh.map(([m, n, v]) => `<div class="ch-row"><span>${m}</span><span class="n">${n}</span>${v.map((p) => (p == null ? '<i class="na">·</i>' : `<i style="background:rgba(${C().heat},${(0.08 + 0.85 * p / 100).toFixed(2)});color:${p > 60 ? C().cohT[0] : C().cohT[1]}">${p}%</i>`)).join('')}</div>`).join('') || '<div class="empty">Sem dados ainda.</div>'}
     <div class="note">Leia na horizontal: S0 é a semana em que a pessoa criou a conta. “·” = semana que ainda não chegou para a maioria da turma.</div></div>
-   <div class="tile s4"><h3>Quando treinam <small>dia × horário</small></h3>${anyS ? heatmap(cells) + `<div class="leg">menos ${[0.1, 0.3, 0.55, 0.8, 1].map((a) => `<i style="background:rgba(226,185,91,${a})"></i>`).join('')} mais · pico: ${DOWL[peak[0]]}, ${HRS[peak[1]]}h</div>` : '<div class="empty">Aparece quando os usuários estiverem na versão 0.56.</div>'}</div>
+   <div class="tile s4"><h3>Quando treinam <small>dia × horário</small></h3>${anyS ? heatmap(cells) + `<div class="leg">menos ${[0.1, 0.3, 0.55, 0.8, 1].map((a) => `<i style="background:rgba(${C().heat},${a})"></i>`).join('')} mais · pico: ${DOWL[peak[0]]}, ${HRS[peak[1]]}h</div>` : '<div class="empty">Aparece quando os usuários estiverem na versão 0.56.</div>'}</div>
    <div class="tile s3"><h3>Funções <small>% dos ativos em 30 dias</small></h3>${FT.map(([n, v]) => fbar(n, v, 100, v + '%')).join('')}</div>
   </div>`;
 }
@@ -213,7 +231,7 @@ function usuarios() {
     <span style="margin-left:auto;border:0;padding:0"><select id="sort" style="background:#141415;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:7px 10px;color:var(--t2)">${[['last', 'Último treino'], ['treinos', 'Mais treinos'], ['novo', 'Mais novos'], ['nome', 'Nome']].map(([k, l]) => `<option value="${k}" ${sortK === k ? 'selected' : ''}>Ordenar: ${l}</option>`).join('')}</select></span></div>
   <div class="tile s12" style="padding:8px 16px;overflow-x:auto"><table><thead><tr><th>Nome</th><th class="hide-m">Plano</th><th class="r">Treinos 30d</th><th class="hide-m">12 semanas</th><th class="r hide-m">Sequência</th><th class="r hide-m">Recordes</th>${canHealth() ? '<th class="r hide-m">Peso</th>' : ''}<th>Último</th><th>Situação</th><th class="hide-m">Versão</th></tr></thead><tbody>
    ${L.map((r) => { const w = wDelta(r); return `<tr class="cl" data-u="${r.uid}"><td><span class="av" style="width:26px;height:26px;font-size:10px;display:inline-grid;margin-right:8px;vertical-align:middle;background:${avC(r.name)}">${ini(r.name)}</span>${esc(r.name)}${H[r.uid] ? ' <span class="tag t-tudo">saúde</span>' : ''}${r.email ? `<small style="margin-left:34px">${esc(r.email)}</small>` : ''}</td>
-     <td class="hide-m">${esc(r.plan || '—')}</td><td class="r">${r.S.length ? sessIn(r, f30, t30).length : r.w30 || 0}</td><td class="hide-m" style="width:110px">${spark(X(r).weeks || [], '#e2b95b', 24)}</td><td class="r hide-m">${X(r).streak != null ? X(r).streak + ' sem' : '—'}</td><td class="r hide-m">${X(r).records != null ? X(r).records : '—'}</td>
+     <td class="hide-m">${esc(r.plan || '—')}</td><td class="r">${r.S.length ? sessIn(r, f30, t30).length : r.w30 || 0}</td><td class="hide-m" style="width:110px">${spark(X(r).weeks || [], C().line, 24)}</td><td class="r hide-m">${X(r).streak != null ? X(r).streak + ' sem' : '—'}</td><td class="r hide-m">${X(r).records != null ? X(r).records : '—'}</td>
      ${canHealth() ? `<td class="r hide-m" style="color:${w == null ? 'var(--t4)' : w < 0 ? 'var(--ok)' : w > 0 ? 'var(--bad)' : 'var(--t3)'}">${w == null ? '—' : (w > 0 ? '+' : '') + nf(w) + ' kg'}</td>` : ''}<td>${when(r.lastWorkout)}</td><td><span class="st ${r.st}">${ST[r.st]}</span></td><td class="hide-m">${esc(r.app || '')}</td></tr>`; }).join('') || '<tr><td colspan="10" class="empty">Ninguém com esse filtro.</td></tr>'}</tbody></table></div>
   <div class="note">Ativo: treinou nos últimos 7 dias · Sumindo: 7 a 14 dias · Parado: mais de 14 dias ou nunca treinou · Novo: conta criada nesta semana.${role === 'semnomes' ? ' Nomes escondidos pelo seu nível de acesso.' : ''}</div>`;
 }
@@ -414,14 +432,21 @@ function render() {
   const r = openU && U.find((u) => u.uid === openU);
   const body = r ? ficha(r) : { visao, usuarios, treinos, saude, funcoes, cruz, versoes, acesso }[page]();
   const nToday = U.filter((u) => u.days && u.days.has(TODAY)).length, showPeriod = !r && ['visao', 'treinos'].includes(page);
-  $('#root').innerHTML = `<div class="app"><nav class="side"><div class="logo" style="background-image:url(${LOGO})"></div>${nav.map(([k, l]) => `<a class="${page === k ? 'on' : ''}" data-p="${k}">${svgI(k)}<span>${l}</span></a>`).join('')}<span class="sp"></span><a data-out>${svgI('sair')}<span>Sair</span></a></nav>
-   <main><div class="top"><div><div class="crumb">Painel do dono${role !== 'admin' ? ' · seu nível: ' + (LEVELS[role] || ['?'])[0] : ''}${DEMO ? ' · dados de exemplo' : ''}</div><h1>${r ? 'Ficha' : TITLES[page]}</h1></div>
-    ${page === 'usuarios' && !r ? `<label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="Buscar nome, e-mail ou plano" value="${esc(q)}"><kbd>/</kbd></label>` : '<span style="margin-left:auto"></span>'}
-    ${showPeriod ? `<div class="seg">${[[7, '7 dias'], [30, '30 dias'], [90, '90 dias'], [0, 'Tudo']].map(([n, l]) => `<button class="${period === n ? 'on' : ''}" data-per="${n}">${l}</button>`).join('')}</div>` : ''}
-    <div class="live"><i></i>${nToday} ${nToday === 1 ? 'treinou' : 'treinaram'} hoje</div><div class="me" title="${esc(me.email)}">${ini(me.displayName || me.email)}</div></div>${body}</main></div>`;
+  const search = page === 'usuarios' && !r ? `<label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="Buscar nome, e-mail ou plano" value="${esc(q)}"><kbd>/</kbd></label>` : '<span style="margin-left:auto"></span>';
+  const ctrls = `${showPeriod ? `<div class="seg">${[[7, '7 dias'], [30, '30 dias'], [90, '90 dias'], [0, 'Tudo']].map(([n, l]) => `<button class="${period === n ? 'on' : ''}" data-per="${n}">${l}</button>`).join('')}</div>` : ''}
+    <div class="seg tema" title="Tema do painel">${THEMES.map(([k, l]) => `<button class="${theme === k ? 'on' : ''}" data-tema="${k}">${k === 'claro' ? svgI('sol') : k === 'escuro' ? svgI('lua') : ''}${l}</button>`).join('')}</div>
+    <div class="live"><i></i>${nToday} ${nToday === 1 ? 'treinou' : 'treinaram'} hoje</div><div class="me" title="${esc(me.email)}">${ini(me.displayName || me.email)}</div>`;
+  const crumb = `Painel do dono${role !== 'admin' ? ' · seu nível: ' + (LEVELS[role] || ['?'])[0] : ''}${DEMO ? ' · dados de exemplo' : ''}`;
+  const first = String(me.displayName || '').split(' ')[0];
+  const head = theme !== 'gravity' && page === 'visao' && !r
+    ? `<div class="hbanner" style="--hero:url(${heroUrl(false)});--hero-m:url(${heroUrl(true)})"><div class="top">${search}${ctrls}</div><div class="bn-img"></div><div class="bn-tx"><div class="eb">GRAVITY · ${role === 'admin' ? 'PAINEL DO DONO' : 'PAINEL DOS SÓCIOS'}</div><h1>Olá${first ? ', ' + esc(first) : ''}!</h1><p>Visão geral dos usuários, treinos, saúde e acessos do Gravity.${DEMO ? ' Dados de exemplo.' : ''}</p></div></div>`
+    : `<div class="top"><div><div class="crumb">${crumb}</div><h1>${r ? 'Ficha' : TITLES[page]}</h1></div>${search}${ctrls}</div>`;
+  $('#root').innerHTML = `<div class="app"><nav class="side"><div class="brand"><div class="logo" style="background-image:url(${LOGO})"></div><span><b>GRAVITY</b><small>PAINEL DO DONO</small></span></div>${nav.map(([k, l]) => `<a class="${page === k ? 'on' : ''}" data-p="${k}">${svgI(k)}<span>${l}</span></a>`).join('')}<span class="sp"></span><a data-out>${svgI('sair')}<span>Sair</span></a></nav>
+   <main>${head}${body}</main></div>`;
   bindCharts();
   document.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { page = b.dataset.p; openU = null; if (fl.startsWith('plan:')) fl = 'todos'; logTab(); render(); window.scrollTo(0, 0); }));
   document.querySelectorAll('[data-per]').forEach((b) => (b.onclick = () => { period = Number(b.dataset.per); render(); }));
+  document.querySelectorAll('[data-tema]').forEach((b) => (b.onclick = () => { setTheme(b.dataset.tema); render(); }));
   document.querySelectorAll('[data-fl]').forEach((b) => (b.onclick = () => { fl = b.dataset.fl; render(); }));
   document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go)));
   document.querySelectorAll('[data-u]').forEach((b) => (b.onclick = () => go('u:' + b.dataset.u)));
