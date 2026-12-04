@@ -357,7 +357,7 @@
   // ====================== NÍVEL DE FORÇA ("nível de poder" de verdade) ======================
   // 1RM estimado dividido pelo peso do corpo, comparado com faixas de referência por sexo
   // (aproximação das tabelas de força mais usadas). Cada levantamento vira um índice de 0 a 5
-  // (iniciante → elite); a média vira o nível de poder: 9.001 = elite em tudo.
+  // (iniciante → elite); a média vira o nível de poder: 8.001 = elite em tudo (o topo é 8.001, como na abertura).
   const LEVELS = ['Iniciante', 'Novato', 'Intermediário', 'Avançado', 'Elite'];
   const LIFTS = [
     { key: 'supino', nome: 'Supino', ex: ['Supino reto com barra', 'Supino reto no Smith'], m: [0.5, 0.75, 1, 1.5, 2], f: [0.25, 0.5, 0.75, 1, 1.4] },
@@ -386,7 +386,7 @@
     });
     const have = lifts.filter((l) => l.idx != null);
     const idx = have.length ? have.reduce((a, l) => a + l.idx, 0) / have.length : null;
-    const power = idx == null ? null : Math.round(9001 * Math.pow(Math.min(5, idx) / 5, 1.5));
+    const power = idx == null ? null : Math.round(8001 * Math.pow(Math.min(5, idx) / 5, 1.5));
     return { bw, sex, lifts, idx, power, level: idx == null ? null : idx < 1 ? 'Abaixo de iniciante' : LEVELS[Math.max(0, Math.min(4, Math.floor(idx) - 1))], count: have.length };
   }
 

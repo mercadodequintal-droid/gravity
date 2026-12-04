@@ -4,6 +4,10 @@
 (function () {
   'use strict';
   const CHANGELOG = [
+    { v: '0.56.1', date: '2026-12-04', items: [
+      { icon: 'bolt', t: 'Nível de poder até 8.001', d: 'O topo do nível de poder agora é 8.001, igual ao da abertura.', main: true, go: 'power' },
+      { icon: 'check', t: 'Correções', d: 'A foto do perfil não fica mais esticada em nenhuma tela, e o resumo de uso volta a ser enviado normalmente.' },
+    ] },
     { v: '0.56.0', date: '2026-12-03', items: [
       { icon: 'sparkle', t: 'Necrotério, Extrato e Resumo sempre à mão', d: 'Em Progresso › Explorar, três atalhos novos: Necrotério, Extrato de Desculpas e Resumo do mês. O Necrotério agora usa o boneco realista.', main: true, go: 'explore' },
       { icon: 'play', t: 'Linha do tempo das fotos', d: 'Em Corpo › Fotos, veja as fotos de uma posição passando em sequência, com data e peso.', go: 'body' },

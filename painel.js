@@ -8,7 +8,7 @@ const OWNER = 'ricardofdeveloper@gmail.com'; // só decide se mostra a tela "Ace
 const URL_PAINEL = 'https://mercadodequintal-droid.github.io/gravity/painel.html';
 const LOGO = 'img/g-logo.png';
 // Versões publicadas (marcas no gráfico de ativos). Acrescentar a data a cada publicação.
-const VERS = [['0.53.0', '2026-11-22', 'Extrato de Desculpas'], ['0.54.0', '2026-11-23', 'Necrotério e fotos'], ['0.55.0', '2026-11-27', 'excluir séries'], ['0.55.1', '2026-11-29', 'várias séries'], ['0.56.0', '2026-12-03', 'Explorar, linha do tempo e painel v3']];
+const VERS = [['0.53.0', '2026-11-22', 'Extrato de Desculpas'], ['0.54.0', '2026-11-23', 'Necrotério e fotos'], ['0.55.0', '2026-11-27', 'excluir séries'], ['0.55.1', '2026-11-29', 'várias séries'], ['0.56.0', '2026-12-03', 'Explorar, linha do tempo e painel v3'], ['0.56.1', '2026-12-04', 'dados do painel voltam, poder até 8.001']];
 const LEVELS = { tudo: ['Tudo', 'Todo o painel, com nomes e os dados de saúde de quem autorizou.'], semsaude: ['Sem saúde', 'Tudo, menos peso, medidas, dores, check-in e quanto a pessoa paga.'], semnomes: ['Sem nomes', 'Só números e gráficos. Usuários aparecem como “Usuário 12”, sem e-mail e sem saúde.'] };
 const D = 864e5, $ = (s) => document.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -63,9 +63,11 @@ async function load() {
     db.collection('painelAcesso').doc(email).update({ lastSeen: Date.now(), lastTab: 'Visão geral' }).catch(() => {});
   }
   const col = role === 'semnomes' ? 'anon' : 'stats';
-  try { const snap = await db.collection(col).get(); U = snap.docs.map((d) => Object.assign({ uid: d.id }, d.data())); }
+  // v0.56.1: os blocos detalhados chegam como texto (xj, dj; health.j) porque o Firestore não aceita listas dentro de listas.
+  const unpack = (o) => { try { if (o.xj && !o.x) o.x = JSON.parse(o.xj); } catch (e) { /* segue */ } try { if (o.dj && !o.d) o.d = JSON.parse(o.dj); } catch (e) { /* segue */ } return o; };
+  try { const snap = await db.collection(col).get(); U = snap.docs.map((d) => unpack(Object.assign({ uid: d.id }, d.data()))); }
   catch (e) { return loginView(e.code === 'permission-denied' ? 'Acesso negado para ' + esc(me.email) + '. Falta aplicar a regra do Firestore (docs/COWORK-REGRA-PAINEL.md).' : 'Erro ao carregar: ' + esc(e.code || e.message)); }
-  if (canHealth()) { try { (await db.collection('health').get()).docs.forEach((d) => { H[d.id] = d.data(); }); } catch (e) { errs.push('Saúde: a regra do Firestore não deixou ler os dados de saúde.'); } }
+  if (canHealth()) { try { (await db.collection('health').get()).docs.forEach((d) => { const v = d.data(); let o = v; if (v.j) { try { o = JSON.parse(v.j); } catch (e) { o = v; } } H[d.id] = o; }); } catch (e) { errs.push('Saúde: a regra do Firestore não deixou ler os dados de saúde.'); } }
   if (role === 'admin') await loadViewers();
   prep(); render();
 }

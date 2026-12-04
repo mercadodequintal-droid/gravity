@@ -1,20 +1,14 @@
 {
- "versionCode": 79,
- "versionName": "0.56.0",
- "date": "2026-12-03",
- "apk": "download/Gravity-v0.56.0.apk",
+ "versionCode": 80,
+ "versionName": "0.56.1",
+ "date": "2026-12-04",
+ "apk": "download/Gravity-v0.56.1.apk",
  "notes": [
   {
-   "t": "Necrotério, Extrato e Resumo sempre à mão"
+   "t": "Nível de poder até 8.001"
   },
   {
-   "t": "Linha do tempo das fotos"
-  },
-  {
-   "t": "Privacidade das fotos"
-  },
-  {
-   "t": "Política de Privacidade 1.2"
+   "t": "Correções"
   }
  ]
 }

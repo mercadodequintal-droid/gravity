@@ -130,6 +130,13 @@
       d: window.Insights && Insights.detail ? (() => { try { return Insights.detail(); } catch (e) { return null; } })() : null,
     };
   }
+  // Blocos com listas dentro de listas viram texto (o painel lê xj/dj de volta com JSON.parse).
+  function pack(sm) {
+    const o = Object.assign({}, sm);
+    if (o.x) { o.xj = JSON.stringify(o.x); delete o.x; }
+    if (o.d) { o.dj = JSON.stringify(o.d); delete o.d; }
+    return o;
+  }
   async function push(force) {
     await load(); if (!user) throw new Error('nologin');
     const text = Store.exportBackup(), h = hash(text);
@@ -144,14 +151,20 @@
     // Resumo separado: se a regra do painel ainda não existir, não atrapalha a sincronização.
     // v0.55: respeita as escolhas de compartilhamento (Configurações › Seus dados).
     const set = Store.state.settings;
+    // v0.56.1: o Firestore recusa listas dentro de listas (ex.: [["Supino", 3]]), e isso fazia o resumo deixar de ser
+    // gravado desde a v0.55.0 (o erro era silencioso). Agora os blocos detalhados vão como texto JSON (xj, dj, j),
+    // e cada gravação fica protegida para uma falha nunca atrapalhar as outras.
+    const safeSet = (col, data, ok) => { try { db.collection(col).doc(user.uid).set(data).then(() => ok && ok()).catch((e) => console.warn('painel', col, e && e.code)); } catch (e) { console.warn('painel', col, e && e.message); } };
     if (set.shareTrain !== false) {
-      const sm = summary();
-      db.collection('stats').doc(user.uid).set(sm).catch(() => {});
+      const sm = pack(summary());
+      safeSet('stats', sm);
       // v0.56: cópia sem nome e sem e-mail para os sócios com o nível "Sem nomes" (anon/{uid}).
       const an = Object.assign({}, sm); delete an.name; delete an.email; delete an.provider;
-      db.collection('anon').doc(user.uid).set(an).catch(() => {});
+      safeSet('anon', an);
     } else { db.collection('stats').doc(user.uid).delete().catch(() => {}); db.collection('anon').doc(user.uid).delete().catch(() => {}); }
-    if (set.shareHealth && window.Insights) { try { db.collection('health').doc(user.uid).set(Object.assign(Insights.health(), Insights.healthDetail ? { h: Insights.healthDetail() } : {})).then(() => put({ healthSent: true })).catch(() => {}); } catch (e) { /* segue */ } }
+    if (set.shareHealth && window.Insights) {
+      try { const hd = Object.assign(Insights.health(), Insights.healthDetail ? { h: Insights.healthDetail() } : {}); safeSet('health', { v: 3, updatedAt: Date.now(), j: JSON.stringify(hd) }, () => put({ healthSent: true })); } catch (e) { /* segue */ }
+    }
     else if (st().healthSent) db.collection('health').doc(user.uid).delete().then(() => put({ healthSent: false })).catch(() => {});
     put({ lastSync: Date.now(), lastHash: h });
     emit();

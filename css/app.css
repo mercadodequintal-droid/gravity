@@ -2493,3 +2493,9 @@ body.float-on .screen .content::after, body.float-on .screen .page::after { cont
 .tl-sum span { font-size: 9.5px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-2); }
 .tl-sum b { font-family: var(--display); font-size: 20px; font-weight: 500; }
 .tl-sum small { font-size: 10.5px; color: var(--text-2); }
+
+/* v0.56.1: foto do perfil nunca distorce (relato do dono em 04/12: em algumas telas ficava esticada).
+   Toda moldura do avatar fica quadrada e a foto sempre preenche cortando, nunca esticando. */
+img.avatar-img { width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: center; display: block; border-radius: 50%; max-width: none; min-width: 0; }
+.h2-av, .emblem-ring.avatar, .cf-prof .av, .pf-id .av, .pf-photo .av, .cf-app-now .av { aspect-ratio: 1 / 1; flex: none; min-width: 0; }
+.cf-app-now .av .avatar-img { width: 100%; height: 100%; object-fit: cover; }
