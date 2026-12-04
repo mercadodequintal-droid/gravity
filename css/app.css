@@ -2499,3 +2499,48 @@ body.float-on .screen .content::after, body.float-on .screen .page::after { cont
 img.avatar-img { width: 100% !important; height: 100% !important; object-fit: cover !important; object-position: center; display: block; border-radius: 50%; max-width: none; min-width: 0; }
 .h2-av, .emblem-ring.avatar, .cf-prof .av, .pf-id .av, .pf-photo .av, .cf-app-now .av { aspect-ratio: 1 / 1; flex: none; min-width: 0; }
 .cf-app-now .av .avatar-img { width: 100%; height: 100%; object-fit: cover; }
+
+/* v0.57 · Backup com progresso, horário e conferência (item 39) */
+.bk-card { padding: 16px; }
+.bk-h { display: flex; align-items: center; gap: 12px; }
+.bk-h b { display: block; font-family: var(--display); font-weight: 500; font-size: 18px; letter-spacing: 1px; text-transform: uppercase; }
+.bk-h small { color: var(--text-2); font-size: 12.5px; }
+.bk-ok { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; background: rgba(var(--acc-rgb), .14); color: var(--gold); }
+.bk-ok.warn { background: rgba(208, 128, 62, .15); color: var(--amber); }
+.bk-ok.bad { background: rgba(200, 87, 75, .16); color: var(--red); }
+.bk-meta { margin: 12px 0 14px; font-size: 12.5px; line-height: 1.55; color: var(--text-2); }
+.bk-meta b { color: var(--text); font-weight: 600; }
+.bk-card .btn.block { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.bk-hist { margin-top: 14px; border-top: 1px solid var(--line); }
+.bk-hist > div { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+.bk-hist > div:last-child { border-bottom: 0; }
+.bk-hist span { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.bk-hist b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-hist em { font-style: normal; color: var(--gold); display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+.bk-hist em.bad, .bk-cloud .bad { color: var(--red); }
+.bk-cloud { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(var(--fg-rgb), .04); font-size: 12.5px; color: var(--text-2); }
+.bk-cloud > span { color: var(--gold); display: grid; }
+.bk-cloud b { color: var(--text); font-weight: 500; }
+.bk-cloud .link { flex: none; color: var(--gold); font-size: 12px; font-weight: 600; background: none; border: 0; padding: 4px 0; }
+.bk-steps { margin: 18px 0 16px; display: grid; gap: 12px; }
+.bk-steps > div { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--text); }
+.bk-steps > div.wait { color: var(--text-3); }
+.bk-steps i { width: 24px; height: 24px; border-radius: 50%; flex: none; display: grid; place-items: center; border: 2px solid rgba(var(--fg-rgb), .14); }
+.bk-steps .ok i { background: var(--gold); border-color: var(--gold); color: var(--lime-ink); }
+.bk-steps .now i { border-color: var(--gold); border-top-color: transparent; animation: bkspin .8s linear infinite; }
+@keyframes bkspin { to { transform: rotate(360deg); } }
+.bk-bar { height: 8px; border-radius: 8px; background: rgba(var(--fg-rgb), .08); overflow: hidden; }
+.bk-bar i { display: block; height: 100%; border-radius: 8px; background: var(--gold-grad); transition: width .35s ease; }
+.bk-c { text-align: center; padding-top: 6px; }
+.bk-c p { color: var(--text-2); font-size: 13.5px; margin: 6px 0 0; }
+.bk-big { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--acc-rgb), .16); color: var(--gold); font-size: 30px; font-weight: 700; }
+.bk-big svg { width: 32px; height: 32px; }
+.bk-big.bad { background: rgba(200, 87, 75, .16); color: var(--red); }
+.bk-tab { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+.bk-tab > div { text-align: center; padding: 10px 4px; border-radius: 12px; background: rgba(var(--fg-rgb), .04); }
+.bk-tab b { display: block; font-family: var(--display); font-size: 22px; font-weight: 500; }
+.bk-tab small { color: var(--text-2); font-size: 11px; }
+.bk-path { margin-top: 12px; text-align: center; font-size: 12px; color: var(--text-2); word-break: break-all; }
+.fs-btns > :only-child { grid-column: 1 / -1; }
+.bk-hist em { min-width: 0; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
+.bk-hist em svg { vertical-align: -2px; }

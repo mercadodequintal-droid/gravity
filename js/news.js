@@ -4,6 +4,10 @@
 (function () {
   'use strict';
   const CHANGELOG = [
+    { v: '0.57.0', date: '2026-12-04', items: [
+      { icon: 'download', t: 'Backup com conferência', d: 'Em Configurações › Seus dados, o backup mostra o andamento, o horário, o que foi conferido (treinos, planos, medidas, fotos) e onde ficou. Se der erro, diz o motivo e deixa tentar de novo.', main: true },
+      { icon: 'upload', t: 'Nuvem conferida', d: 'Com a Conta Gravity, cada envio é lido de volta do servidor e conferido. Use "Sincronizar agora" para enviar na hora.' },
+    ] },
     { v: '0.56.1', date: '2026-12-04', items: [
       { icon: 'bolt', t: 'Nível de poder até 8.001', d: 'O topo do nível de poder agora é 8.001, igual ao da abertura.', main: true, go: 'power' },
       { icon: 'check', t: 'Correções', d: 'A foto do perfil não fica mais esticada em nenhuma tela, e o resumo de uso volta a ser enviado normalmente.' },

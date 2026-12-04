@@ -146,7 +146,7 @@
     parts.forEach((t, i) => batch.set(ref.collection('parts').doc(String(i)), { t }));
     const old = (await ref.get()).data();
     for (let i = parts.length; old && i < (old.parts || 0); i++) batch.delete(ref.collection('parts').doc(String(i)));
-    batch.set(ref, { v: 1, parts: parts.length, size: text.length, updatedAt: Date.now(), app: News.VERSION, device: (window.Feedback && Feedback.device()) || '' });
+    batch.set(ref, { v: 1, parts: parts.length, size: text.length, hash: h, updatedAt: Date.now(), app: News.VERSION, device: (window.Feedback && Feedback.device()) || '' });
     await batch.commit();
     // Resumo separado: se a regra do painel ainda não existir, não atrapalha a sincronização.
     // v0.55: respeita as escolhas de compartilhamento (Configurações › Seus dados).
@@ -169,6 +169,36 @@
     put({ lastSync: Date.now(), lastHash: h });
     emit();
     return true;
+  }
+  // v0.57 (item 39): confere a cópia da nuvem. O commit só termina quando o servidor confirma a gravação; depois disso
+  // o app lê tudo de volta direto do servidor (source: 'server', sem usar cache), junta os pedaços, recalcula a
+  // impressão digital e compara com a do celular e com a gravada no resumo.
+  async function verify(want) {
+    const ref = uref(), o = { source: 'server' };
+    const info = (await ref.get(o)).data();
+    if (!info || !info.parts) throw new Error('A nuvem está vazia');
+    let text = '';
+    for (let i = 0; i < info.parts; i++) { const d = await ref.collection('parts').doc(String(i)).get(o); text += (d.data() || {}).t || ''; }
+    const got = hash(text);
+    if (text.length !== info.size) throw new Error('A cópia da nuvem está incompleta');
+    if (info.hash && info.hash !== got) throw new Error('A cópia da nuvem não bateu com o resumo');
+    if (want && got !== want) throw new Error('A nuvem tem uma versão diferente do celular');
+    return got;
+  }
+  // Botão "Sincronizar agora": envia (mesmo sem mudanças) e confere. Sem internet, avisa e a sincronização normal tenta de novo.
+  async function syncNow() {
+    if (offline()) { put({ cloudCheck: { t: Date.now(), ok: false, err: 'sem internet' } }); emit(); return { ok: false, err: 'Não enviado, sem internet. Tento de novo sozinho.' }; }
+    try {
+      await load(); if (!user) return { ok: false, err: 'Entre na conta primeiro.' };
+      await push(true);
+      await verify(st().lastHash);
+      put({ cloudCheck: { t: Date.now(), ok: true } }); emit();
+      return { ok: true };
+    } catch (e) {
+      const err = offline() || (e && e.code === 'unavailable') ? 'sem internet' : (e && !e.code && e.message) || msg(e);
+      put({ cloudCheck: { t: Date.now(), ok: false, err } }); emit();
+      return { ok: false, err: err === 'sem internet' ? 'Não enviado, sem internet. Tento de novo sozinho.' : err };
+    }
   }
   async function pull() {
     await load(); if (!user) throw new Error('nologin');
@@ -201,12 +231,15 @@
 
   // Sincronização automática: depois de salvar, espera 1 min sem mudanças; ao sair do app, envia na hora.
   let timer = null;
+  // v0.57: cada envio automático também é conferido (leitura do servidor); falha fica anotada e tenta de novo depois.
+  const pushCheck = () => push().then((sent) => (sent || !(st().cloudCheck || {}).ok ? verify(st().lastHash).then(() => { put({ cloudCheck: { t: Date.now(), ok: true } }); emit(); }) : null))
+    .catch((e) => { if (e && e.message === 'nologin') return; put({ cloudCheck: { t: Date.now(), ok: false, err: offline() || (e && e.code === 'unavailable') ? 'sem internet' : (e && !e.code && e.message) || msg(e) } }); emit(); });
   function schedule() {
     const s = st(); if (!s.on || !s.uid) return;
     clearTimeout(timer);
-    timer = setTimeout(() => { if (!offline()) push().catch(() => { /* tenta de novo depois */ }); }, 60000);
+    timer = setTimeout(() => { if (!offline()) pushCheck(); }, 60000);
   }
-  function flush() { const s = st(); if (s.on && s.uid && !offline() && user) { clearTimeout(timer); timer = null; push().catch(() => {}); } }
+  function flush() { const s = st(); if (s.on && s.uid && !offline() && user) { clearTimeout(timer); timer = null; pushCheck(); } }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
   window.addEventListener('online', () => { if (st().on && st().uid) schedule(); });
   // Liga no Store.save sem mexer no resto do app.
@@ -220,11 +253,11 @@
   // Android: o login com Google pode ter aberto o app pelo link gravity://auth (app estava fechado).
   setTimeout(() => { try { const t = window.Android && Android.takeAuthToken && Android.takeAuthToken(); if (t) onGoogleToken(t); } catch (e) { /* versão antiga do app */ } }, 1500);
   // Quem já tem conta e sincronização ligada: carrega o Firebase em segundo plano ao abrir o app.
-  setTimeout(() => { const s = st(); if (s.uid && !offline()) load().then(() => { if (s.on && user) push().catch(() => {}); }).catch(() => {}); }, 4000);
+  setTimeout(() => { const s = st(); if (s.uid && !offline()) load().then(() => { if (s.on && user) pushCheck(); }).catch(() => {}); }, 4000);
 
   window.Cloud = {
     consentChanged: () => { const s = st(); if (user && s.on && !offline()) push(true).catch(() => {}); },
-    load, summary, signUp, signIn, reset, signOut, google, onGoogleToken, push, pull, cloudInfo, deleteAccount, msg,
+    load, summary, verify, syncNow, signUp, signIn, reset, signOut, google, onGoogleToken, push, pull, cloudInfo, deleteAccount, msg,
     state: st, set: put, user: () => user, ready: () => ready, email: () => (user ? user.email : st().email),
     on: (f) => { subs.push(f); return () => { const i = subs.indexOf(f); if (i >= 0) subs.splice(i, 1); }; },
     afterLogin: null,

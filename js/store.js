@@ -852,9 +852,23 @@
   function autoBackup() {
     const A = window.Android;
     if (!A || !A.saveBackup || !backupDue()) return '';
-    let where = '';
-    try { where = A.saveBackup('gravity-backup-' + iso(today()) + '.json', exportBackup(true)); } catch (e) { /* tenta na próxima */ }
-    if (where) { S.settings.lastBackup = Date.now(); S.settings.lastBackupWhere = where; save(true); }
+    // v0.57: confere o arquivo gravado (lê de volta e compara a impressão digital) e anota no histórico.
+    let where = '', err = '', n = null, text = '';
+    const d = new Date(), p2 = (x) => String(x).padStart(2, '0'), file = 'gravity-backup-' + iso(d) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.json';
+    try {
+      text = exportBackup(true); const B = window.Backup;
+      n = B ? B.count(JSON.parse(text)) : null;
+      where = A.saveBackup(file, text) || '';
+      if (!where) err = 'Não deu para salvar o arquivo no celular';
+      else if (String(where).startsWith('ERRO')) { err = String(where).slice(5); where = ''; }
+      else if (B && A.readBackup) { const back = A.readBackup(); if (String(back).startsWith('ERRO')) { err = String(back).slice(5); where = ''; } else if (B.fingerprint(back) !== B.fingerprint(text)) { err = 'O arquivo gravado ficou diferente'; where = ''; } }
+    } catch (e) { err = 'Erro inesperado: ' + ((e && e.message) || ''); where = ''; }
+    const L = Array.isArray(S.settings.backupLog) ? S.settings.backupLog : [];
+    L.unshift({ t: Date.now(), ok: !!where, auto: true, where, file, n, size: text.length, err });
+    S.settings.backupLog = L.slice(0, 8);
+    if (where) { S.settings.lastBackup = Date.now(); S.settings.lastBackupWhere = where; }
+    else S.settings.backupSnooze = Date.now() + 864e5; // falhou: tenta de novo amanhã
+    save(true);
     return where;
   }
   function backupDone() { S.settings.lastBackup = Date.now(); S.settings.backupSnooze = null; save(true); }

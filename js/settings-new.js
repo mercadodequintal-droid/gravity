@@ -39,7 +39,7 @@
     return null;
   }
   const voiceSum = () => (Voice.cfg().on ? Voice.count() + ' de ' + Voice.OPTS.length + ' avisos' : 'Desligada · só os bipes');
-  const backupSum = () => (st().lastBackup ? 'Último backup: ' + dateBR(st().lastBackup) : 'Nenhum backup ainda');
+  const backupSum = () => { const L = st().backupLog || []; if (L[0] && !L[0].ok) return 'O último backup falhou'; const t = st().lastBackup; return t ? 'Último backup: ' + dateBR(t) + ' às ' + new Date(t).toTimeString().slice(0, 5) : 'Nenhum backup ainda'; };
   const appSum = () => 'v' + News.VERSION + (Updater.available ? ' · nova versão ' + esc(Updater.available.versionName) : '');
 
   // ---------- busca ----------
@@ -193,9 +193,9 @@
             + link('tips', 'info', 'Você sabia?', window.TipsFx ? TipsFx.discovered() + ' de ' + TipsFx.TIPS.length + ' funções descobertas' : 'Funções do app', 'tips'))}
           ${cap('Ajude a melhorar')}${box(link('feedback', 'note', 'Sugestões e problemas', 'Envie uma ideia, relate um problema ou faça um elogio', 'feedback'))}
           ${cap('Informações')}${box(link('about', 'info', 'Sobre o Gravity', 'Versão de teste · Android e iPhone') + link('terms', 'note', 'Termos de uso', 'Versão ' + ((window.LEGAL && LEGAL.version) || '1.0')) + link('priv', 'note', 'Política de privacidade', 'Como seus dados são usados') + link('credits', 'camera', 'Créditos das imagens', 'Bancos de imagens abertos'))}`,
-      dados: () => `<div class="card cf-app-now"><span class="ic-big">${icon('download')}</span><div class="grow"><b>${st().lastBackup ? 'Backup feito' : 'Sem backup ainda'}</b><small>${st().lastBackup ? 'Último: ' + dateBR(st().lastBackup) : 'Salve uma cópia dos seus treinos'}</small></div><button class="btn lime sm" data-a="export">Fazer backup</button></div>
+      dados: () => `${Backup.cardHTML()}
           ${cap('Proteção')}${box(sw('Backup automático semanal', window.Android ? 'Salva toda semana em Downloads/Gravity (guarda os 4 últimos)' : 'Lembra toda semana de salvar o backup', 'autoBackup'))}
-          ${cap('Backup')}${box(link('export', 'download', 'Fazer backup', 'Envie para o Drive, WhatsApp ou e-mail', 'export') + link('import', 'upload', 'Restaurar backup', 'Substitui os dados atuais', 'import') + sw('Incluir fotos de progresso no backup', 'O arquivo fica maior. As fotos não vão para a sincronização da conta', 'backupPhotos'))}
+          ${cap('Backup')}${box(link('export', 'download', 'Fazer backup', window.Android ? 'Salva em Downloads/Gravity e confere o arquivo' : 'Confere a cópia e abre o compartilhar (Drive, Arquivos, e-mail)', 'export') + link('import', 'upload', 'Restaurar backup', 'Substitui os dados atuais', 'import') + sw('Incluir fotos de progresso no backup', 'O arquivo fica maior. As fotos não vão para a sincronização da conta', 'backupPhotos'))}
 ${cap('Compartilhar com o Gravity')}${box(`<div class="switch-row" data-a="shT" data-row="shareTrain"><div class="grow"><div>Compartilhar dados de treino</div><div class="small muted">Treinos, exercícios, recordes, funções e horários · com a Conta Gravity</div></div><div class="switch ${S().settings.shareTrain !== false ? 'on' : ''}"></div></div><div class="switch-row" data-a="shH" data-row="shareHealth"><div class="grow"><div>Compartilhar dados de saúde</div><div class="small muted">Peso, medidas, dores, fisioterapia, sono e energia, quanto paga · ao desligar, o que foi enviado é apagado</div></div><div class="switch ${S().settings.shareHealth ? 'on' : ''}"></div></div>`)}
           ${cap('Privacidade das fotos')}${box(sw('Borrar as fotos até tocar', 'Na tela Corpo e na galeria. Um toque mostra todas até você sair da tela', 'photoBlur') + sw('Esconder as fotos na tela Corpo', 'Fica só o aviso de quantas fotos existem; elas abrem pela galeria', 'photoHide'))}
           ${cap('Teste')}${box(link('demo', 'sparkle', S().sessions.some((s) => s.demo) ? 'Remover dados de exemplo' : 'Criar dados de exemplo', 'Para ver os gráficos funcionando', 'demo'))}
@@ -223,7 +223,9 @@ ${cap('Compartilhar com o Gravity')}${box(`<div class="switch-row" data-a="shT" 
         news: () => push(News.History()),
         tips: () => push(TipsFx.Collection()),
         about: () => sheet({ render: () => `<h3>Sobre o Gravity</h3><div class="desc">Versão ${News.VERSION} · versão de teste para Android e iPhone.<br><br>Seus treinos ficam só neste aparelho, sem cadastro.<br><br>Fotos dos exercícios: Free Exercise DB (domínio público).</div><button class="btn lime block" style="margin-top:16px" data-a="ok">Fechar</button>`, actions: { ok: closeSheet } }),
-        export: () => { Native.share('Backup Gravity', Store.exportBackup(true), 'gravity-backup-' + Store.iso(Store.today()) + '.json'); Store.backupDone(); refresh(); },
+        export: () => Backup.start(refresh),
+        bkRun: () => Backup.start(refresh),
+        bkSync: () => Backup.syncNow(refresh),
         import: () => pickFile((text) => {
           confirmSheet('Restaurar backup?', 'Todos os dados atuais serão substituídos pelos do arquivo.', 'Restaurar', () => {
             try { Store.importBackup(text); toast('Backup restaurado'); UI.switchTab('home', true); } catch (err) { toast(err.message || 'Arquivo inválido'); }
@@ -473,7 +475,7 @@ ${cap('Compartilhar com o Gravity')}${box(`<div class="switch-row" data-a="shT" 
         priv: () => push(LegalDoc('privacidade')),
         shT: () => { Insights.setShare(S().settings.shareTrain === false, !!S().settings.shareHealth); UI.savedFlash(); refresh(); },
         shH: () => { Insights.setShare(S().settings.shareTrain !== false, !S().settings.shareHealth); toast(S().settings.shareHealth ? 'Dados de saúde compartilhados' : 'Saúde desligada · dados enviados serão apagados'); refresh(); },
-        exp: () => { Native.share('Backup Gravity', Store.exportBackup(true), 'gravity-backup-' + Store.iso(Store.today()) + '.json'); Store.backupDone(); },
+        exp: () => Backup.start(),
       },
     };
   }

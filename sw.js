@@ -1,5 +1,5 @@
 // Gerado por tools/web.sh. Guarda o app no celular para abrir sem internet; versão nova troca o cache.
-const CACHE = 'gravity-0.56.1-20261204164547';
+const CACHE = 'gravity-0.57.0-20261204170235';
 const FILES = [
   './',
   "css/app.css",
@@ -732,6 +732,7 @@ const FILES = [
   "js/analytics.js",
   "js/anatomy-real.js",
   "js/anatomy.js",
+  "js/backup.js",
   "js/cloud.js",
   "js/erros.js",
   "js/excuses.js",

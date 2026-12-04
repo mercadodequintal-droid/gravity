@@ -188,7 +188,7 @@
         pwOpen: () => push(Screens.Records()),
         updNow: () => Updater.install(),
         updLater: () => Updater.later(),
-        bkNow: () => { Native.share('Backup Gravity', Store.exportBackup(true), 'gravity-backup-' + Store.iso(Store.today()) + '.json'); Store.backupDone(); UI.refresh(); },
+        bkNow: () => Backup.start(() => UI.refresh()),
         bkLater: () => { Store.snoozeBackup(); toast('Lembro de novo em 2 dias'); UI.refresh(); },
         pwWeight: () => Screens.measureSheet(() => UI.refresh()),
         deloadYes: () => { Store.startDeload(); toast('Semana leve ativada por 7 dias'); UI.refresh(); },
