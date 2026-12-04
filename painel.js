@@ -32,10 +32,11 @@ const PAL = {
   escuro: { line: '#8db38a', heat: '141,179,138', prev: '#5d5c58', axis: '#8a857c', grid: 'rgba(255,255,255,.06)', mark: '#a39d93', dot: '#2c2d2a', bad: '#fa8d70', cohT: ['#1c1d1b', '#ece6dd'] },
 };
 const THEMES = [['claro', 'Claro'], ['escuro', 'Escuro'], ['gravity', 'Dourado']];
-let theme = (() => { try { return localStorage.getItem('gp-tema') || 'claro'; } catch (e) { return 'claro'; } })();
-if (!PAL[theme]) theme = 'claro';
+// 04/12: o painel abre no Escuro (pedido do dono). A chave nova (gp-tema2) faz todo mundo começar no Escuro uma vez.
+let theme = (() => { try { return localStorage.getItem('gp-tema2') || 'escuro'; } catch (e) { return 'escuro'; } })();
+if (!PAL[theme]) theme = 'escuro';
 const C = () => PAL[theme];
-function setTheme(t) { theme = t; document.documentElement.dataset.theme = t; try { localStorage.setItem('gp-tema', t); } catch (e) { /* segue */ } }
+function setTheme(t) { theme = t; document.documentElement.dataset.theme = t; try { localStorage.setItem('gp-tema2', t); } catch (e) { /* segue */ } }
 document.documentElement.dataset.theme = theme;
 // Foto do topo: 4 opções (GPT, 04/12) que trocam a cada dia, a mesma nos dois temas.
 const HERO_N = 4, heroIdx = () => (Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / D) % HERO_N) + 1;
