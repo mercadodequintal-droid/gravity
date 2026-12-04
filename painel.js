@@ -31,10 +31,11 @@ const PAL = {
   claro: { line: '#6f9e6b', heat: '111,158,107', prev: '#b4b7ba', axis: '#8a8d91', grid: 'rgba(0,0,0,.06)', mark: '#6b6e72', dot: '#ffffff', bad: '#e8775f', cohT: ['#ffffff', '#2b2b2b'] },
   escuro: { line: '#8db38a', heat: '141,179,138', prev: '#5d5c58', axis: '#8a857c', grid: 'rgba(255,255,255,.06)', mark: '#a39d93', dot: '#2c2d2a', bad: '#fa8d70', cohT: ['#1c1d1b', '#ece6dd'] },
 };
-const THEMES = [['claro', 'Claro'], ['escuro', 'Escuro'], ['gravity', 'Dourado']];
+// 04/12: o dono tirou o Dourado da escolha (as cores dele continuam em PAL.gravity, sem botão).
+const THEMES = [['claro', 'Claro'], ['escuro', 'Escuro']];
 // 04/12: o painel abre no Escuro (pedido do dono). A chave nova (gp-tema2) faz todo mundo começar no Escuro uma vez.
 let theme = (() => { try { return localStorage.getItem('gp-tema2') || 'escuro'; } catch (e) { return 'escuro'; } })();
-if (!PAL[theme]) theme = 'escuro';
+if (!THEMES.some(([k]) => k === theme)) theme = 'escuro';
 const C = () => PAL[theme];
 function setTheme(t) { theme = t; document.documentElement.dataset.theme = t; try { localStorage.setItem('gp-tema2', t); } catch (e) { /* segue */ } }
 document.documentElement.dataset.theme = theme;
