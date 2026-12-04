@@ -1,14 +1,14 @@
 {
- "versionCode": 81,
- "versionName": "0.57.0",
+ "versionCode": 82,
+ "versionName": "0.58.0",
  "date": "2026-12-04",
- "apk": "download/Gravity-v0.57.0.apk",
+ "apk": "download/Gravity-v0.58.0.apk",
  "notes": [
   {
-   "t": "Backup com conferência"
+   "t": "Avisos do Gravity"
   },
   {
-   "t": "Nuvem conferida"
+   "t": "Ofertas só se você quiser"
   }
  ]
 }

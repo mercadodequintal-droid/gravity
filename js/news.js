@@ -4,6 +4,10 @@
 (function () {
   'use strict';
   const CHANGELOG = [
+    { v: '0.58.0', date: '2026-12-04', items: [
+      { icon: 'bell', t: 'Avisos do Gravity', d: 'Recados, desafios e novidades aparecem numa janela ao abrir o app e, no Android, também como notificação. Escolha o que receber em Configurações › Seus dados.', main: true },
+      { icon: 'info', t: 'Ofertas só se você quiser', d: 'Promoções do Gravity e de parceiros só chegam se você ligar "Receber ofertas e publicidade". Vem desligado. Política de Privacidade 1.3.' },
+    ] },
     { v: '0.57.0', date: '2026-12-04', items: [
       { icon: 'download', t: 'Backup com conferência', d: 'Em Configurações › Seus dados, o backup mostra o andamento, o horário, o que foi conferido (treinos, planos, medidas, fotos) e onde ficou. Se der erro, diz o motivo e deixa tentar de novo.', main: true },
       { icon: 'upload', t: 'Nuvem conferida', d: 'Com a Conta Gravity, cada envio é lido de volta do servidor e conferido. Use "Sincronizar agora" para enviar na hora.' },
@@ -437,5 +441,5 @@
     };
   }
 
-  window.News = { CHANGELOG, VERSION, cmp, show, cardsSince, maybeShow, showPending, afterWorkout, tour, paintDots, History, spotlight, forMe };
+  window.News = { GO, CHANGELOG, VERSION, cmp, show, cardsSince, maybeShow, showPending, afterWorkout, tour, paintDots, History, spotlight, forMe };
 })();

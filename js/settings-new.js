@@ -22,6 +22,7 @@
     st: (ds) => { st()[ds.k] = Math.max(Number(ds.min), Math.round((Number(st()[ds.k]) + Number(ds.d)) * 10) / 10); Store.save(); Native.vibrate(6); refresh(); UI.savedFlash(); },
     sw: (ds) => {
       st()[ds.k] = !st()[ds.k]; Store.save();
+      if (ds.k === 'avisosNotif' || ds.k === 'ofertas') { if (window.Avisos) Avisos.syncNative(); if (ds.k === 'ofertas' && window.Cloud) Cloud.consentChanged(); }
       if (ds.k === 'reminder') { Screens.syncNative(); if (st().reminder) toast('Lembrete às ' + st().reminderTime + ' nos dias do plano'); else UI.savedFlash(); } else UI.savedFlash();
       refresh();
     },
@@ -77,6 +78,8 @@
     ['Restaurar backup', 'restaurar importar', 'dados', 'import'],
     ['Compartilhar dados de treino', 'compartilhar dados treino painel privacidade', 'dados', 'shareTrain'],
     ['Compartilhar dados de saúde', 'compartilhar saude peso dor privacidade consentimento', 'dados', 'shareHealth'],
+    ['Avisos no celular', 'avisos notificacao recados desafios', 'dados', 'avisosNotif'],
+    ['Receber ofertas e publicidade', 'ofertas publicidade promocoes parceiros marketing', 'dados', 'ofertas'],
     ['Incluir fotos no backup', 'fotos progresso backup copia', 'dados', 'backupPhotos'],
     ['Borrar as fotos até tocar', 'fotos progresso privacidade borrar esconder', 'dados', 'photoBlur'],
     ['Esconder as fotos na tela Corpo', 'fotos progresso privacidade esconder ocultar', 'dados', 'photoHide'],
@@ -196,6 +199,7 @@
       dados: () => `${Backup.cardHTML()}
           ${cap('Proteção')}${box(sw('Backup automático semanal', window.Android ? 'Salva toda semana em Downloads/Gravity (guarda os 4 últimos)' : 'Lembra toda semana de salvar o backup', 'autoBackup'))}
           ${cap('Backup')}${box(link('export', 'download', 'Fazer backup', window.Android ? 'Salva em Downloads/Gravity e confere o arquivo' : 'Confere a cópia e abre o compartilhar (Drive, Arquivos, e-mail)', 'export') + link('import', 'upload', 'Restaurar backup', 'Substitui os dados atuais', 'import') + sw('Incluir fotos de progresso no backup', 'O arquivo fica maior. As fotos não vão para a sincronização da conta', 'backupPhotos'))}
+${cap('Avisos do Gravity')}${box(sw('Avisos no celular', 'Recados e desafios do Gravity também na notificação do aparelho' + (window.Android ? '' : ' (no iPhone, aparecem ao abrir o app)'), 'avisosNotif') + sw('Receber ofertas e publicidade', 'Promoções do Gravity e de parceiros, como academias e lojas. Desligado, você só recebe recados sobre o app', 'ofertas'))}
 ${cap('Compartilhar com o Gravity')}${box(`<div class="switch-row" data-a="shT" data-row="shareTrain"><div class="grow"><div>Compartilhar dados de treino</div><div class="small muted">Treinos, exercícios, recordes, funções e horários · com a Conta Gravity</div></div><div class="switch ${S().settings.shareTrain !== false ? 'on' : ''}"></div></div><div class="switch-row" data-a="shH" data-row="shareHealth"><div class="grow"><div>Compartilhar dados de saúde</div><div class="small muted">Peso, medidas, dores, fisioterapia, sono e energia, quanto paga · ao desligar, o que foi enviado é apagado</div></div><div class="switch ${S().settings.shareHealth ? 'on' : ''}"></div></div>`)}
           ${cap('Privacidade das fotos')}${box(sw('Borrar as fotos até tocar', 'Na tela Corpo e na galeria. Um toque mostra todas até você sair da tela', 'photoBlur') + sw('Esconder as fotos na tela Corpo', 'Fica só o aviso de quantas fotos existem; elas abrem pela galeria', 'photoHide'))}
           ${cap('Teste')}${box(link('demo', 'sparkle', S().sessions.some((s) => s.demo) ? 'Remover dados de exemplo' : 'Criar dados de exemplo', 'Para ver os gráficos funcionando', 'demo'))}

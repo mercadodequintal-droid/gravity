@@ -8,7 +8,7 @@ const OWNER = 'ricardofdeveloper@gmail.com'; // só decide se mostra a tela "Ace
 const URL_PAINEL = 'https://mercadodequintal-droid.github.io/gravity/painel.html';
 const LOGO = 'img/g-logo.png';
 // Versões publicadas (marcas no gráfico de ativos). Acrescentar a data a cada publicação.
-const VERS = [['0.53.0', '2026-11-22', 'Extrato de Desculpas'], ['0.54.0', '2026-11-23', 'Necrotério e fotos'], ['0.55.0', '2026-11-27', 'excluir séries'], ['0.55.1', '2026-11-29', 'várias séries'], ['0.56.0', '2026-12-03', 'Explorar, linha do tempo e painel v3'], ['0.56.1', '2026-12-04', 'dados do painel voltam, poder até 8.001'], ['0.57.0', '2026-12-04', 'backup conferido']];
+const VERS = [['0.53.0', '2026-11-22', 'Extrato de Desculpas'], ['0.54.0', '2026-11-23', 'Necrotério e fotos'], ['0.55.0', '2026-11-27', 'excluir séries'], ['0.55.1', '2026-11-29', 'várias séries'], ['0.56.0', '2026-12-03', 'Explorar, linha do tempo e painel v3'], ['0.56.1', '2026-12-04', 'dados do painel voltam, poder até 8.001'], ['0.57.0', '2026-12-04', 'backup conferido'], ['0.58.0', '2026-12-04', 'avisos do dono']];
 const LEVELS = { tudo: ['Tudo', 'Todo o painel, com nomes e os dados de saúde de quem autorizou.'], semsaude: ['Sem saúde', 'Tudo, menos peso, medidas, dores, check-in e quanto a pessoa paga.'], semnomes: ['Sem nomes', 'Só números e gráficos. Usuários aparecem como “Usuário 12”, sem e-mail e sem saúde.'] };
 const D = 864e5, $ = (s) => document.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -21,8 +21,8 @@ const REASON = { cansaco: 'Cansaço', trabalho: 'Trabalho', chuva: 'Chuva', dor:
 const KIND = { mensal: 'Mensalidade', wellhub: 'Wellhub', totalpass: 'TotalPass', outro: 'Outro' };
 const REG = { peitoral: ['Peitoral', 10, 20], ombros: ['Ombros', 10, 20], biceps: ['Bíceps', 8, 16], triceps: ['Tríceps', 8, 16], antebracos: ['Antebraços', 4, 12], abdomen: ['Abdômen', 6, 16], trapezio: ['Trapézio', 6, 16], dorsais: ['Dorsais', 10, 20], meio: ['Meio das costas', 8, 16], lombar: ['Lombar', 3, 10], gluteos: ['Glúteos', 8, 16], quadriceps: ['Quadríceps', 10, 20], posteriores: ['Posteriores', 8, 16], panturrilhas: ['Panturrilhas', 8, 16] };
 const FEEL = ['', 'Muito leve', 'Leve', 'Moderado', 'Pesado', 'Exaustivo'];
-const ICON = { visao: 'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 8h6V4h-6z', usuarios: 'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8', treinos: 'M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12', saude: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z', funcoes: 'M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z', cruz: 'M4 19V9M10 19V5M16 19v-8M22 19H2', versoes: 'M7 2h10v20H7zM11 18h2', acesso: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', sair: 'M15 3h4v18h-4M10 17l5-5-5-5M15 12H3', sol: 'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', lua: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', relogio: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', trofeu: 'M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3', raio: 'M13 2 4 14h7l-1 8 9-12h-7z', moeda: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.8 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.6-.6-3-1.6M12 6v2M12 16v2' };
-const NAVS = [['visao', 'Visão'], ['usuarios', 'Usuários'], ['treinos', 'Treinos'], ['saude', 'Saúde'], ['funcoes', 'Funções'], ['cruz', 'Cruzar'], ['versoes', 'Versões'], ['acesso', 'Acesso']];
+const ICON = { avisos: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0', visao: 'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 8h6V4h-6z', usuarios: 'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8', treinos: 'M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12', saude: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z', funcoes: 'M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z', cruz: 'M4 19V9M10 19V5M16 19v-8M22 19H2', versoes: 'M7 2h10v20H7zM11 18h2', acesso: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', sair: 'M15 3h4v18h-4M10 17l5-5-5-5M15 12H3', sol: 'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', lua: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', relogio: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', trofeu: 'M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3', raio: 'M13 2 4 14h7l-1 8 9-12h-7z', moeda: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.8 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.6-.6-3-1.6M12 6v2M12 16v2' };
+const NAVS = [['visao', 'Visão'], ['usuarios', 'Usuários'], ['treinos', 'Treinos'], ['saude', 'Saúde'], ['funcoes', 'Funções'], ['cruz', 'Cruzar'], ['versoes', 'Versões'], ['avisos', 'Avisos'], ['acesso', 'Acesso']];
 const svgI = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[k]}"/></svg>`;
 
 // ---------- temas (item 37, 04/12): Claro e Escuro (referências do dono) + o Dourado aprovado em 03/12 ----------
@@ -68,7 +68,7 @@ async function load() {
   try { const snap = await db.collection(col).get(); U = snap.docs.map((d) => unpack(Object.assign({ uid: d.id }, d.data()))); }
   catch (e) { return loginView(e.code === 'permission-denied' ? 'Acesso negado para ' + esc(me.email) + '. Falta aplicar a regra do Firestore (docs/COWORK-REGRA-PAINEL.md).' : 'Erro ao carregar: ' + esc(e.code || e.message)); }
   if (canHealth()) { try { (await db.collection('health').get()).docs.forEach((d) => { const v = d.data(); let o = v; if (v.j) { try { o = JSON.parse(v.j); } catch (e) { o = v; } } H[d.id] = o; }); } catch (e) { errs.push('Saúde: a regra do Firestore não deixou ler os dados de saúde.'); } }
-  if (role === 'admin') await loadViewers();
+  if (role === 'admin') { await loadViewers(); await loadAvisos(); }
   prep(); render();
 }
 async function loadViewers() { try { viewers = (await db.collection('painelAcesso').get()).docs.map((d) => Object.assign({ email: d.id }, d.data())); } catch (e) { viewers = []; errs.push('Acesso: falta aplicar a nova regra do Firestore (coleção painelAcesso).'); } }
@@ -423,7 +423,7 @@ function csv() {
 }
 
 // ---------- tela ----------
-const TITLES = { visao: 'Visão geral', usuarios: 'Usuários', treinos: 'Treinos', saude: 'Saúde', funcoes: 'Funções', cruz: 'Cruzamentos', versoes: 'Versões e aparelhos', acesso: 'Acesso ao painel' };
+const TITLES = { visao: 'Visão geral', usuarios: 'Usuários', treinos: 'Treinos', saude: 'Saúde', funcoes: 'Funções', cruz: 'Cruzamentos', versoes: 'Versões e aparelhos', acesso: 'Acesso ao painel', avisos: 'Avisos' };
 function go(t) {
   if (t.startsWith('st:')) { fl = t.slice(3); page = 'usuarios'; openU = null; }
   else if (t.startsWith('plan:')) { fl = t; page = 'usuarios'; openU = null; }
@@ -432,9 +432,9 @@ function go(t) {
   render(); window.scrollTo(0, 0);
 }
 function render() {
-  const nav = NAVS.filter(([k]) => (k !== 'acesso' || role === 'admin') && (k !== 'saude' || canHealth()));
+  const nav = NAVS.filter(([k]) => (!['acesso', 'avisos'].includes(k) || role === 'admin') && (k !== 'saude' || canHealth()));
   const r = openU && U.find((u) => u.uid === openU);
-  const body = r ? ficha(r) : { visao, usuarios, treinos, saude, funcoes, cruz, versoes, acesso }[page]();
+  const body = r ? ficha(r) : { visao, usuarios, treinos, saude, funcoes, cruz, versoes, acesso, avisos }[page]();
   const nToday = U.filter((u) => u.days && u.days.has(TODAY)).length, showPeriod = !r && ['visao', 'treinos'].includes(page);
   const search = page === 'usuarios' && !r ? `<label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="Buscar nome, e-mail ou plano" value="${esc(q)}"><kbd>/</kbd></label>` : '<span style="margin-left:auto"></span>';
   const ctrls = `${showPeriod ? `<div class="seg">${[[7, '7 dias'], [30, '30 dias'], [90, '90 dias'], [0, 'Tudo']].map(([n, l]) => `<button class="${period === n ? 'on' : ''}" data-per="${n}">${l}</button>`).join('')}</div>` : ''}
@@ -444,10 +444,11 @@ function render() {
   const first = String(me.displayName || '').split(' ')[0];
   const head = theme !== 'gravity' && page === 'visao' && !r
     ? `<div class="hbanner" style="--hero:url(${heroUrl(false)});--hero-m:url(${heroUrl(true)})"><div class="top">${search}${ctrls}</div><div class="bn-img"></div><div class="bn-tx"><div class="eb">GRAVITY · ${role === 'admin' ? 'PAINEL DO DONO' : 'PAINEL DOS SÓCIOS'}</div><h1>Olá${first ? ', ' + esc(first) : ''}!</h1><p>Visão geral dos usuários, treinos, saúde e acessos do Gravity.${DEMO ? ' Dados de exemplo.' : ''}</p></div></div>`
-    : `<div class="top"><div><div class="crumb">${crumb}</div><h1>${r ? 'Ficha' : TITLES[page]}</h1></div>${search}${ctrls}</div>`;
+    : `<div class="top"><div><div class="crumb">${crumb}</div><h1>${r ? 'Ficha' : page === 'avisos' && draft ? (draft.id ? 'Rascunho' : 'Novo aviso') : TITLES[page]}</h1></div>${search}${ctrls}</div>`;
   $('#root').innerHTML = `<div class="app"><nav class="side"><div class="brand"><div class="logo" style="background-image:url(${LOGO})"></div><span><b>GRAVITY</b><small>PAINEL DO DONO</small></span></div>${nav.map(([k, l]) => `<a class="${page === k ? 'on' : ''}" data-p="${k}">${svgI(k)}<span>${l}</span></a>`).join('')}<span class="sp"></span><a data-out>${svgI('sair')}<span>Sair</span></a></nav>
    <main>${head}${body}</main></div>`;
   bindCharts();
+  if (page === 'avisos') bindAvisos();
   document.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { page = b.dataset.p; openU = null; if (fl.startsWith('plan:')) fl = 'todos'; logTab(); render(); window.scrollTo(0, 0); }));
   document.querySelectorAll('[data-per]').forEach((b) => (b.onclick = () => { period = Number(b.dataset.per); render(); }));
   document.querySelectorAll('[data-tema]').forEach((b) => (b.onclick = () => { setTheme(b.dataset.tema); render(); }));
@@ -465,7 +466,7 @@ function render() {
   const qi = $('#q'); if (qi) qi.oninput = () => { q = qi.value.toLowerCase(); render(); const n = $('#q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
   const out = $('[data-out]'); if (out) out.onclick = () => (DEMO ? location.reload() : auth.signOut().then(() => location.reload()));
 }
-document.addEventListener('keydown', (e) => { if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && role) { e.preventDefault(); page = 'usuarios'; openU = null; render(); const qi = $('#q'); if (qi) qi.focus(); } });
+document.addEventListener('keydown', (e) => { if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && role) { e.preventDefault(); page = 'usuarios'; openU = null; render(); const qi = $('#q'); if (qi) qi.focus(); } });
 let lastLog = 0;
 function logTab() { if (DEMO || role === 'admin' || !me || Date.now() - lastLog < 60000) return; lastLog = Date.now(); db.collection('painelAcesso').doc(me.email.toLowerCase()).update({ lastSeen: Date.now(), lastTab: TITLES[page] }).catch(() => {}); }
 
@@ -495,7 +496,215 @@ function demoData() {
     return r;
   });
   viewers = [{ email: 'dev.sazonal@gmail.com', level: 'tudo', addedAt: Date.now() - 3 * D, lastSeen: Date.now() - 2 * 3600e3, lastTab: 'Visão geral' }, { email: 'nutri1@gmail.com', level: 'semsaude', addedAt: Date.now() - 2 * D, lastSeen: Date.now() - 20 * 3600e3, lastTab: 'Treinos' }, { email: 'nutri2@gmail.com', level: 'semnomes', addedAt: Date.now() - 600e3 }];
+  AV = [{ id: 'd1', t: '12 treinos até o Natal', tag: 'Desafio de dezembro', d: 'Complete 12 treinos até 25/12 e ganhe a medalha Titã de Ferro.', btn: 'Participar', act: { k: 'tela', v: 'power' }, janela: true, notif: true, all: false, n: 14, whoTxt: 'Filtro: ativos 30d', status: 'enviado', start: Date.now() - 2 * 3600e3, sentAt: Date.now() - 2 * 3600e3, end: Date.now() + 21 * D },
+    { id: 'd2', t: 'Novidade: backup conferido', tag: 'Recado do Gravity', d: 'Agora o backup mostra o horário e confere tudo.', btn: 'Ver agora', act: { k: 'tela', v: 'news' }, janela: true, notif: false, all: true, n: 24, whoTxt: 'Todos', status: 'enviado', start: Date.now() - 3 * D, sentAt: Date.now() - 3 * D, end: Date.now() - D },
+    { id: 'd3', t: 'Volta, que a barra sente sua falta', tag: 'Lembrete', d: '', btn: '', janela: true, notif: true, status: 'rascunho', createdAt: Date.now() - 5 * 3600e3, end: Date.now() + 7 * D }];
+  avEv = { d1: { seen: 11, tap: 6, close: 4, notif: 3 }, d2: { seen: 19, tap: 5, close: 13, notif: 0 } };
+  U.forEach((r, i) => { r.of = i % 3 === 0; });
   prep();
+}
+
+// ---------- AVISOS (item 41, aprovado em 04/12) ----------
+// O dono cria um aviso (arte 4:5 da janela + arte 2:1 da notificação, opcional), escolhe para quem vai e envia.
+// Grava avisos/{id} (conteúdo), avisos/{id}/img/{janela|notif} (imagens em data URL, até ~700 KB cada) e, quando não é
+// para todos, avisos/{id}/to/{uid}. O app grava avisos/{id}/ev/{uid} (viu, tocou, fechou). Regra em docs/COWORK-REGRA-PAINEL.md.
+let AV = [], avEv = {}, draft = null, imJ = null, avBusy = false;
+const AV_GO = [['', 'Só fechar (sem ação)'], ['power', 'Nível de poder'], ['explore', 'Progresso › Explorar'], ['body', 'Corpo e fotos'], ['month', 'Resumo do mês'], ['muscles', 'Músculos da semana'], ['sports', 'Planos de esporte'], ['libNew', 'Exercícios novos'], ['news', 'Todas as novidades'], ['theme', 'Escolher o tema']];
+const LIM = { t: 40, tag: 24, d: 120, btn: 18 };
+const avDt = (t) => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ' ·');
+const toLocalInput = (t) => { const d = new Date(t - new Date(t).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
+const devOf = (r) => (/iPhone|iPad/.test(r.device || '') ? 'ios' : /Android/.test(r.device || '') ? 'and' : 'web');
+function newDraft() { return { id: null, t: '', tag: '', d: '', btn: '', actK: 'tela', actV: '', link: '', janela: true, notif: true, oferta: false, who: 'todos', f: { a30: false, sum: false, and: true, ios: true, plan: '', ver: '' }, pick: [], start: '', end: toLocalInput(Date.now() + 14 * D), imgJ: '', imgN: '', auto: '', cropY: 0, wJ: '', wN: '' }; }
+
+async function loadAvisos() {
+  try {
+    const snap = await db.collection('avisos').get();
+    AV = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+    await Promise.all(AV.filter((a) => a.status === 'enviado').map(async (a) => {
+      try { const ev = await db.collection('avisos').doc(a.id).collection('ev').get(); const c = { seen: 0, tap: 0, close: 0, notif: 0 }; ev.docs.forEach((x) => { const v = x.data(); if (v.seen) c.seen++; if (v.tap) c.tap++; if (v.close) c.close++; if (v.notifTap) c.notif++; }); avEv[a.id] = c; } catch (e) { avEv[a.id] = null; }
+    }));
+  } catch (e) { AV = []; errs.push('Avisos: falta aplicar a regra nova do Firestore (coleção avisos, docs/COWORK-REGRA-PAINEL.md).'); }
+}
+function avRecips() {
+  const f = draft.f, now = Date.now();
+  let L;
+  if (draft.who === 'todos') L = U.slice();
+  else if (draft.who === 'pessoas') L = U.filter((r) => draft.pick.includes(r.uid));
+  else L = U.filter((r) => (!f.a30 || (r.lastWorkout && now - r.lastWorkout <= 30 * D)) && (!f.sum || !r.lastWorkout || now - r.lastWorkout > 14 * D)
+    && ((f.and && devOf(r) === 'and') || (f.ios && devOf(r) !== 'and')) && (!f.plan || r.plan === f.plan) && (!f.ver || r.app === f.ver));
+  if (draft.oferta) L = L.filter((r) => r.of === true);
+  return L;
+}
+const cnt = (L) => ({ n: L.length, and: L.filter((r) => devOf(r) === 'and').length, ios: L.filter((r) => devOf(r) !== 'and').length });
+
+// ---------- imagens ----------
+function readImg(file) { return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('img')); im.src = fr.result; }; fr.onerror = rej; fr.readAsDataURL(file); }); }
+function enc(c) { for (const q of [0.86, 0.78, 0.68, 0.58, 0.48]) { const u = c.toDataURL('image/webp', q); if (!u.startsWith('data:image/webp')) break; if (u.length < 700000) return u; } for (const q of [0.82, 0.7, 0.6, 0.5]) { const u = c.toDataURL('image/jpeg', q); if (u.length < 700000) return u; } return c.toDataURL('image/jpeg', 0.4); }
+function cover(im, W, H, y) { const c = document.createElement('canvas'); c.width = W; c.height = H; const s = Math.max(W / im.width, H / im.height), sw = W / s, sh = H / s; c.getContext('2d').drawImage(im, (im.width - sw) / 2, (im.height - sh) * (y == null ? 0.5 : y), sw, sh, 0, 0, W, H); return enc(c); }
+function ratioWarn(im, want, label) {
+  const r = im.width / im.height, out = [];
+  if (Math.abs(r - want) / want > 0.04) out.push(`A arte enviada é ${im.width} × ${im.height}; a ${label} usa ${want === 0.8 ? '4:5' : '2:1'} e foi cortada${want === 2 && r < 1 ? ' no meio (arte vertical)' : ''}.`);
+  if (im.width < (want === 0.8 ? 900 : 1200)) out.push('A arte é pequena e pode ficar borrada.');
+  return out.join(' ');
+}
+async function autoCrop() { if (!draft.imgJ) { draft.auto = ''; return; } if (!imJ) imJ = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.src = draft.imgJ; }); draft.auto = cover(imJ, 1080, 540, draft.cropY); }
+async function pickArt(k, file) {
+  if (!file) return;
+  try {
+    const im = await readImg(file);
+    if (k === 'J') { imJ = im; draft.imgJ = cover(im, 1080, 1350); draft.wJ = ratioWarn(im, 0.8, 'janela'); await autoCrop(); }
+    else { draft.imgN = cover(im, 1440, 720); draft.wN = ratioWarn(im, 2, 'notificação'); }
+  } catch (e) { toast('Não deu para abrir essa imagem.'); }
+  render();
+}
+
+// ---------- telas ----------
+function avisos() {
+  if (role !== 'admin') return '<div class="tile s12"><div class="empty">Só o dono envia avisos.</div></div>';
+  return draft ? avEditor() : avList();
+}
+function avList() {
+  const now = Date.now(), rows = AV.slice().sort((a, b) => (b.sentAt || b.createdAt || 0) - (a.sentAt || a.createdAt || 0));
+  const sit = (a) => (a.status !== 'enviado' ? '<span class="st" style="background:var(--line);color:var(--t3)">Rascunho</span>' : a.end <= now ? '<span class="st n">Encerrado</span>' : a.start > now ? '<span class="st n">Agendado</span>' : `<span class="st a">No ar até ${ddmm(iso(a.end))}</span>`);
+  const bar = (v, t) => (t ? `${v}<span class="bar2"><i style="width:${Math.min(100, pct(v, t))}%"></i></span>` : '—');
+  return `${errs.filter((e) => e.startsWith('Avisos')).map((e) => `<div class="banner">${esc(e)}</div>`).join('')}<div class="bento">
+   <div class="tile s12 hero"><div class="eyebrow">Recados, desafios e ofertas</div><h2>Fale com quem usa o Gravity</h2><p>O aviso aparece numa <b>janela ao abrir o app</b> (arte 4:5) e, no Android, também como <b>notificação do celular</b> (arte 2:1; o app confere a cada ~3 horas). No iPhone, só a janela.</p><div class="acts"><button class="btn pri" data-av="novo">+ Novo aviso</button></div></div>
+   <div class="tile s12" style="overflow-x:auto"><h3>Avisos <small>vistos e toques chegam quando o app de cada pessoa abre</small></h3>
+   <table class="avt"><thead><tr><th>Aviso</th><th>Para quem</th><th>Onde</th><th>Enviado</th><th class="r">Receberam</th><th>Viram</th><th>Tocaram</th><th class="r">Fecharam</th><th>Situação</th><th></th></tr></thead><tbody>
+   ${rows.map((a) => { const e = avEv[a.id] || {}, n = a.n || 0; return `<tr><td><b>${esc(a.t || '(sem título)')}</b><small>${esc(a.tag || 'Recado do Gravity')}${a.oferta ? ' · oferta' : ''}${a.teste ? ' · teste' : ''}</small></td><td>${a.all ? 'Todos' : esc(a.whoTxt || 'Escolhidos')} · ${n}</td><td>${[a.janela !== false ? 'Janela' : '', a.notif ? 'Notif.' : ''].filter(Boolean).join(' + ')}</td><td>${a.status === 'enviado' ? avDt(a.sentAt || a.start) : '—'}</td>
+     <td class="r">${a.status === 'enviado' ? n : '—'}</td><td>${a.status === 'enviado' ? bar(e.seen || 0, n) : '—'}</td><td>${a.status === 'enviado' ? bar((e.tap || 0), n) : '—'}${e.notif ? `<small>${e.notif} pela notificação</small>` : ''}</td><td class="r">${a.status === 'enviado' ? e.close || 0 : '—'}</td><td>${sit(a)}</td>
+     <td><div class="tact">${a.status !== 'enviado' ? `<button class="btn" data-av="abrir" data-id="${a.id}">Abrir</button>` : `<button class="btn" data-av="dup" data-id="${a.id}">Duplicar</button>${a.end > now ? ` <button class="btn" data-av="fim" data-id="${a.id}">Encerrar</button>` : ''}`}</div></td></tr>`; }).join('') || '<tr><td colspan="10" class="empty">Nenhum aviso ainda. Toque em “Novo aviso”.</td></tr>'}</tbody></table></div></div>`;
+}
+function prevHTML() {
+  const d = draft, nImg = d.imgN || d.auto;
+  return `<div class="pv">
+   <div><h4>Janela no app</h4><div class="phn"><div class="bgh"></div><div class="jan">${d.imgJ ? `<img src="${d.imgJ}">` : '<div class="noimg">Arte 4:5</div>'}<span class="x">✕</span><div class="in"><small>${esc(d.tag || 'Recado do Gravity')}</small><h5>${esc(d.t || 'Título do aviso')}</h5>${d.d ? `<p>${esc(d.d)}</p>` : ''}<div class="bt"><span>Agora não</span><span>${esc(d.btn || 'Fechar')}</span></div></div></div></div></div>
+   <div><h4>Android · aberta</h4><div class="phn"><div class="lock"><div class="tm">17:30</div><div class="dt">quinta-feira</div>
+    <div class="nt"><div class="h"><img src="img/g-logo.png">Gravity · agora</div><div class="t">${esc(d.t || 'Título do aviso')}</div><div class="d">${esc(d.d || '')}</div>${nImg ? `<img class="big" src="${nImg}">` : ''}${d.btn ? `<div class="bb"><span>${esc(d.btn.toUpperCase())}</span></div>` : ''}</div></div></div></div>
+   <div><h4>Recolhida · iPhone</h4><div class="phn"><div class="lock"><div class="tm">17:30</div><div class="dt">quinta-feira</div>
+    <div class="lbl">Android recolhida</div><div class="nt"><div class="h"><img src="img/g-logo.png">Gravity · agora</div><div class="row"><div><div class="t">${esc(d.t || 'Título do aviso')}</div><div class="d">${esc(d.d || '')}</div></div>${nImg ? `<img class="th" src="${nImg}">` : ''}</div></div>
+    <div class="lbl">iPhone</div><div class="nt ios"><div class="d">No iPhone o aviso aparece só na janela, ao abrir o app.</div></div></div></div></div></div>`;
+}
+function chkHTML() {
+  const d = draft, c = cnt(avRecips()), L = [];
+  L.push(d.imgJ ? (d.wJ ? ['w', d.wJ] : ['y', 'Arte da janela no tamanho certo (1080 × 1350).']) : ['w', 'Falta a arte da janela (4:5).']);
+  if (d.notif) L.push(d.imgN ? (d.wN ? ['w', d.wN] : ['y', 'Arte da notificação no tamanho certo (1440 × 720).']) : d.imgJ ? ['y', 'Sem arte 2:1: a notificação usa o recorte automático da arte da janela.'] : ['w', 'Sem arte: a notificação vai só com o texto.']);
+  if (d.notif && c.ios) L.push(['w', `${c.ios} ${c.ios === 1 ? 'pessoa usa' : 'pessoas usam'} iPhone ou navegador: lá o aviso aparece só na janela ao abrir o app.`]);
+  if (!d.t) L.push(['w', 'Falta o título.']);
+  return L.map(([k, t]) => `<div class="${k}"><i>${k === 'y' ? '✓' : '!'}</i><span>${esc(t)}</span></div>`).join('');
+}
+function cntHTML() { const c = cnt(avRecips()); return `<b>${c.n}</b>${c.n === 1 ? 'pessoa vai' : 'pessoas vão'} receber · ${c.and} Android · ${c.ios} iPhone/navegador${draft.oferta ? ' · só quem aceitou ofertas' : ''}${draft.who === 'todos' ? '<small>“Todos” vale para qualquer conta do Gravity, inclusive quem não compartilha dados de treino (o número mostra só quem aparece no painel).</small>' : ''}`; }
+function avEditor() {
+  const d = draft, f = d.f, plans = [...new Set(U.map((r) => r.plan).filter(Boolean))].sort(), vers = [...new Set(U.map((r) => r.app).filter(Boolean))].sort().reverse();
+  const fld = (k, label, multi) => `<div class="fl"><label>${label} <em id="c-${k}">${(d[k] || '').length}/${LIM[k]}</em></label>${multi ? `<textarea class="inp" data-fk="${k}" maxlength="${LIM[k]}" rows="2">${esc(d[k])}</textarea>` : `<input class="inp" data-fk="${k}" maxlength="${LIM[k]}" value="${esc(d[k])}">`}</div>`;
+  const chip = (k, l) => `<button class="${f[k] ? 'on' : ''}" data-avf="${k}">${l}</button>`;
+  const people = draft.who === 'pessoas' ? `<div class="pick">${U.slice().sort((a, b) => a.name.localeCompare(b.name)).map((r) => `<label><input type="checkbox" data-pick="${r.uid}" ${d.pick.includes(r.uid) ? 'checked' : ''}> ${esc(r.name)} <small>${esc(r.email || '')} · ${devOf(r) === 'and' ? 'Android' : 'iPhone'}</small></label>`).join('')}</div>` : '';
+  const cropBox = d.imgJ ? `<div class="crop"><div class="src" id="cropSrc"><img src="${d.imgJ}"><div class="box" id="cropBox" style="top:${(d.cropY * 60).toFixed(1)}%"><b>↕ arraste</b></div></div><div class="arr">→</div><div class="res"><span class="badge2">${d.imgN ? 'Não usado: você subiu a arte 2:1' : 'Adaptada automaticamente'}</span><img id="autoImg" src="${d.auto}"></div>
+     <div class="note" style="margin:0">O painel recorta a faixa de cima da arte da janela, onde fica o título. <b>Arraste o quadro</b> para escolher outra parte. Confira na prévia se nenhum texto ficou cortado.</div></div>` : '<div class="empty">Suba a arte da janela para ver o recorte automático.</div>';
+  return `<div class="bento">
+  <section class="tile s6"><h3>Conteúdo</h3><div class="fm">
+   ${fld('t', 'Título')}${fld('tag', 'Etiqueta (em dourado acima do título)')}${fld('d', 'Texto', true)}
+   <div class="g3">${fld('btn', 'Texto do botão')}<div class="fl"><label>O que o botão faz</label><select class="inp" id="avAct">${AV_GO.map(([k, l]) => `<option value="tela:${k}" ${d.actK === 'tela' && d.actV === k ? 'selected' : ''}>${k ? 'Abrir: ' : ''}${l}</option>`).join('')}<option value="link:" ${d.actK === 'link' ? 'selected' : ''}>Abrir um link (site)</option></select></div></div>
+   ${d.actK === 'link' ? `<div class="fl"><label>Link (começa com https://)</label><input class="inp" id="avLink" value="${esc(d.link)}" placeholder="https://"></div>` : ''}
+   <div class="fl"><label>Artes</label><div class="g2">
+    <label class="up">${d.imgJ ? `<img src="${d.imgJ}" style="width:64px;height:80px">` : '<span class="ph" style="width:64px;height:80px">4:5</span>'}<div><b>Janela no app</b><small>4:5 · 1080 × 1350 · obrigatória<br>Aparece quando a pessoa abre o app.</small>${d.imgJ ? `<span class="${d.wJ ? 'wn2' : 'ok2'}">${d.wJ ? '! ajustada' : '✓ pronta'} · ${Math.round(d.imgJ.length * 0.75 / 1024)} KB</span>` : '<span class="ok2" style="color:var(--g)">Escolher imagem</span>'}</div><input type="file" accept="image/*" data-art="J" hidden></label>
+    <label class="up">${d.imgN ? `<img src="${d.imgN}" style="width:96px;height:48px">` : '<span class="ph" style="width:96px;height:48px">2:1</span>'}<div><b>Notificação do celular</b><small>2:1 · 1440 × 720 · opcional<br>Sem ela, o painel adapta a da janela.</small>${d.imgN ? `<span class="${d.wN ? 'wn2' : 'ok2'}">${d.wN ? '! ajustada' : '✓ pronta'} · ${Math.round(d.imgN.length * 0.75 / 1024)} KB</span> <span class="ok2" data-av="semN" style="color:var(--bad);cursor:pointer">tirar</span>` : '<span class="ok2" style="color:var(--g)">Escolher imagem</span>'}</div><input type="file" accept="image/*" data-art="N" hidden></label>
+   </div></div>
+   <div class="fl"><label>Onde aparece</label><div class="ck"><button class="${d.janela ? 'on' : ''}" data-avb="janela"><i>${d.janela ? '✓' : ''}</i>Janela ao abrir o app</button><button class="${d.notif ? 'on' : ''}" data-avb="notif"><i>${d.notif ? '✓' : ''}</i>Notificação do celular (Android)</button></div></div>
+   <div class="fl"><label>Tipo</label><div class="ck"><button class="${!d.oferta ? 'on' : ''}" data-avo="0"><i>${!d.oferta ? '✓' : ''}</i>Recado do Gravity</button><button class="${d.oferta ? 'on' : ''}" data-avo="1"><i>${d.oferta ? '✓' : ''}</i>Oferta ou publicidade</button></div><div class="note">Oferta ou publicidade vai só para quem ligou “Receber ofertas” no app (LGPD).</div></div>
+  </div></section>
+  <section class="tile s6"><h3>Prévia ao vivo<small>atualiza enquanto você digita</small></h3><div id="avPrev">${prevHTML()}</div><div class="chk" id="avChk">${chkHTML()}</div></section>
+  <section class="tile s6"><h3>Para quem</h3><div class="fm">
+   <div class="seg" style="width:max-content">${[['todos', 'Todos'], ['pessoas', 'Escolher pessoas'], ['filtro', 'Filtro']].map(([k, l]) => `<button class="${d.who === k ? 'on' : ''}" data-avw="${k}">${l}</button>`).join('')}</div>
+   ${d.who === 'filtro' ? `<div class="chips">${chip('a30', 'Treinou nos últimos 30 dias')}${chip('sum', 'Sumidos há 14+ dias')}${chip('and', 'Android')}${chip('ios', 'iPhone e navegador')}
+     <select class="inp sm" id="avPlan"><option value="">Plano: qualquer</option>${plans.map((p) => `<option ${f.plan === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select><select class="inp sm" id="avVer"><option value="">Versão: qualquer</option>${vers.map((v) => `<option ${f.ver === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
+     <span class="dis">Sexo · em breve</span><span class="dis">Idade · em breve</span></div>` : ''}${people}
+   <div class="cnt2" id="avCnt">${cntHTML()}</div>
+   <div class="g2"><div class="fl"><label>Começa (vazio = agora)</label><input class="inp" type="datetime-local" id="avStart" value="${esc(d.start)}"></div><div class="fl"><label>Termina (some da janela depois)</label><input class="inp" type="datetime-local" id="avEnd" value="${esc(d.end)}"></div></div>
+  </div></section>
+  <section class="tile s6"><h3>Se você não subir a arte da notificação</h3>${cropBox}</section>
+  <div class="s12 av-acts"><button class="btn" data-av="voltar">Voltar</button><span style="flex:1"></span><button class="btn" data-av="rascunho">Salvar rascunho</button><button class="btn" data-av="teste">Enviar teste para mim</button><button class="btn pri" data-av="enviar">Enviar para ${cnt(avRecips()).n} ${cnt(avRecips()).n === 1 ? 'pessoa' : 'pessoas'}</button></div>
+  </div>`;
+}
+function avRefresh() { const p = $('#avPrev'); if (p) p.innerHTML = prevHTML(); const c = $('#avChk'); if (c) c.innerHTML = chkHTML(); const n = $('#avCnt'); if (n) n.innerHTML = cntHTML(); const b = $('[data-av="enviar"]'); if (b) { const k = cnt(avRecips()).n; b.textContent = 'Enviar para ' + k + (k === 1 ? ' pessoa' : ' pessoas'); } }
+function bindAvisos() {
+  document.querySelectorAll('[data-fk]').forEach((el) => (el.oninput = () => { draft[el.dataset.fk] = el.value; const c = $('#c-' + el.dataset.fk); if (c) c.textContent = el.value.length + '/' + LIM[el.dataset.fk]; avRefresh(); }));
+  document.querySelectorAll('[data-art]').forEach((el) => (el.onchange = () => pickArt(el.dataset.art, el.files[0])));
+  document.querySelectorAll('[data-avb]').forEach((b) => (b.onclick = () => { draft[b.dataset.avb] = !draft[b.dataset.avb]; render(); }));
+  document.querySelectorAll('[data-avo]').forEach((b) => (b.onclick = () => { draft.oferta = b.dataset.avo === '1'; render(); }));
+  document.querySelectorAll('[data-avw]').forEach((b) => (b.onclick = () => { draft.who = b.dataset.avw; render(); }));
+  document.querySelectorAll('[data-avf]').forEach((b) => (b.onclick = () => { draft.f[b.dataset.avf] = !draft.f[b.dataset.avf]; render(); }));
+  document.querySelectorAll('[data-pick]').forEach((el) => (el.onchange = () => { const u = el.dataset.pick; draft.pick = el.checked ? draft.pick.concat(u) : draft.pick.filter((x) => x !== u); avRefresh(); }));
+  const sel = (id, fn) => { const e = $(id); if (e) e.onchange = () => fn(e.value); };
+  sel('#avAct', (v) => { const [k, x] = v.split(':'); draft.actK = k; draft.actV = x || ''; render(); });
+  sel('#avPlan', (v) => { draft.f.plan = v; avRefresh(); }); sel('#avVer', (v) => { draft.f.ver = v; avRefresh(); });
+  sel('#avStart', (v) => { draft.start = v; }); sel('#avEnd', (v) => { draft.end = v; });
+  const lk = $('#avLink'); if (lk) lk.oninput = () => { draft.link = lk.value.trim(); };
+  document.querySelectorAll('[data-av]').forEach((b) => (b.onclick = (e) => { e.preventDefault(); avAction(b.dataset.av, b.dataset.id); }));
+  // Arrastar o recorte automático (faixa 2:1 dentro da arte 4:5).
+  const box = $('#cropBox'), src = $('#cropSrc');
+  if (box && src) {
+    let y0 = 0, c0 = 0, t = null;
+    box.onpointerdown = (e) => { e.preventDefault(); box.setPointerCapture(e.pointerId); y0 = e.clientY; c0 = draft.cropY; box.classList.add('drag'); };
+    box.onpointermove = (e) => { if (!box.classList.contains('drag')) return; const h = src.getBoundingClientRect().height; draft.cropY = Math.max(0, Math.min(1, c0 + (e.clientY - y0) / (h * 0.6))); box.style.top = (draft.cropY * 60).toFixed(1) + '%'; clearTimeout(t); t = setTimeout(async () => { await autoCrop(); const a = $('#autoImg'); if (a) a.src = draft.auto; avRefresh(); }, 120); };
+    box.onpointerup = () => box.classList.remove('drag');
+  }
+}
+async function fetchImgs(a) {
+  const g = async (k) => { try { return ((await db.collection('avisos').doc(a.id).collection('img').doc(k).get()).data() || {}).d || ''; } catch (e) { return ''; } };
+  return DEMO ? [a._imgJ || '', a._imgN || ''] : Promise.all([g('janela'), g('notif')]);
+}
+async function avAction(k, id) {
+  if (k === 'novo') { draft = newDraft(); imJ = null; render(); return window.scrollTo(0, 0); }
+  if (k === 'voltar') { if (draft && (draft.t || draft.imgJ) && !confirm('Sair sem salvar?')) return; draft = null; render(); return; }
+  if (k === 'semN') { draft.imgN = ''; draft.wN = ''; render(); return; }
+  if (k === 'fim') {
+    if (!confirm('Encerrar este aviso agora? Ele some da janela de quem ainda não viu.')) return;
+    if (!DEMO) { try { await db.collection('avisos').doc(id).update({ end: Date.now() }); } catch (e) { return toast('Não deu: ' + (e.code || e.message)); } }
+    AV.forEach((a) => { if (a.id === id) a.end = Date.now(); }); render(); return toast('Aviso encerrado');
+  }
+  if (k === 'abrir' || k === 'dup') {
+    const a = AV.find((x) => x.id === id); if (!a) return;
+    const [j, n] = await fetchImgs(a);
+    draft = Object.assign(newDraft(), { id: k === 'abrir' ? a.id : null, t: a.t || '', tag: a.tag || '', d: a.d || '', btn: a.btn || '', actK: (a.act || {}).k || 'tela', actV: (a.act || {}).k === 'link' ? '' : (a.act || {}).v || '', link: (a.act || {}).k === 'link' ? a.act.v : '', janela: a.janela !== false, notif: !!a.notif, oferta: !!a.oferta, imgJ: j, imgN: a.notifArt ? n : '', cropY: a.cropY || 0 });
+    if (a.who) Object.assign(draft, { who: a.who.who || 'todos', f: Object.assign(newDraft().f, a.who.f || {}), pick: a.who.pick || [] });
+    imJ = null; await autoCrop(); render(); return window.scrollTo(0, 0);
+  }
+  if (['rascunho', 'teste', 'enviar'].includes(k)) return avSave(k);
+}
+function whoTxt() { if (draft.who === 'todos') return 'Todos'; if (draft.who === 'pessoas') return 'Escolhidos'; const f = draft.f, p = []; if (f.a30) p.push('ativos 30d'); if (f.sum) p.push('sumidos 14d+'); if (f.and !== f.ios) p.push(f.and ? 'Android' : 'iPhone'); if (f.plan) p.push(f.plan); if (f.ver) p.push('v' + f.ver); return 'Filtro' + (p.length ? ': ' + p.join(', ') : ''); }
+async function avSave(mode) {
+  if (avBusy) return;
+  const d = draft, start = d.start ? new Date(d.start).getTime() : Date.now(), end = d.end ? new Date(d.end).getTime() : Date.now() + 14 * D;
+  if (mode !== 'rascunho') {
+    if (!d.t.trim()) return toast('Falta o título.');
+    if (!d.janela && !d.notif) return toast('Escolha onde o aviso aparece.');
+    if (d.janela && !d.imgJ) return toast('Falta a arte da janela (4:5).');
+    if (end <= Math.max(start, Date.now())) return toast('A data de fim precisa ser depois do início.');
+    if (d.actK === 'link' && !/^https:\/\/\S+\.\S+/.test(d.link)) return toast('O link precisa começar com https://');
+  }
+  let L = avRecips(), all = d.who === 'todos' && !d.oferta;
+  if (mode === 'teste') { L = U.filter((r) => (r.email || '').toLowerCase() === (me.email || '').toLowerCase()); all = false; if (!L.length && !DEMO) return toast('Sua conta (' + me.email + ') não aparece entre os usuários do app. Entre no app com ela e ligue o compartilhamento de treino.'); }
+  if (mode === 'enviar') { if (!all && !L.length) return toast('Ninguém recebe com essa escolha.'); if (!confirm(`Enviar “${d.t}” para ${all ? 'todos (' + L.length + ' no painel)' : L.length + (L.length === 1 ? ' pessoa' : ' pessoas')}? Depois de enviado, dá para encerrar, mas não para editar.`)) return; }
+  const doc = { t: d.t.trim(), tag: d.tag.trim(), d: d.d.trim(), btn: d.btn.trim(), act: d.actK === 'link' ? { k: 'link', v: d.link } : { k: 'tela', v: d.actV }, janela: d.janela, notif: d.notif, oferta: d.oferta, all, n: L.length, start, end, status: mode === 'rascunho' ? 'rascunho' : 'enviado', teste: mode === 'teste', createdAt: Date.now(), by: me.email, notifArt: !!d.imgN, cropY: d.cropY, who: { who: d.who, f: d.f, pick: d.pick }, whoTxt: mode === 'teste' ? 'Teste' : whoTxt() };
+  if (mode !== 'rascunho') doc.sentAt = Date.now();
+  avBusy = true; toast(mode === 'rascunho' ? 'Salvando…' : 'Enviando…');
+  try {
+    if (DEMO) { const id = d.id || 'demo' + Date.now(); AV = AV.filter((a) => a.id !== id).concat(Object.assign({ id, _imgJ: d.imgJ, _imgN: d.imgN }, doc)); avEv[id] = { seen: 0, tap: 0, close: 0, notif: 0 }; }
+    else {
+      const ref = d.id ? db.collection('avisos').doc(d.id) : db.collection('avisos').doc();
+      // 1) quem recebe (antes do aviso ficar "enviado"), 2) imagens, 3) o aviso.
+      if (mode !== 'rascunho' && !all) for (let i = 0; i < L.length; i += 400) { const b = db.batch(); L.slice(i, i + 400).forEach((r) => b.set(ref.collection('to').doc(r.uid), { t: Date.now() })); await b.commit(); }
+      const b = db.batch();
+      if (d.imgJ) b.set(ref.collection('img').doc('janela'), { d: d.imgJ });
+      const nImg = d.imgN || d.auto; if (nImg) b.set(ref.collection('img').doc('notif'), { d: nImg });
+      b.set(ref, doc); await b.commit();
+      AV = AV.filter((a) => a.id !== ref.id).concat(Object.assign({ id: ref.id }, doc)); avEv[ref.id] = { seen: 0, tap: 0, close: 0, notif: 0 };
+    }
+    draft = null; render(); window.scrollTo(0, 0);
+    toast(mode === 'rascunho' ? 'Rascunho salvo' : mode === 'teste' ? 'Teste enviado para você. Abra o app (com internet) para ver.' : 'Aviso enviado' + (DEMO ? ' (exemplo: nada foi enviado de verdade)' : ''));
+  } catch (e) { toast('Não deu: ' + (e.code === 'permission-denied' ? 'falta aplicar a regra nova do Firestore (avisos).' : e.code || e.message)); }
+  finally { avBusy = false; }
 }
 
 // ---------- início ----------

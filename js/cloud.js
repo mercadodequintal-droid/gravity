@@ -124,6 +124,8 @@
       features: { fracos: !!S.weak, fortalecer: Object.keys((S.rehab || {}).regions || {}).length, recordes: recs > 0, checkin: st.checkin !== false, voz: !!(window.Voice && Voice.cfg().on), fotos: (Store.photos ? Store.photos().length : 0) > 0, lembrete: !!st.reminder, tecnicas: done.some((x) => x.sets.some((y) => y.sub && y.done)) },
       profile: { age: age != null && age > 5 && age < 110 ? age : null, sex: st.bodyType || '', goal: pf.goal || (p && p.goal) || '', exp: pf.exp || '' },
       theme: st.theme || 'dourado',
+      // v0.58 (item 41): quem aceitou ofertas e publicidade (o painel só manda ofertas para essas pessoas).
+      of: st.ofertas === true,
       // v0.55 (painel v2): uso e treino detalhados (js/insights.js).
       x: window.Insights ? (() => { try { return Insights.train(); } catch (e) { return null; } })() : null,
       // v0.56 (painel v3): detalhe de cada treino, evolução de carga, músculos, recordes, plano completo etc.
