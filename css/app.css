@@ -2558,3 +2558,11 @@ img.avatar-img { width: 100% !important; height: 100% !important; object-fit: co
 .av-in p { margin: 0; color: var(--text-2); font-size: 13.5px; line-height: 1.45; }
 .av-bt { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; margin-top: 14px; }
 .av-bt .btn { height: 48px; margin: 0; }
+
+/* v0.59 · Botão surpresa (item 44): só a bolinha com a imagem, subindo de baixo até o topo */
+.gs-bolha { position: fixed; left: 0; top: 0; width: 72px; height: 72px; padding: 0; border: 0; background: none; z-index: 96; will-change: transform; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+.gs-bolha span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #111; box-shadow: 0 0 0 3px rgba(0, 0, 0, .6), 0 6px 18px rgba(0, 0, 0, .5); animation: gsb 1.4s ease-in-out infinite; }
+.gs-bolha img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@keyframes gsb { 50% { box-shadow: 0 0 0 3px rgba(0, 0, 0, .6), 0 0 26px rgba(255, 255, 255, .45), 0 6px 18px rgba(0, 0, 0, .5); } }
+.gs-bolha.got span { transition: transform .35s ease-out, opacity .35s; transform: scale(1.7); opacity: 0; }
+.gs-bolha.out span { transition: opacity .35s; opacity: 0; }

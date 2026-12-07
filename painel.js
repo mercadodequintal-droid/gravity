@@ -8,7 +8,7 @@ const OWNER = 'ricardofdeveloper@gmail.com'; // só decide se mostra a tela "Ace
 const URL_PAINEL = 'https://mercadodequintal-droid.github.io/gravity/painel.html';
 const LOGO = 'img/g-logo.png';
 // Versões publicadas (marcas no gráfico de ativos). Acrescentar a data a cada publicação.
-const VERS = [['0.53.0', '2026-11-22', 'Extrato de Desculpas'], ['0.54.0', '2026-11-23', 'Necrotério e fotos'], ['0.55.0', '2026-11-27', 'excluir séries'], ['0.55.1', '2026-11-29', 'várias séries'], ['0.56.0', '2026-12-03', 'Explorar, linha do tempo e painel v3'], ['0.56.1', '2026-12-04', 'dados do painel voltam, poder até 8.001'], ['0.57.0', '2026-12-04', 'backup conferido'], ['0.58.0', '2026-12-04', 'avisos do dono']];
+const VERS = [['0.53.0', '2026-11-22', 'Extrato de Desculpas'], ['0.54.0', '2026-11-23', 'Necrotério e fotos'], ['0.55.0', '2026-11-27', 'excluir séries'], ['0.55.1', '2026-11-29', 'várias séries'], ['0.56.0', '2026-12-03', 'Explorar, linha do tempo e painel v3'], ['0.56.1', '2026-12-04', 'dados do painel voltam, poder até 8.001'], ['0.57.0', '2026-12-04', 'backup conferido'], ['0.58.0', '2026-12-04', 'avisos do dono'], ['0.59.0', '2026-12-07', 'botão surpresa']];
 const LEVELS = { tudo: ['Tudo', 'Todo o painel, com nomes e os dados de saúde de quem autorizou.'], semsaude: ['Sem saúde', 'Tudo, menos peso, medidas, dores, check-in e quanto a pessoa paga.'], semnomes: ['Sem nomes', 'Só números e gráficos. Usuários aparecem como “Usuário 12”, sem e-mail e sem saúde.'] };
 const D = 864e5, $ = (s) => document.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -58,7 +58,7 @@ async function load(again) {
   const email = (me.email || '').toLowerCase();
   if (email === OWNER) role = 'admin';
   else {
-    try { const v = await db.collection('painelAcesso').doc(email).get(); role = v.exists ? v.data().level : null; } catch (e) { role = null; }
+    try { const v = await db.collection('painelAcesso').doc(email).get(); role = v.exists ? v.data().level : null; myAv = !!(v.exists && v.data().avisos); } catch (e) { role = null; }
     if (!LEVELS[role]) { role = null; return loginView('O acesso de ' + esc(me.email) + ' ainda não foi liberado. Peça ao dono do Gravity.'); }
     if (!again) { db.collection('painelAcesso').doc(email).update({ lastSeen: Date.now(), lastTab: 'Visão geral' }).catch(() => {}); plog('entrada', 'in', 'entrou no painel'); }
   }
@@ -68,7 +68,7 @@ async function load(again) {
   try { const snap = await db.collection(col).get(); U = snap.docs.map((d) => unpack(Object.assign({ uid: d.id }, d.data()))); }
   catch (e) { return loginView(e.code === 'permission-denied' ? 'Acesso negado para ' + esc(me.email) + '. Falta aplicar a regra do Firestore (docs/COWORK-REGRA-PAINEL.md).' : 'Erro ao carregar: ' + esc(e.code || e.message)); }
   if (canHealth()) { try { (await db.collection('health').get()).docs.forEach((d) => { const v = d.data(); let o = v; if (v.j) { try { o = JSON.parse(v.j); } catch (e) { o = v; } } H[d.id] = o; }); } catch (e) { errs.push('Saúde: a regra do Firestore não deixou ler os dados de saúde.'); } }
-  if (role === 'admin') { await loadViewers(); await loadAvisos(); await loadLog(); await loadRules(); }
+  if (role === 'admin') { await loadViewers(); await loadAvisos(); await loadLog(); await loadRules(); } else if (canAv()) await loadAvisos();
   prep(); lastLoad = Date.now();
   if (again) return;
   render(); if (role === 'admin') runAuto().then(() => render()).catch(() => {});
@@ -77,6 +77,9 @@ async function loadViewers() { try { viewers = (await db.collection('painelAcess
 
 // ---------- preparo dos dados ----------
 const canHealth = () => role === 'admin' || role === 'tudo';
+// Item 45 (07/12): sócio com a chave "Envia avisos" (painelAcesso/{e-mail}.avisos, só o dono liga) vê e envia avisos.
+let myAv = false;
+const canAv = () => role === 'admin' || myAv;
 function prep() {
   const sorted = U.slice().sort((a, b) => (a.uid < b.uid ? -1 : 1));
   U.forEach((r) => {
@@ -398,10 +401,10 @@ function acesso() {
    <div class="tile s12"><h3>Dar acesso a um sócio</h3><div class="add"><input class="inp" id="em" type="email" placeholder="e-mail do sócio" value="${esc(newEmail)}" autocomplete="off">
      <div class="chips">${Object.entries(LEVELS).map(([k, [l]]) => `<button class="${newLevel === k ? 'on' : ''}" data-lv="${k}">${l}</button>`).join('')}</div><button class="btn pri" id="addv" style="padding:12px 18px;font-size:14px">Dar acesso</button></div>
     <div class="note">Vale na hora, sem convite: a pessoa abre ${esc(URL_PAINEL)} e entra com o Google usando este e-mail. Para avisar, use “Mandar link no WhatsApp”.</div></div>
-   <div class="tile s7"><h3>Quem vê o painel <small>${list.length + 1} ${list.length ? 'pessoas' : 'pessoa'}</small></h3>
+   <div class="tile s7"><h3>Quem vê o painel <small>${list.length + 1} ${list.length ? 'pessoas' : 'pessoa'}</small></h3><div class="pnote"><b>Envia avisos:</b> liga, por sócio, a tela Avisos para criar e enviar recados, desafios e ofertas, em qualquer nível. Avisos automáticos e botão surpresa continuam só com você. Tudo que o sócio enviar fica no Histórico, com o e-mail dele.</div>
     <div class="pr"><span class="av" style="background:${avC(OWNER)}">${ini(me.displayName || me.email)}</span><div><b>${esc(me.displayName || 'Você')}</b><small>${esc(me.email)} · dono · único que adiciona e remove</small></div><span class="tag t-own">Dono</span><span></span><span></span></div>
     ${list.map((v) => `<div class="pr"><span class="av" style="background:${avC(v.email)}">${ini(v.email)}</span><div><b>${esc(v.email)}</b><small>${v.lastSeen ? 'último acesso ' + dt(v.lastSeen) : 'ainda não entrou · <a href="' + wa(v) + '" target="_blank" rel="noopener" style="color:var(--g2)">Mandar link no WhatsApp</a>'}</small></div>
-      <select data-chg="${esc(v.email)}" aria-label="Nível">${Object.entries(LEVELS).map(([k, [l]]) => `<option value="${k}" ${v.level === k ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="tag t-${esc(v.level)}">${(LEVELS[v.level] || ['?'])[0]}</span><button class="x" data-del="${esc(v.email)}" title="Tirar o acesso">✕</button></div>`).join('') || '<div class="empty">Nenhum sócio com acesso ainda.</div>'}</div>
+      <button class="avsw" data-avperm="${esc(v.email)}" title="Liberar a tela Avisos para este sócio"><span class="tg3 ${v.avisos ? 'on' : ''}"></span>Envia avisos</button><select data-chg="${esc(v.email)}" aria-label="Nível">${Object.entries(LEVELS).map(([k, [l]]) => `<option value="${k}" ${v.level === k ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="tag t-${esc(v.level)}">${(LEVELS[v.level] || ['?'])[0]}</span><button class="x" data-del="${esc(v.email)}" title="Tirar o acesso">✕</button></div>`).join('') || '<div class="empty">Nenhum sócio com acesso ainda.</div>'}</div>
    <div style="display:flex;flex-direction:column;gap:16px;grid-column:span 5" class="s5"><div class="tile"><h3>O que cada nível vê</h3>${Object.entries(LEVELS).map(([k, [l, t]]) => `<div class="kvl" style="justify-content:flex-start;gap:12px"><span class="tag t-${k}" style="flex:none">${l}</span><span style="color:var(--t2)">${t}</span></div>`).join('')}</div>
     <div class="tile"><h3>Últimos acessos</h3>${log.map((v) => `<div class="kvl"><b style="text-align:left;font-weight:500">${esc(v.email)}</b><span>${dt(v.lastSeen)} · ${esc(v.lastTab || '')}</span></div>`).join('') || '<div class="empty">Ninguém entrou ainda.</div>'}</div></div></div>`;
 }
@@ -415,6 +418,12 @@ async function addViewer() {
   viewers = viewers.filter((v) => v.email !== em).concat([Object.assign({ email: em }, doc)]); newEmail = ''; plog('acesso', 'key', 'deu acesso ' + LEVELS[newLevel][0] + ' para ' + em); render(); toast('✓ ' + em + ' já pode entrar no painel');
 }
 async function chgViewer(em, lv) { if (!DEMO) { try { await db.collection('painelAcesso').doc(em).update({ level: lv }); } catch (e) { return toast('Não deu: ' + (e.code || e.message)); } } let old = ''; viewers.forEach((v) => { if (v.email === em) { old = v.level; v.level = lv; } }); plog('acesso', 'swap', 'mudou ' + em + ' de ' + (LEVELS[old] || ['?'])[0] + ' para ' + LEVELS[lv][0]); render(); toast('Nível de ' + em + ': ' + LEVELS[lv][0]); }
+async function avPerm(em) {
+  const v = viewers.find((x) => x.email === em); if (!v) return; const on = !v.avisos;
+  if (on && !confirm(em + ' vai poder criar e enviar avisos para os usuários do app. Liberar?')) return;
+  if (!DEMO) { try { await db.collection('painelAcesso').doc(em).update({ avisos: on }); } catch (e) { return toast('Não deu: ' + (e.code === 'permission-denied' ? 'falta aplicar a regra v6 do Firestore.' : e.code || e.message)); } }
+  v.avisos = on; plog('acesso', 'key', (on ? 'liberou' : 'tirou') + ' o envio de avisos de ' + em); render(); toast(on ? em + ' agora envia avisos' : 'Envio de avisos de ' + em + ' desligado');
+}
 async function delViewer(em) { if (!confirm('Tirar o acesso de ' + em + '? Vale na hora.')) return; if (!DEMO) { try { await db.collection('painelAcesso').doc(em).delete(); } catch (e) { return toast('Não deu: ' + (e.code || e.message)); } } viewers = viewers.filter((v) => v.email !== em); plog('acesso', 'key', 'tirou o acesso de ' + em); render(); toast('Acesso de ' + em + ' removido'); }
 
 // ---------- planilha ----------
@@ -435,7 +444,7 @@ function go(t) {
   render(); window.scrollTo(0, 0);
 }
 function render() {
-  const nav = NAVS.filter(([k]) => (!['acesso', 'avisos'].includes(k) || role === 'admin') && (k !== 'saude' || canHealth()));
+  const nav = NAVS.filter(([k]) => (k !== 'acesso' || role === 'admin') && (k !== 'avisos' || canAv()) && (k !== 'saude' || canHealth()));
   const r = openU && U.find((u) => u.uid === openU);
   const body = r ? ficha(r) : { visao, usuarios, treinos, saude, funcoes, cruz, versoes, acesso, avisos }[page]();
   const nToday = U.filter((u) => u.days && u.days.has(TODAY)).length, showPeriod = !r && ['visao', 'treinos'].includes(page);
@@ -463,6 +472,7 @@ function render() {
   document.querySelectorAll('[data-lv]').forEach((b) => (b.onclick = () => { newEmail = ($('#em') || {}).value || ''; newLevel = b.dataset.lv; render(); }));
   document.querySelectorAll('[data-chg]').forEach((s) => (s.onchange = () => chgViewer(s.dataset.chg, s.value)));
   document.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => delViewer(b.dataset.del)));
+  document.querySelectorAll('[data-avperm]').forEach((b) => (b.onclick = () => avPerm(b.dataset.avperm)));
   const bk = $('[data-back]'); if (bk) bk.onclick = () => { openU = null; render(); };
   const ad = $('#addv'); if (ad) ad.onclick = addViewer; const em = $('#em'); if (em) em.onkeydown = (e) => { if (e.key === 'Enter') addViewer(); };
   const cs = $('[data-csv]'); if (cs) cs.onclick = csv;
@@ -502,8 +512,9 @@ function demoData() {
   viewers = [{ email: 'dev.sazonal@gmail.com', level: 'tudo', addedAt: Date.now() - 3 * D, lastSeen: Date.now() - 2 * 3600e3, lastTab: 'Visão geral' }, { email: 'nutri1@gmail.com', level: 'semsaude', addedAt: Date.now() - 2 * D, lastSeen: Date.now() - 20 * 3600e3, lastTab: 'Treinos' }, { email: 'nutri2@gmail.com', level: 'semnomes', addedAt: Date.now() - 600e3 }];
   AV = [{ id: 'd1', t: '12 treinos até o Natal', tag: 'Desafio de dezembro', d: 'Complete 12 treinos até 25/12 e ganhe a medalha Titã de Ferro.', btn: 'Participar', act: { k: 'tela', v: 'power' }, janela: true, notif: true, all: false, n: 14, whoTxt: 'Filtro: ativos 30d', status: 'enviado', start: Date.now() - 2 * 3600e3, sentAt: Date.now() - 2 * 3600e3, end: Date.now() + 21 * D },
     { id: 'd2', t: 'Novidade: backup conferido', tag: 'Recado do Gravity', d: 'Agora o backup mostra o horário e confere tudo.', btn: 'Ver agora', act: { k: 'tela', v: 'news' }, janela: true, notif: false, all: true, n: 24, whoTxt: 'Todos', status: 'enviado', start: Date.now() - 3 * D, sentAt: Date.now() - 3 * D, end: Date.now() - D },
+    { id: 'd4', t: 'Você achou a marca escondida!', tag: 'Ativação de marca', d: '15% OFF na loja da marca parceira até domingo.', btn: 'Pegar cupom', act: { k: 'link', v: 'https://exemplo.com' }, janela: false, notif: false, bolha: { dur: 12, side: 'sort', when: 'abrir', chance: 5 }, all: true, n: 24, whoTxt: 'Todos', status: 'enviado', start: Date.now() - 26 * 3600e3, sentAt: Date.now() - 26 * 3600e3, end: Date.now() + 5 * D },
     { id: 'd3', t: 'Volta, que a barra sente sua falta', tag: 'Lembrete', d: '', btn: '', janela: true, notif: true, status: 'rascunho', createdAt: Date.now() - 5 * 3600e3, end: Date.now() + 7 * D }];
-  avEv = { d1: { seen: 11, tap: 6, close: 4, notif: 3 }, d2: { seen: 19, tap: 5, close: 13, notif: 0 } };
+  avEv = { d4: { seen: 9, tap: 4, close: 1, notif: 0, pegou: 5, perdeu: 4 }, d1: { seen: 11, tap: 6, close: 4, notif: 3 }, d2: { seen: 19, tap: 5, close: 13, notif: 0 } };
   U.forEach((r, i) => { r.of = i % 3 === 0; });
   LOG = [{ t: Date.now() - 50 * 60e3, by: OWNER, kind: 'aviso', icon: 'send', txt: 'enviou o aviso “12 treinos até o Natal” para 14 pessoas' }, { t: Date.now() - 80 * 60e3, by: 'dev.sazonal@gmail.com', kind: 'entrada', icon: 'in', txt: 'entrou no painel' }, { t: Date.now() - 2.2 * 3600e3, by: 'dev.sazonal@gmail.com', kind: 'export', icon: 'down', txt: 'exportou a planilha de usuários (18 linhas)' }, { t: Date.now() - 3 * 3600e3, by: OWNER, kind: 'acesso', icon: 'key', txt: 'deu acesso Sem saúde para nutri1@gmail.com' }, { t: Date.now() - 20 * 3600e3, by: OWNER, kind: 'aviso', icon: 'stop', txt: 'encerrou o aviso “Novidade: backup conferido”' }, { t: Date.now() - 30 * 3600e3, by: OWNER, kind: 'acesso', icon: 'swap', txt: 'mudou dev.sazonal@gmail.com de Sem nomes para Tudo' }];
   RULES = [{ id: 'r1', on: true, cond: 'parado', n: 14, tpl: 'd3', rep: 'd30', count: 4, sent: {} }, { id: 'r2', on: false, cond: 'versao', n: 0, tpl: 'd2', rep: 'versao', count: 7, sent: {} }];
@@ -520,14 +531,14 @@ const LIM = { t: 40, tag: 24, d: 120, btn: 18 };
 const avDt = (t) => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ' ·');
 const toLocalInput = (t) => { const d = new Date(t - new Date(t).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
 const devOf = (r) => (/iPhone|iPad/.test(r.device || '') ? 'ios' : /Android/.test(r.device || '') ? 'and' : 'web');
-function newDraft() { return { id: null, t: '', tag: '', d: '', btn: '', actK: 'tela', actV: '', link: '', janela: true, notif: true, oferta: false, who: 'todos', f: { a30: false, sum: false, and: true, ios: true, plan: '', ver: '' }, pick: [], start: '', end: toLocalInput(Date.now() + 14 * D), imgJ: '', imgN: '', auto: '', cropY: 0, wJ: '', wN: '' }; }
+function newDraft() { return { id: null, t: '', tag: '', d: '', btn: '', actK: 'tela', actV: '', link: '', janela: true, notif: true, oferta: false, who: 'todos', f: { a30: false, sum: false, and: true, ios: true, plan: '', ver: '' }, pick: [], start: '', end: toLocalInput(Date.now() + 14 * D), imgJ: '', imgN: '', auto: '', cropY: 0, wJ: '', wN: '', bolha: false, bF: { dur: 12, side: 'sort', when: 'abrir', chance: 5 }, imgB: '' }; }
 
 async function loadAvisos() {
   try {
     const snap = await db.collection('avisos').get();
     AV = snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
     await Promise.all(AV.filter((a) => a.status === 'enviado').map(async (a) => {
-      try { const ev = await db.collection('avisos').doc(a.id).collection('ev').get(); const c = { seen: 0, tap: 0, close: 0, notif: 0 }; ev.docs.forEach((x) => { const v = x.data(); if (v.seen) c.seen++; if (v.tap) c.tap++; if (v.close) c.close++; if (v.notifTap) c.notif++; }); avEv[a.id] = c; } catch (e) { avEv[a.id] = null; }
+      try { const ev = await db.collection('avisos').doc(a.id).collection('ev').get(); const c = { seen: 0, tap: 0, close: 0, notif: 0, pegou: 0, perdeu: 0 }; ev.docs.forEach((x) => { const v = x.data(); if (v.seen) c.seen++; if (v.tap) c.tap++; if (v.close && v.via !== 'perdeu') c.close++; if (v.notifTap) c.notif++; if (v.via === 'pegou') c.pegou++; if (v.via === 'perdeu') c.perdeu++; }); avEv[a.id] = c; } catch (e) { avEv[a.id] = null; }
     }));
   } catch (e) { AV = []; errs.push('Avisos: falta aplicar a regra nova do Firestore (coleção avisos, docs/COWORK-REGRA-PAINEL.md).'); }
 }
@@ -559,6 +570,7 @@ async function pickArt(k, file) {
   try {
     const im = await readImg(file);
     if (k === 'J') { imJ = im; draft.imgJ = cover(im, 1080, 1350); draft.wJ = ratioWarn(im, 0.8, 'janela'); await autoCrop(); }
+    else if (k === 'B') { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); const t = document.createElement('canvas'); t.width = im.width; t.height = im.height; const tg = t.getContext('2d'); tg.drawImage(im, 0, 0); const px = tg.getImageData(2, 2, 1, 1).data; g.fillStyle = px[3] > 10 ? `rgb(${px[0]},${px[1]},${px[2]})` : '#111111'; g.fillRect(0, 0, 512, 512); const s2 = 512 * 0.76 / Math.max(im.width, im.height); g.drawImage(im, (512 - im.width * s2) / 2, (512 - im.height * s2) / 2, im.width * s2, im.height * s2); draft.imgB = c.toDataURL('image/png'); if (draft.imgB.length > 700000) draft.imgB = c.toDataURL('image/jpeg', 0.88); draft.wB = im.width < 256 || im.height < 256 ? 'A imagem é pequena (mínimo 256 × 256) e pode ficar borrada.' : ''; }
     else { draft.imgN = cover(im, 1440, 720); draft.wN = ratioWarn(im, 2, 'notificação'); }
   } catch (e) { toast('Não deu para abrir essa imagem.'); }
   render();
@@ -566,7 +578,7 @@ async function pickArt(k, file) {
 
 // ---------- telas ----------
 function avisos() {
-  if (role !== 'admin') return '<div class="tile s12"><div class="empty">Só o dono envia avisos.</div></div>';
+  if (!canAv()) return '<div class="tile s12"><div class="empty">Avisos: peça ao dono para liberar "Envia avisos" para você.</div></div>';
   return draft ? avEditor() : avList();
 }
 function avList() {
@@ -574,16 +586,20 @@ function avList() {
   const sit = (a) => (a.status !== 'enviado' ? '<span class="st" style="background:var(--line);color:var(--t3)">Rascunho</span>' : a.end <= now ? '<span class="st n">Encerrado</span>' : a.start > now ? '<span class="st n">Agendado</span>' : `<span class="st a">No ar até ${ddmm(iso(a.end))}</span>`);
   const bar = (v, t) => (t ? `${v}<span class="bar2"><i style="width:${Math.min(100, pct(v, t))}%"></i></span>` : '—');
   return `${errs.filter((e) => e.startsWith('Avisos')).map((e) => `<div class="banner">${esc(e)}</div>`).join('')}<div class="bento">
-   <div class="tile s12 hero"><div class="eyebrow">Recados, desafios e ofertas</div><h2>Fale com quem usa o Gravity</h2><p>O aviso aparece numa <b>janela ao abrir o app</b> (arte 4:5) e, no Android, também como <b>notificação do celular</b> (arte 2:1; o app confere a cada ~3 horas). No iPhone, só a janela.</p><div class="acts"><button class="btn pri" data-av="novo">+ Novo aviso</button></div></div>
-   ${autoTile()}
+   <div class="tile s12 hero"><div class="eyebrow">Recados, desafios e ofertas</div><h2>Fale com quem usa o Gravity</h2><p>O aviso aparece numa <b>janela ao abrir o app</b> (arte 4:5) e, no Android, também como <b>notificação do celular</b> (arte 2:1; o app confere a cada ~3 horas). No iPhone, só a janela. O <b>botão surpresa</b> é uma ativação especial: a bolinha aparece <b>uma única vez</b> para cada pessoa.</p>${role !== 'admin' ? '<div class="pnote">Você pode criar e enviar avisos porque o dono liberou. <b>Avisos automáticos</b> e <b>botão surpresa</b> são só do dono. Tudo que você enviar fica registrado com o seu e-mail.</div>' : ''}<div class="acts"><button class="btn pri" data-av="novo">+ Novo aviso</button></div></div>
+   ${role === 'admin' ? autoTile() : ''}
    <div class="tile s12" style="overflow-x:auto"><h3>Avisos <small>vistos e toques chegam quando o app de cada pessoa abre</small></h3>
-   <table class="avt"><thead><tr><th>Aviso</th><th>Para quem</th><th>Onde</th><th>Enviado</th><th class="r">Receberam</th><th>Viram</th><th>Tocaram</th><th class="r">Fecharam</th><th>Situação</th><th></th></tr></thead><tbody>
-   ${rows.map((a) => { const e = avEv[a.id] || {}, n = a.n || 0; return `<tr><td><b>${esc(a.t || '(sem título)')}</b><small>${esc(a.tag || 'Recado do Gravity')}${a.oferta ? ' · oferta' : ''}${a.teste ? ' · teste' : ''}</small></td><td>${a.all ? 'Todos' : esc(a.whoTxt || 'Escolhidos')} · ${n}</td><td>${[a.janela !== false ? 'Janela' : '', a.notif ? 'Notif.' : ''].filter(Boolean).join(' + ')}</td><td>${a.status === 'enviado' ? avDt(a.sentAt || a.start) : '—'}</td>
-     <td class="r">${a.status === 'enviado' ? n : '—'}</td><td>${a.status === 'enviado' ? bar(e.seen || 0, n) : '—'}</td><td>${a.status === 'enviado' ? bar((e.tap || 0), n) : '—'}${e.notif ? `<small>${e.notif} pela notificação</small>` : ''}</td><td class="r">${a.status === 'enviado' ? e.close || 0 : '—'}</td><td>${sit(a)}</td>
-     <td><div class="tact">${a.status !== 'enviado' ? `<button class="btn" data-av="abrir" data-id="${a.id}">Abrir</button>` : `<button class="btn" data-av="dup" data-id="${a.id}">Duplicar</button>${a.end > now ? ` <button class="btn" data-av="fim" data-id="${a.id}">Encerrar</button>` : ''}`}</div></td></tr>`; }).join('') || '<tr><td colspan="10" class="empty">Nenhum aviso ainda. Toque em “Novo aviso”.</td></tr>'}</tbody></table></div></div>`;
+   <table class="avt"><thead><tr><th>Aviso</th><th>Para quem</th><th>Onde</th><th>Enviado por</th><th>Enviado</th><th class="r">Receberam</th><th>Viram</th><th>Tocaram</th><th class="r">Fecharam</th><th>Situação</th><th></th></tr></thead><tbody>
+   ${rows.map((a) => { const e = avEv[a.id] || {}, n = a.n || 0; return `<tr><td><b>${esc(a.t || '(sem título)')}</b><small>${esc(a.tag || 'Recado do Gravity')}${a.oferta ? ' · oferta' : ''}${a.teste ? ' · teste' : ''}</small></td><td>${a.all ? 'Todos' : esc(a.whoTxt || 'Escolhidos')} · ${n}</td><td>${a.bolha ? '<span class="tag t-own">Botão surpresa</span>' : [a.janela !== false ? 'Janela' : '', a.notif ? 'Notif.' : ''].filter(Boolean).join(' + ')}</td><td style="max-width:150px;overflow:hidden;text-overflow:ellipsis">${a.auto ? 'automático' : esc((a.by || '').toLowerCase() === (OWNER) ? 'dono' : (a.by || '—'))}</td><td>${a.status === 'enviado' ? avDt(a.sentAt || a.start) : '—'}</td>
+     <td class="r">${a.status === 'enviado' ? n : '—'}</td><td>${a.status === 'enviado' ? bar(e.seen || 0, n) : '—'}</td><td>${a.status === 'enviado' ? (a.bolha ? `${e.pegou || 0} pegaram<small>${e.perdeu || 0} deixaram passar · ${e.tap || 0} tocaram no botão</small>` : bar((e.tap || 0), n)) : '—'}${e.notif ? `<small>${e.notif} pela notificação</small>` : ''}</td><td class="r">${a.status === 'enviado' ? e.close || 0 : '—'}</td><td>${sit(a)}</td>
+     <td><div class="tact">${a.status !== 'enviado' && (role === 'admin' || (a.by || '').toLowerCase() === (me.email || '').toLowerCase()) ? `<button class="btn" data-av="abrir" data-id="${a.id}">Abrir</button>` : a.status !== 'enviado' ? '' : a.bolha && role !== 'admin' ? '' : `<button class="btn" data-av="dup" data-id="${a.id}">Duplicar</button>${a.end > now && (role === 'admin' || (a.by || '').toLowerCase() === (me.email || '').toLowerCase()) ? ` <button class="btn" data-av="fim" data-id="${a.id}">Encerrar</button>` : ''}`}</div></td></tr>`; }).join('') || '<tr><td colspan="10" class="empty">Nenhum aviso ainda. Toque em “Novo aviso”.</td></tr>'}</tbody></table></div></div>`;
 }
 function prevHTML() {
   const d = draft, nImg = d.imgN || d.auto;
+  if (d.bolha) return `<div class="pv">
+   <div><h4>Bolinha subindo</h4><div class="phn"><div class="bgh"></div><div class="trail2"></div><div class="blm">${d.imgB ? `<img src="${d.imgB}">` : ''}</div></div></div>
+   <div><h4>Ao tocar: janela</h4><div class="phn"><div class="bgh"></div><div class="jan">${d.imgJ ? `<img src="${d.imgJ}">` : '<div class="noimg">Arte 4:5</div>'}<span class="x">✕</span><div class="in"><small>${esc(d.tag || 'Recado do Gravity')}</small><h5>${esc(d.t || 'Título do aviso')}</h5>${d.d ? `<p>${esc(d.d)}</p>` : ''}<div class="bt"><span>Agora não</span><span>${esc(d.btn || 'Fechar')}</span></div></div></div></div></div>
+   <div><h4>Se não tocar</h4><div class="phn"><div class="bgh"></div><div class="gone">A bolinha chega ao topo e some.<br><b>Não aparece de novo</b> para essa pessoa.</div></div></div></div>`;
   return `<div class="pv">
    <div><h4>Janela no app</h4><div class="phn"><div class="bgh"></div><div class="jan">${d.imgJ ? `<img src="${d.imgJ}">` : '<div class="noimg">Arte 4:5</div>'}<span class="x">✕</span><div class="in"><small>${esc(d.tag || 'Recado do Gravity')}</small><h5>${esc(d.t || 'Título do aviso')}</h5>${d.d ? `<p>${esc(d.d)}</p>` : ''}<div class="bt"><span>Agora não</span><span>${esc(d.btn || 'Fechar')}</span></div></div></div></div></div>
    <div><h4>Android · aberta</h4><div class="phn"><div class="lock"><div class="tm">17:30</div><div class="dt">quinta-feira</div>
@@ -594,6 +610,7 @@ function prevHTML() {
 }
 function chkHTML() {
   const d = draft, c = cnt(avRecips()), L = [];
+  if (d.bolha) { L.push(d.imgB ? (d.wB ? ['w', d.wB] : ['y', 'Imagem da bolinha pronta.']) : ['w', 'Falta a imagem da bolinha.']); L.push(d.imgJ ? ['y', 'Arte da janela pronta (abre quando a pessoa toca).'] : ['w', 'Falta a arte da janela (4:5), que abre quando a pessoa toca.']); L.push(['w', 'Ativação especial: cada pessoa vê a bolinha uma única vez.']); if (!d.t) L.push(['w', 'Falta o título.']); return L.map(([k, t]) => `<div class="${k}"><i>${k === 'y' ? '✓' : '!'}</i><span>${esc(t)}</span></div>`).join(''); }
   L.push(d.imgJ ? (d.wJ ? ['w', d.wJ] : ['y', 'Arte da janela no tamanho certo (1080 × 1350).']) : ['w', 'Falta a arte da janela (4:5).']);
   if (d.notif) L.push(d.imgN ? (d.wN ? ['w', d.wN] : ['y', 'Arte da notificação no tamanho certo (1440 × 720).']) : d.imgJ ? ['y', 'Sem arte 2:1: a notificação usa o recorte automático da arte da janela.'] : ['w', 'Sem arte: a notificação vai só com o texto.']);
   if (d.notif && c.ios) L.push(['w', `${c.ios} ${c.ios === 1 ? 'pessoa usa' : 'pessoas usam'} iPhone ou navegador: lá o aviso aparece só na janela ao abrir o app.`]);
@@ -617,12 +634,17 @@ function avEditor() {
     <label class="up">${d.imgJ ? `<img src="${d.imgJ}" style="width:64px;height:80px">` : '<span class="ph" style="width:64px;height:80px">4:5</span>'}<div><b>Janela no app</b><small>4:5 · 1080 × 1350 · obrigatória<br>Aparece quando a pessoa abre o app.</small>${d.imgJ ? `<span class="${d.wJ ? 'wn2' : 'ok2'}">${d.wJ ? '! ajustada' : '✓ pronta'} · ${Math.round(d.imgJ.length * 0.75 / 1024)} KB</span>` : '<span class="ok2" style="color:var(--g)">Escolher imagem</span>'}</div><input type="file" accept="image/*" data-art="J" hidden></label>
     <label class="up">${d.imgN ? `<img src="${d.imgN}" style="width:96px;height:48px">` : '<span class="ph" style="width:96px;height:48px">2:1</span>'}<div><b>Notificação do celular</b><small>2:1 · 1440 × 720 · opcional<br>Sem ela, o painel adapta a da janela.</small>${d.imgN ? `<span class="${d.wN ? 'wn2' : 'ok2'}">${d.wN ? '! ajustada' : '✓ pronta'} · ${Math.round(d.imgN.length * 0.75 / 1024)} KB</span> <span class="ok2" data-av="semN" style="color:var(--bad);cursor:pointer">tirar</span>` : '<span class="ok2" style="color:var(--g)">Escolher imagem</span>'}</div><input type="file" accept="image/*" data-art="N" hidden></label>
    </div></div>
-   <div class="fl"><label>Onde aparece</label><div class="ck"><button class="${d.janela ? 'on' : ''}" data-avb="janela"><i>${d.janela ? '✓' : ''}</i>Janela ao abrir o app</button><button class="${d.notif ? 'on' : ''}" data-avb="notif"><i>${d.notif ? '✓' : ''}</i>Notificação do celular (Android)</button></div></div>
+   <div class="fl"><label>Onde aparece</label><div class="ck"><button class="${d.janela ? 'on' : ''}" data-avb="janela"><i>${d.janela ? '✓' : ''}</i>Janela ao abrir o app</button><button class="${d.notif ? 'on' : ''}" data-avb="notif"><i>${d.notif ? '✓' : ''}</i>Notificação do celular (Android)</button>${role === 'admin' ? `<button class="${d.bolha ? 'on' : ''}" data-avb="bolha"><i>${d.bolha ? '✓' : ''}</i>Botão surpresa (bolinha que sobe)</button>` : ''}</div></div>
+   ${d.bolha ? `<div class="fl bsx"><div class="bsw"><b>Ativação especial: aparece uma única vez</b>Cada pessoa vê a bolinha <b>uma vez só</b>. Se ela não tocar até a bolinha chegar ao topo, a bolinha some e <b>não aparece mais</b> — só numa nova ativação criada aqui. Use só em ocasiões especiais (ações de marca, prêmios). A bolinha substitui a janela e a notificação: a janela só abre quando a pessoa toca.</div>
+    <label class="up" style="background:transparent">${d.imgB ? `<span class="bl"><img src="${d.imgB}"></span>` : '<span class="ph bl">logo</span>'}<div><b>Imagem da bolinha</b><small>Logo da marca, quadrado, mínimo 256 × 256. O painel centraliza no círculo e usa a cor do canto da imagem como fundo.</small>${d.imgB ? `<span class="${d.wB ? 'wn2' : 'ok2'}">${d.wB ? '! pequena' : '✓ pronta'} · ${Math.round(d.imgB.length * 0.75 / 1024)} KB</span>` : '<span class="ok2" style="color:var(--g)">Escolher imagem</span>'}</div><input type="file" accept="image/*" data-art="B" hidden></label>
+    <div class="g2"><div class="fl"><label>Velocidade</label><div class="chips">${[[8, 'Rápida · 8 s'], [12, 'Normal · 12 s'], [16, 'Lenta · 16 s']].map(([v, l]) => `<button class="${d.bF.dur === v ? 'on' : ''}" data-bf="dur:${v}">${l}</button>`).join('')}</div></div><div class="fl"><label>Lado em que sobe</label><div class="chips">${[['esq', 'Esquerda'], ['sort', 'Sorteado'], ['dir', 'Direita']].map(([v, l]) => `<button class="${d.bF.side === v ? 'on' : ''}" data-bf="side:${v}">${l}</button>`).join('')}</div></div></div>
+    <div class="g2"><div class="fl"><label>Quando aparece</label><div class="chips">${[['abrir', 'Ao abrir o app'], ['treino', 'Depois de terminar um treino'], ['horario', 'A partir do horário de início']].map(([v, l]) => `<button class="${d.bF.when === v ? 'on' : ''}" data-bf="when:${v}">${l}</button>`).join('')}</div></div><div class="fl"><label>Chance de aparecer (até aparecer a única vez)</label><div class="chips">${[[1, 'Na primeira chance'], [5, '1 em cada 5'], [10, '1 em cada 10']].map(([v, l]) => `<button class="${d.bF.chance === v ? 'on' : ''}" data-bf="chance:${v}">${l}</button>`).join('')}</div></div></div>
+    <div class="note">Nunca aparece durante o treino. Com "reduzir movimento" ligado no celular, a bolinha fica parada num canto pelo mesmo tempo.</div></div>` : ''}
    <div class="fl"><label>Tipo</label><div class="ck"><button class="${!d.oferta ? 'on' : ''}" data-avo="0"><i>${!d.oferta ? '✓' : ''}</i>Recado do Gravity</button><button class="${d.oferta ? 'on' : ''}" data-avo="1"><i>${d.oferta ? '✓' : ''}</i>Oferta ou publicidade</button></div><div class="note">Oferta ou publicidade vai só para quem ligou “Receber ofertas” no app (LGPD).</div></div>
   </div></section>
   <section class="tile s6"><h3>Prévia ao vivo<small>atualiza enquanto você digita</small></h3><div id="avPrev">${prevHTML()}</div><div class="chk" id="avChk">${chkHTML()}</div></section>
   <section class="tile s6"><h3>Para quem</h3><div class="fm">${d.from && d.who === 'pessoas' ? `<div class="selbar">Veio de <b>${esc(d.from)}</b>: ${d.pick.length} ${d.pick.length === 1 ? 'pessoa já escolhida' : 'pessoas já escolhidas'}</div>` : ''}
-   <div class="seg" style="width:max-content">${[['todos', 'Todos'], ['pessoas', 'Escolher pessoas'], ['filtro', 'Filtro']].map(([k, l]) => `<button class="${d.who === k ? 'on' : ''}" data-avw="${k}">${l}</button>`).join('')}</div>
+   <div class="seg" style="width:max-content">${[['todos', 'Todos'], ['pessoas', 'Escolher pessoas'], ['filtro', 'Filtro']].filter(([k]) => k !== 'pessoas' || role !== 'semnomes').map(([k, l]) => `<button class="${d.who === k ? 'on' : ''}" data-avw="${k}">${l}</button>`).join('')}</div>
    ${d.who === 'filtro' ? `<div class="chips">${chip('a30', 'Treinou nos últimos 30 dias')}${chip('sum', 'Sumidos há 14+ dias')}${chip('and', 'Android')}${chip('ios', 'iPhone e navegador')}
      <select class="inp sm" id="avPlan"><option value="">Plano: qualquer</option>${plans.map((p) => `<option ${f.plan === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select><select class="inp sm" id="avVer"><option value="">Versão: qualquer</option>${vers.map((v) => `<option ${f.ver === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
      <span class="dis">Sexo · em breve</span><span class="dis">Idade · em breve</span></div>` : ''}${people}
@@ -637,7 +659,8 @@ function avRefresh() { const p = $('#avPrev'); if (p) p.innerHTML = prevHTML(); 
 function bindAvisos() {
   document.querySelectorAll('[data-fk]').forEach((el) => (el.oninput = () => { draft[el.dataset.fk] = el.value; const c = $('#c-' + el.dataset.fk); if (c) c.textContent = el.value.length + '/' + LIM[el.dataset.fk]; avRefresh(); }));
   document.querySelectorAll('[data-art]').forEach((el) => (el.onchange = () => pickArt(el.dataset.art, el.files[0])));
-  document.querySelectorAll('[data-avb]').forEach((b) => (b.onclick = () => { draft[b.dataset.avb] = !draft[b.dataset.avb]; render(); }));
+  document.querySelectorAll('[data-avb]').forEach((b) => (b.onclick = () => { const k = b.dataset.avb; draft[k] = !draft[k]; if (k === 'bolha' && draft.bolha) { draft.janela = false; draft.notif = false; } if (k !== 'bolha' && draft[k]) draft.bolha = false; render(); }));
+  document.querySelectorAll('[data-bf]').forEach((b) => (b.onclick = () => { const [k, v] = b.dataset.bf.split(':'); draft.bF[k] = isNaN(Number(v)) ? v : Number(v); render(); }));
   document.querySelectorAll('[data-avo]').forEach((b) => (b.onclick = () => { draft.oferta = b.dataset.avo === '1'; render(); }));
   document.querySelectorAll('[data-avw]').forEach((b) => (b.onclick = () => { draft.who = b.dataset.avw; render(); }));
   document.querySelectorAll('[data-avf]').forEach((b) => (b.onclick = () => { draft.f[b.dataset.avf] = !draft.f[b.dataset.avf]; render(); }));
@@ -659,7 +682,7 @@ function bindAvisos() {
 }
 async function fetchImgs(a) {
   const g = async (k) => { try { return ((await db.collection('avisos').doc(a.id).collection('img').doc(k).get()).data() || {}).d || ''; } catch (e) { return ''; } };
-  return DEMO ? [a._imgJ || '', a._imgN || ''] : Promise.all([g('janela'), g('notif')]);
+  return DEMO ? [a._imgJ || '', a._imgN || '', a._imgB || ''] : Promise.all([g('janela'), g('notif'), g('bolha')]);
 }
 async function avAction(k, id) {
   if (k === 'novo') { draft = newDraft(); imJ = null; render(); return window.scrollTo(0, 0); }
@@ -672,8 +695,8 @@ async function avAction(k, id) {
   }
   if (k === 'abrir' || k === 'dup') {
     const a = AV.find((x) => x.id === id); if (!a) return;
-    const [j, n] = await fetchImgs(a);
-    draft = Object.assign(newDraft(), { id: k === 'abrir' ? a.id : null, t: a.t || '', tag: a.tag || '', d: a.d || '', btn: a.btn || '', actK: (a.act || {}).k || 'tela', actV: (a.act || {}).k === 'link' ? '' : (a.act || {}).v || '', link: (a.act || {}).k === 'link' ? a.act.v : '', janela: a.janela !== false, notif: !!a.notif, oferta: !!a.oferta, imgJ: j, imgN: a.notifArt ? n : '', cropY: a.cropY || 0 });
+    const [j, n, bi] = await fetchImgs(a);
+    draft = Object.assign(newDraft(), { id: k === 'abrir' ? a.id : null, t: a.t || '', tag: a.tag || '', d: a.d || '', btn: a.btn || '', actK: (a.act || {}).k || 'tela', actV: (a.act || {}).k === 'link' ? '' : (a.act || {}).v || '', link: (a.act || {}).k === 'link' ? a.act.v : '', janela: a.janela !== false, notif: !!a.notif, oferta: !!a.oferta, imgJ: j, imgN: a.notifArt ? n : '', cropY: a.cropY || 0, bolha: !!a.bolha, bF: Object.assign(newDraft().bF, a.bolha || {}), imgB: bi || '' });
     if (a.who) Object.assign(draft, { who: a.who.who || 'todos', f: Object.assign(newDraft().f, a.who.f || {}), pick: a.who.pick || [] });
     imJ = null; await autoCrop(); render(); return window.scrollTo(0, 0);
   }
@@ -685,26 +708,28 @@ async function avSave(mode) {
   const d = draft, start = d.start ? new Date(d.start).getTime() : Date.now(), end = d.end ? new Date(d.end).getTime() : Date.now() + 14 * D;
   if (mode !== 'rascunho') {
     if (!d.t.trim()) return toast('Falta o título.');
-    if (!d.janela && !d.notif) return toast('Escolha onde o aviso aparece.');
-    if (d.janela && !d.imgJ) return toast('Falta a arte da janela (4:5).');
+    if (!d.janela && !d.notif && !d.bolha) return toast('Escolha onde o aviso aparece.');
+    if ((d.janela || d.bolha) && !d.imgJ) return toast('Falta a arte da janela (4:5).');
+    if (d.bolha && !d.imgB) return toast('Falta a imagem da bolinha.');
     if (end <= Math.max(start, Date.now())) return toast('A data de fim precisa ser depois do início.');
     if (d.actK === 'link' && !/^https:\/\/\S+\.\S+/.test(d.link)) return toast('O link precisa começar com https://');
   }
   let L = avRecips(), all = d.who === 'todos' && !d.oferta;
   if (mode === 'teste') { L = U.filter((r) => (r.email || '').toLowerCase() === (me.email || '').toLowerCase()); all = false; if (!L.length && !DEMO) return toast('Sua conta (' + me.email + ') não aparece entre os usuários do app. Entre no app com ela e ligue o compartilhamento de treino.'); }
-  if (mode === 'enviar') { if (!all && !L.length) return toast('Ninguém recebe com essa escolha.'); if (!confirm(`Enviar “${d.t}” para ${all ? 'todos (' + L.length + ' no painel)' : L.length + (L.length === 1 ? ' pessoa' : ' pessoas')}? Depois de enviado, dá para encerrar, mas não para editar.`)) return; }
-  const doc = { t: d.t.trim(), tag: d.tag.trim(), d: d.d.trim(), btn: d.btn.trim(), act: d.actK === 'link' ? { k: 'link', v: d.link } : { k: 'tela', v: d.actV }, janela: d.janela, notif: d.notif, oferta: d.oferta, all, n: L.length, start, end, status: mode === 'rascunho' ? 'rascunho' : 'enviado', teste: mode === 'teste', createdAt: Date.now(), by: me.email, notifArt: !!d.imgN, cropY: d.cropY, who: { who: d.who, f: d.f, pick: d.pick }, whoTxt: mode === 'teste' ? 'Teste' : whoTxt() };
+  if (mode === 'enviar') { if (!all && !L.length) return toast('Ninguém recebe com essa escolha.'); if (!confirm(`${d.bolha ? 'ATIVAÇÃO ESPECIAL: a bolinha aparece UMA ÚNICA VEZ para cada pessoa. Quem não tocar não verá de novo.\n\n' : ''}Enviar “${d.t}” para ${all ? 'todos (' + L.length + ' no painel)' : L.length + (L.length === 1 ? ' pessoa' : ' pessoas')}? Depois de enviado, dá para encerrar, mas não para editar.`)) return; }
+  const doc = { t: d.t.trim(), tag: d.tag.trim(), d: d.d.trim(), btn: d.btn.trim(), act: d.actK === 'link' ? { k: 'link', v: d.link } : { k: 'tela', v: d.actV }, janela: d.bolha ? false : d.janela, notif: d.bolha ? false : d.notif, bolha: d.bolha ? Object.assign({}, d.bF) : null, oferta: d.oferta, all, n: L.length, start, end, status: mode === 'rascunho' ? 'rascunho' : 'enviado', teste: mode === 'teste', createdAt: Date.now(), by: me.email, notifArt: !!d.imgN, cropY: d.cropY, who: { who: d.who, f: d.f, pick: d.pick }, whoTxt: mode === 'teste' ? 'Teste' : whoTxt() };
   if (mode !== 'rascunho') doc.sentAt = Date.now();
   avBusy = true; toast(mode === 'rascunho' ? 'Salvando…' : 'Enviando…');
   try {
-    if (DEMO) { const id = d.id || 'demo' + Date.now(); AV = AV.filter((a) => a.id !== id).concat(Object.assign({ id, _imgJ: d.imgJ, _imgN: d.imgN }, doc)); avEv[id] = { seen: 0, tap: 0, close: 0, notif: 0 }; }
+    if (DEMO) { const id = d.id || 'demo' + Date.now(); AV = AV.filter((a) => a.id !== id).concat(Object.assign({ id, _imgJ: d.imgJ, _imgN: d.imgN, _imgB: d.imgB }, doc)); avEv[id] = { seen: 0, tap: 0, close: 0, notif: 0 }; }
     else {
       const ref = d.id ? db.collection('avisos').doc(d.id) : db.collection('avisos').doc();
       // 1) quem recebe (antes do aviso ficar "enviado"), 2) imagens, 3) o aviso.
       if (mode !== 'rascunho' && !all) for (let i = 0; i < L.length; i += 400) { const b = db.batch(); L.slice(i, i + 400).forEach((r) => b.set(ref.collection('to').doc(r.uid), { t: Date.now() })); await b.commit(); }
       const b = db.batch();
       if (d.imgJ) b.set(ref.collection('img').doc('janela'), { d: d.imgJ });
-      const nImg = d.imgN || d.auto; if (nImg) b.set(ref.collection('img').doc('notif'), { d: nImg });
+      if (d.bolha && d.imgB) b.set(ref.collection('img').doc('bolha'), { d: d.imgB });
+      const nImg = d.imgN || d.auto; if (nImg && !d.bolha) b.set(ref.collection('img').doc('notif'), { d: nImg });
       b.set(ref, doc); await b.commit();
       AV = AV.filter((a) => a.id !== ref.id).concat(Object.assign({ id: ref.id }, doc)); avEv[ref.id] = { seen: 0, tap: 0, close: 0, notif: 0 };
     }

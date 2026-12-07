@@ -4,6 +4,9 @@
 (function () {
   'use strict';
   const CHANGELOG = [
+    { v: '0.59.0', date: '2026-12-07', items: [
+      { icon: 'sparkle', t: 'Botão surpresa', d: 'De vez em quando, numa ação especial, uma bolinha sobe pela tela. Se tocar a tempo, ganha a surpresa. Ela aparece uma única vez: se passar, não volta.', main: true },
+    ] },
     { v: '0.58.0', date: '2026-12-04', items: [
       { icon: 'bell', t: 'Avisos do Gravity', d: 'Recados, desafios e novidades aparecem numa janela ao abrir o app e, no Android, também como notificação. Escolha o que receber em Configurações › Seus dados.', main: true },
       { icon: 'info', t: 'Ofertas só se você quiser', d: 'Promoções do Gravity e de parceiros só chegam se você ligar "Receber ofertas e publicidade". Vem desligado. Política de Privacidade 1.3.' },
