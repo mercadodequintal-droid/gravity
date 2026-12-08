@@ -565,15 +565,55 @@ function ratioWarn(im, want, label) {
   return out.join(' ');
 }
 async function autoCrop() { if (!draft.imgJ) { draft.auto = ''; return; } if (!imJ) imJ = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.src = draft.imgJ; }); draft.auto = cover(imJ, 1080, 540, draft.cropY); }
+// Editor de imagem (08/12, pedido do dono): ao escolher a imagem, abre uma janela para mover com o mouse (ou o dedo),
+// dar zoom (roda do mouse, botões ou barra) e escolher a cor do fundo; o resultado sai no tamanho certo de cada uso.
+const ART = { J: { w: 1080, h: 1350, sw: 320, sh: 400, t: 'Janela no app · 4:5' }, N: { w: 1440, h: 720, sw: 480, sh: 240, t: 'Notificação do celular · 2:1' }, B: { w: 512, h: 512, sw: 320, sh: 320, t: 'Bolinha do botão surpresa', round: true } };
+const ORIG = {};
+function cornerColor(im) { const t = document.createElement('canvas'); t.width = im.width; t.height = im.height; const g = t.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(2, 2, 1, 1).data; const h = (v) => v.toString(16).padStart(2, '0'); return d[3] > 10 ? '#' + h(d[0]) + h(d[1]) + h(d[2]) : '#111111'; }
+function drawArt(g, im, W, H, st, f) { g.fillStyle = st.bg; g.fillRect(0, 0, W, H); const base = Math.max(st.sw / im.width, st.sh / im.height), sc = base * st.z * f, w = im.width * sc, h = im.height * sc; g.drawImage(im, W / 2 - w / 2 + st.x * f, H / 2 - h / 2 + st.y * f, w, h); }
+function cropper(k, im, prev) {
+  const A = ART[k], base = Math.max(A.sw / im.width, A.sh / im.height), fit = Math.min(A.sw / im.width, A.sh / im.height);
+  const st = Object.assign({ z: k === 'B' ? (fit * 0.76) / base : 1, x: 0, y: 0, bg: k === 'B' ? cornerColor(im) : '#111111', sw: A.sw, sh: A.sh }, prev || {});
+  closeOv(); const o = document.createElement('div'); o.className = 'ov'; o.id = 'ov';
+  o.innerHTML = `<div class="modal crop-m"><div class="mh"><h3>Ajustar imagem</h3><button class="xb" data-cx>${li('x')}</button></div><div class="sub">${A.t} · arraste para mover, use a roda do mouse ou os botões para o zoom.</div>
+   <div class="cstage${A.round ? ' round' : ''}" style="width:${A.sw}px;height:${A.sh}px"><canvas width="${A.sw * 2}" height="${A.sh * 2}" style="width:${A.sw}px;height:${A.sh}px"></canvas>${A.round ? '<i class="cmask"></i>' : ''}</div>
+   <div class="cctl"><button class="btn" data-cz="-">−</button><input type="range" min="0.2" max="4" step="0.01" value="${st.z}" id="cz"><button class="btn" data-cz="+">+</button></div>
+   <div class="cctl"><button class="btn" data-cf="fill">Preencher</button><button class="btn" data-cf="fit">Mostrar inteira</button><button class="btn" data-cf="center">Centralizar</button><label class="cbg">Fundo <input type="color" id="cbg" value="${st.bg}"></label></div>
+   <div class="mrow"><span class="mnote">${A.round ? 'O círculo mostra como a bolinha aparece no app.' : 'O quadro mostra exatamente o que vai aparecer.'}</span><button class="btn" data-cx>Cancelar</button><button class="btn pri" data-cok>Usar esta imagem</button></div></div>`;
+  document.body.appendChild(o);
+  const cv = o.querySelector('canvas'), g = cv.getContext('2d'), zi = o.querySelector('#cz');
+  const draw = () => drawArt(g, im, cv.width, cv.height, st, 2);
+  const setZ = (z) => { st.z = Math.max(0.2, Math.min(4, z)); zi.value = st.z; draw(); };
+  draw();
+  let drag = null;
+  cv.onpointerdown = (e) => { cv.setPointerCapture(e.pointerId); drag = [e.clientX, e.clientY, st.x, st.y]; cv.style.cursor = 'grabbing'; };
+  cv.onpointermove = (e) => { if (!drag) return; st.x = drag[2] + (e.clientX - drag[0]); st.y = drag[3] + (e.clientY - drag[1]); draw(); };
+  cv.onpointerup = () => { drag = null; cv.style.cursor = 'grab'; };
+  cv.onwheel = (e) => { e.preventDefault(); setZ(st.z * (e.deltaY < 0 ? 1.06 : 1 / 1.06)); };
+  zi.oninput = () => setZ(Number(zi.value));
+  o.querySelectorAll('[data-cz]').forEach((b) => (b.onclick = () => setZ(st.z * (b.dataset.cz === '+' ? 1.12 : 1 / 1.12))));
+  o.querySelectorAll('[data-cf]').forEach((b) => (b.onclick = () => { const f = b.dataset.cf; if (f === 'fill') setZ(1); if (f === 'fit') setZ((fit * (A.round ? 0.76 : 1)) / base); st.x = 0; st.y = 0; draw(); }));
+  o.querySelector('#cbg').oninput = (e) => { st.bg = e.target.value; draw(); };
+  o.querySelectorAll('[data-cx]').forEach((b) => (b.onclick = closeOv));
+  o.onclick = (e) => { if (e.target === o) closeOv(); };
+  o.querySelector('[data-cok]').onclick = async () => {
+    const c = document.createElement('canvas'); c.width = A.w; c.height = A.h; drawArt(c.getContext('2d'), im, A.w, A.h, st, A.w / A.sw);
+    ORIG[k] = { im, st: Object.assign({}, st) };
+    if (k === 'J') { draft.imgJ = enc(c); draft.wJ = im.width < 900 ? 'A arte é pequena e pode ficar borrada.' : ''; imJ = null; await autoCrop(); }
+    else if (k === 'N') { draft.imgN = enc(c); draft.wN = im.width < 1200 ? 'A arte é pequena e pode ficar borrada.' : ''; }
+    else { draft.imgB = c.toDataURL('image/png'); if (draft.imgB.length > 700000) draft.imgB = c.toDataURL('image/jpeg', 0.88); draft.wB = im.width < 256 || im.height < 256 ? 'A imagem é pequena (mínimo 256 × 256) e pode ficar borrada.' : ''; }
+    closeOv(); render();
+  };
+}
 async function pickArt(k, file) {
   if (!file) return;
-  try {
-    const im = await readImg(file);
-    if (k === 'J') { imJ = im; draft.imgJ = cover(im, 1080, 1350); draft.wJ = ratioWarn(im, 0.8, 'janela'); await autoCrop(); }
-    else if (k === 'B') { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); const t = document.createElement('canvas'); t.width = im.width; t.height = im.height; const tg = t.getContext('2d'); tg.drawImage(im, 0, 0); const px = tg.getImageData(2, 2, 1, 1).data; g.fillStyle = px[3] > 10 ? `rgb(${px[0]},${px[1]},${px[2]})` : '#111111'; g.fillRect(0, 0, 512, 512); const s2 = 512 * 0.76 / Math.max(im.width, im.height); g.drawImage(im, (512 - im.width * s2) / 2, (512 - im.height * s2) / 2, im.width * s2, im.height * s2); draft.imgB = c.toDataURL('image/png'); if (draft.imgB.length > 700000) draft.imgB = c.toDataURL('image/jpeg', 0.88); draft.wB = im.width < 256 || im.height < 256 ? 'A imagem é pequena (mínimo 256 × 256) e pode ficar borrada.' : ''; }
-    else { draft.imgN = cover(im, 1440, 720); draft.wN = ratioWarn(im, 2, 'notificação'); }
-  } catch (e) { toast('Não deu para abrir essa imagem.'); }
-  render();
+  try { cropper(k, await readImg(file)); } catch (e) { toast('Não deu para abrir essa imagem.'); }
+}
+// Reabrir o ajuste: usa a imagem original escolhida nesta sessão (ou a já salva, se o aviso veio de um rascunho).
+async function adjArt(k) {
+  if (ORIG[k]) return cropper(k, ORIG[k].im, ORIG[k].st);
+  const src = { J: draft.imgJ, N: draft.imgN, B: draft.imgB }[k]; if (!src) return;
+  const im = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = src; }); cropper(k, im);
 }
 
 // ---------- telas ----------
@@ -631,12 +671,12 @@ function avEditor() {
    <div class="g3">${fld('btn', 'Texto do botão')}<div class="fl"><label>O que o botão faz</label><select class="inp" id="avAct">${AV_GO.map(([k, l]) => `<option value="tela:${k}" ${d.actK === 'tela' && d.actV === k ? 'selected' : ''}>${k ? 'Abrir: ' : ''}${l}</option>`).join('')}<option value="link:" ${d.actK === 'link' ? 'selected' : ''}>Abrir um link (site)</option></select></div></div>
    ${d.actK === 'link' ? `<div class="fl"><label>Link (começa com https://)</label><input class="inp" id="avLink" value="${esc(d.link)}" placeholder="https://"></div>` : ''}
    <div class="fl"><label>Artes</label><div class="g2">
-    <label class="up">${d.imgJ ? `<img src="${d.imgJ}" style="width:64px;height:80px">` : '<span class="ph" style="width:64px;height:80px">4:5</span>'}<div><b>Janela no app</b><small>4:5 · 1080 × 1350 · obrigatória<br>Aparece quando a pessoa abre o app.</small>${d.imgJ ? `<span class="${d.wJ ? 'wn2' : 'ok2'}">${d.wJ ? '! ajustada' : '✓ pronta'} · ${Math.round(d.imgJ.length * 0.75 / 1024)} KB</span>` : '<span class="ok2" style="color:var(--g)">Escolher imagem</span>'}</div><input type="file" accept="image/*" data-art="J" hidden></label>
-    <label class="up">${d.imgN ? `<img src="${d.imgN}" style="width:96px;height:48px">` : '<span class="ph" style="width:96px;height:48px">2:1</span>'}<div><b>Notificação do celular</b><small>2:1 · 1440 × 720 · opcional<br>Sem ela, o painel adapta a da janela.</small>${d.imgN ? `<span class="${d.wN ? 'wn2' : 'ok2'}">${d.wN ? '! ajustada' : '✓ pronta'} · ${Math.round(d.imgN.length * 0.75 / 1024)} KB</span> <span class="ok2" data-av="semN" style="color:var(--bad);cursor:pointer">tirar</span>` : '<span class="ok2" style="color:var(--g)">Escolher imagem</span>'}</div><input type="file" accept="image/*" data-art="N" hidden></label>
+    <label class="up">${d.imgJ ? `<img src="${d.imgJ}" style="width:64px;height:80px">` : '<span class="ph" style="width:64px;height:80px">4:5</span>'}<div><b>Janela no app</b><small>4:5 · 1080 × 1350 · obrigatória<br>Aparece quando a pessoa abre o app.</small>${d.imgJ ? `<span class="${d.wJ ? 'wn2' : 'ok2'}">${d.wJ ? '! pequena' : '✓ pronta'} · ${Math.round(d.imgJ.length * 0.75 / 1024)} KB</span> <span class="ok2 adj" data-adj="J">ajustar</span>` : '<span class="ok2" style="color:var(--g)">Escolher imagem</span>'}</div><input type="file" accept="image/*" data-art="J" hidden></label>
+    <label class="up">${d.imgN ? `<img src="${d.imgN}" style="width:96px;height:48px">` : '<span class="ph" style="width:96px;height:48px">2:1</span>'}<div><b>Notificação do celular</b><small>2:1 · 1440 × 720 · opcional<br>Sem ela, o painel adapta a da janela.</small>${d.imgN ? `<span class="${d.wN ? 'wn2' : 'ok2'}">${d.wN ? '! pequena' : '✓ pronta'} · ${Math.round(d.imgN.length * 0.75 / 1024)} KB</span> <span class="ok2 adj" data-adj="N">ajustar</span> <span class="ok2" data-av="semN" style="color:var(--bad);cursor:pointer">tirar</span>` : '<span class="ok2" style="color:var(--g)">Escolher imagem</span>'}</div><input type="file" accept="image/*" data-art="N" hidden></label>
    </div></div>
    <div class="fl"><label>Onde aparece</label><div class="ck"><button class="${d.janela ? 'on' : ''}" data-avb="janela"><i>${d.janela ? '✓' : ''}</i>Janela ao abrir o app</button><button class="${d.notif ? 'on' : ''}" data-avb="notif"><i>${d.notif ? '✓' : ''}</i>Notificação do celular (Android)</button>${role === 'admin' ? `<button class="${d.bolha ? 'on' : ''}" data-avb="bolha"><i>${d.bolha ? '✓' : ''}</i>Botão surpresa (bolinha que sobe)</button>` : ''}</div></div>
    ${d.bolha ? `<div class="fl bsx"><div class="bsw"><b>Ativação especial: aparece uma única vez</b>Cada pessoa vê a bolinha <b>uma vez só</b>. Se ela não tocar até a bolinha chegar ao topo, a bolinha some e <b>não aparece mais</b> — só numa nova ativação criada aqui. Use só em ocasiões especiais (ações de marca, prêmios). A bolinha substitui a janela e a notificação: a janela só abre quando a pessoa toca.</div>
-    <label class="up" style="background:transparent">${d.imgB ? `<span class="bl"><img src="${d.imgB}"></span>` : '<span class="ph bl">logo</span>'}<div><b>Imagem da bolinha</b><small>Logo da marca, quadrado, mínimo 256 × 256. O painel centraliza no círculo e usa a cor do canto da imagem como fundo.</small>${d.imgB ? `<span class="${d.wB ? 'wn2' : 'ok2'}">${d.wB ? '! pequena' : '✓ pronta'} · ${Math.round(d.imgB.length * 0.75 / 1024)} KB</span>` : '<span class="ok2" style="color:var(--g)">Escolher imagem</span>'}</div><input type="file" accept="image/*" data-art="B" hidden></label>
+    <label class="up" style="background:transparent">${d.imgB ? `<span class="bl"><img src="${d.imgB}"></span>` : '<span class="ph bl">logo</span>'}<div><b>Imagem da bolinha</b><small>Logo da marca, quadrado, mínimo 256 × 256. Ao escolher, abre o ajuste: mova, dê zoom e escolha a cor do fundo.</small>${d.imgB ? `<span class="${d.wB ? 'wn2' : 'ok2'}">${d.wB ? '! pequena' : '✓ pronta'} · ${Math.round(d.imgB.length * 0.75 / 1024)} KB</span> <span class="ok2 adj" data-adj="B">ajustar</span>` : '<span class="ok2" style="color:var(--g)">Escolher imagem</span>'}</div><input type="file" accept="image/*" data-art="B" hidden></label>
     <div class="g2"><div class="fl"><label>Velocidade</label><div class="chips">${[[8, 'Rápida · 8 s'], [12, 'Normal · 12 s'], [16, 'Lenta · 16 s']].map(([v, l]) => `<button class="${d.bF.dur === v ? 'on' : ''}" data-bf="dur:${v}">${l}</button>`).join('')}</div></div><div class="fl"><label>Lado em que sobe</label><div class="chips">${[['esq', 'Esquerda'], ['sort', 'Sorteado'], ['dir', 'Direita']].map(([v, l]) => `<button class="${d.bF.side === v ? 'on' : ''}" data-bf="side:${v}">${l}</button>`).join('')}</div></div></div>
     <div class="g2"><div class="fl"><label>Quando aparece</label><div class="chips">${[['abrir', 'Ao abrir o app'], ['treino', 'Depois de terminar um treino'], ['horario', 'A partir do horário de início']].map(([v, l]) => `<button class="${d.bF.when === v ? 'on' : ''}" data-bf="when:${v}">${l}</button>`).join('')}</div></div><div class="fl"><label>Chance de aparecer (até aparecer a única vez)</label><div class="chips">${[[1, 'Na primeira chance'], [5, '1 em cada 5'], [10, '1 em cada 10']].map(([v, l]) => `<button class="${d.bF.chance === v ? 'on' : ''}" data-bf="chance:${v}">${l}</button>`).join('')}</div></div></div>
     <div class="note">Nunca aparece durante o treino. Com "reduzir movimento" ligado no celular, a bolinha fica parada num canto pelo mesmo tempo.</div></div>` : ''}
@@ -658,7 +698,8 @@ function avEditor() {
 function avRefresh() { const p = $('#avPrev'); if (p) p.innerHTML = prevHTML(); const c = $('#avChk'); if (c) c.innerHTML = chkHTML(); const n = $('#avCnt'); if (n) n.innerHTML = cntHTML(); const b = $('[data-av="enviar"]'); if (b) { const k = cnt(avRecips()).n; b.textContent = 'Enviar para ' + k + (k === 1 ? ' pessoa' : ' pessoas'); } }
 function bindAvisos() {
   document.querySelectorAll('[data-fk]').forEach((el) => (el.oninput = () => { draft[el.dataset.fk] = el.value; const c = $('#c-' + el.dataset.fk); if (c) c.textContent = el.value.length + '/' + LIM[el.dataset.fk]; avRefresh(); }));
-  document.querySelectorAll('[data-art]').forEach((el) => (el.onchange = () => pickArt(el.dataset.art, el.files[0])));
+  document.querySelectorAll('[data-art]').forEach((el) => (el.onchange = () => { pickArt(el.dataset.art, el.files[0]); el.value = ''; }));
+  document.querySelectorAll('[data-adj]').forEach((el) => (el.onclick = (e) => { e.preventDefault(); e.stopPropagation(); adjArt(el.dataset.adj); }));
   document.querySelectorAll('[data-avb]').forEach((b) => (b.onclick = () => { const k = b.dataset.avb; draft[k] = !draft[k]; if (k === 'bolha' && draft.bolha) { draft.janela = false; draft.notif = false; } if (k !== 'bolha' && draft[k]) draft.bolha = false; render(); }));
   document.querySelectorAll('[data-bf]').forEach((b) => (b.onclick = () => { const [k, v] = b.dataset.bf.split(':'); draft.bF[k] = isNaN(Number(v)) ? v : Number(v); render(); }));
   document.querySelectorAll('[data-avo]').forEach((b) => (b.onclick = () => { draft.oferta = b.dataset.avo === '1'; render(); }));
