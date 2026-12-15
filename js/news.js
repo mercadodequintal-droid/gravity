@@ -4,6 +4,9 @@
 (function () {
   'use strict';
   const CHANGELOG = [
+    { v: '0.61.0', date: '2026-12-15', items: [
+      { icon: 'cart', t: 'Loja com fotos', d: 'A prévia da Loja Gravity ganhou fotos dos produtos. Os pagamentos ainda estão sendo implantados.' },
+    ] },
     { v: '0.60.0', date: '2026-12-15', items: [
       { icon: 'kettle', t: 'Treinos de CrossFit', d: 'WODs nos formatos AMRAP, EMOM, For Time e Tabata, com cronômetro de cada formato, versão completa ou adaptada e histórico dos seus resultados. Monte também o seu WOD. Em Planos › Criar novo plano ou Progresso › Explorar.' },
       { icon: 'users', t: 'Mural da academia', d: 'Entre com o código da sua academia e poste seus treinos, reaja e comente os da galera. Em Progresso › Explorar › Mural.' },

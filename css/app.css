@@ -2683,3 +2683,8 @@ img.avatar-img { width: 100% !important; height: 100% !important; object-fit: co
 .lj-opt.on { border-color: var(--gold); } .lj-opt.on i { border-color: var(--gold); box-shadow: inset 0 0 0 4px var(--bg), inset 0 0 0 10px var(--gold); } .lj-opt b { display: block; } .lj-opt small { color: var(--text-2); font-size: 12px; }
 .lj-wip { text-align: center; padding: 8px 4px 4px; } .lj-wip .ic { width: 64px; height: 64px; border-radius: 20px; margin: 4px auto 12px; display: grid; place-items: center; background: rgba(var(--acc-rgb), .12); color: var(--gold-2); }
 .lj-wip h3 { margin: 0 0 8px; } .lj-wip p { color: var(--text-2); font-size: 13.5px; line-height: 1.5; margin: 0 0 10px; } .lj-wip p b { color: var(--text); }
+/* v0.61 · fotos da loja (15/12) */
+.lj-art.ph { background: #151515; } .lj-art.ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lj-art.ph.sm img { border-radius: 10px; }
+.lj-hero.ph { background-size: cover; background-position: right center; min-height: 168px; }
+.lj-hero.ph > div:first-child { max-width: 58%; }

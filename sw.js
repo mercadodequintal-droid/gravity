@@ -1,5 +1,5 @@
 // Gerado por tools/web.sh. Guarda o app no celular para abrir sem internet; versão nova troca o cache.
-const CACHE = 'gravity-0.60.0-20261215192050';
+const CACHE = 'gravity-0.61.0-20261215210937';
 const FILES = [
   './',
   "css/app.css",
@@ -715,6 +715,16 @@ const FILES = [
   "img/g-mark-dark.png",
   "img/g-mark.png",
   "img/g-tile.png",
+  "img/loja/lj-camiseta.jpg",
+  "img/loja/lj-cinto.jpg",
+  "img/loja/lj-coqueteleira.jpg",
+  "img/loja/lj-creatina.jpg",
+  "img/loja/lj-elasticos.jpg",
+  "img/loja/lj-garrafa.jpg",
+  "img/loja/lj-oferta.jpg",
+  "img/loja/lj-strap.jpg",
+  "img/loja/lj-toalha.jpg",
+  "img/loja/lj-whey.jpg",
   "img/news/0.28.0.jpg",
   "img/news/0.29.0.jpg",
   "img/news/0.30.0.jpg",

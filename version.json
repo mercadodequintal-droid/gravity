@@ -1,20 +1,11 @@
 {
- "versionCode": 84,
- "versionName": "0.60.0",
+ "versionCode": 85,
+ "versionName": "0.61.0",
  "date": "2026-12-15",
- "apk": "download/Gravity-v0.60.0.apk",
+ "apk": "download/Gravity-v0.61.0.apk",
  "notes": [
   {
-   "t": "Treinos de CrossFit"
-  },
-  {
-   "t": "Mural da academia"
-  },
-  {
-   "t": "Progresso por objetivo e Recuperação"
-  },
-  {
-   "t": "Loja Gravity (em breve)"
+   "t": "Loja com fotos"
   }
  ]
 }
