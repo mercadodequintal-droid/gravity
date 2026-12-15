@@ -412,6 +412,7 @@
       ['sports', 'bolt', 'Para meu esporte', '20 esportes, academia ou sem equipamento'],
       ['weak', 'trophy', 'Pontos fracos', 'O app acha o que está para trás e reforça', false, 'Novo'],
       ['rehab', 'plus', 'Fortalecer região', 'Joelho, ombro, lombar e mais, com segurança', false, 'Novo'],
+      ['crossfit', 'kettle', 'CrossFit', 'WOD: AMRAP, EMOM, For Time e Tabata', false, 'Novo'],
       ['models', 'layers', 'Modelo pronto', Store.TEMPLATES.length + ' planos: ABC, PPL, Upper/Lower, 5/3/1…'],
       ['new', 'edit', 'Do zero', 'Você escolhe cada exercício'],
     ];
@@ -424,6 +425,7 @@
         sports: () => { closeSheet(); push(Screens.SportList()); },
         weak: () => { closeSheet(); push(Weak.WeakScreen()); },
         rehab: () => { closeSheet(); push(Rehab.RegionPicker()); },
+        crossfit: () => { closeSheet(); push(Crossfit.Home()); },
         models: () => { closeSheet(); setTimeout(modelsSheet, 380); },
         new: () => { closeSheet(); newPlan(); },
         import: () => { closeSheet(); setTimeout(importSheet, 380); },
@@ -946,6 +948,8 @@
           Excuse.act({ op: 'open', y, m });
         },
         month: () => push(Screens.MonthSummary()),
+        goalc: () => push(Radar.GoalCards()), recov: () => push(Radar.Recovery()), food: () => push(Radar.FoodDiary()),
+        crossfit: () => push(Crossfit.Home()), mural: () => Mural.open(), loja: () => push(Loja.Home()),
       },
     };
     // v0.56 (item 33): Necrotério, Extrato de Desculpas e Resumo do mês com lugar fixo no Explorar.
@@ -964,7 +968,9 @@
       const got = Analytics.earned().size;
       const T = [['muscles', 'chart', 'Músculos', 'mapa e equilíbrio'], ['records', 'trophy', 'Recordes', nRec ? nRec + (nRec === 1 ? ' novo' : ' novos') : 'suas marcas'], ['body', 'weight', 'Corpo', 'peso e fotos'],
         ['tests', 'target', 'Testes', 'salto, sprint…'], ['medals', 'star', 'Conquistas', got + ' de ' + Analytics.MEDALS.length], ['hist', 'calendar', 'Histórico', nSess ? nSess + ' treinos' : 'seus treinos'],
-        ['necro', 'tomb', 'Necrotério', necroSub()], ['extrato', 'receipt', 'Extrato', extratoSub()], ['month', 'sparkle', 'Resumo', Analytics.month(new Date().getFullYear(), new Date().getMonth()).nome.toLowerCase()]];
+        ['necro', 'tomb', 'Necrotério', necroSub()], ['extrato', 'receipt', 'Extrato', extratoSub()], ['month', 'sparkle', 'Resumo', Analytics.month(new Date().getFullYear(), new Date().getMonth()).nome.toLowerCase()],
+        ['goalc', 'bolt', 'Por objetivo', 'força e explosão'], ['crossfit', 'kettle', 'CrossFit', 'WOD do dia'], ['recov', 'heart', 'Recuperação', 'sono e energia'],
+        ['mural', 'users', 'Mural', 'sua academia'], ['loja', 'cart', 'Loja', 'em breve']];
       return `<div class="pg-ex">${T.map(([a, ic, l, d]) => `<button class="press" data-a="${a}">${icon(ic, 'sm')}<b>${l}</b><small>${d}</small></button>`).join('')}</div>`;
     }
   }

@@ -8,7 +8,7 @@ const OWNER = 'ricardofdeveloper@gmail.com'; // só decide se mostra a tela "Ace
 const URL_PAINEL = 'https://mercadodequintal-droid.github.io/gravity/painel.html';
 const LOGO = 'img/g-logo.png';
 // Versões publicadas (marcas no gráfico de ativos). Acrescentar a data a cada publicação.
-const VERS = [['0.53.0', '2026-11-22', 'Extrato de Desculpas'], ['0.54.0', '2026-11-23', 'Necrotério e fotos'], ['0.55.0', '2026-11-27', 'excluir séries'], ['0.55.1', '2026-11-29', 'várias séries'], ['0.56.0', '2026-12-03', 'Explorar, linha do tempo e painel v3'], ['0.56.1', '2026-12-04', 'dados do painel voltam, poder até 8.001'], ['0.57.0', '2026-12-04', 'backup conferido'], ['0.58.0', '2026-12-04', 'avisos do dono'], ['0.59.0', '2026-12-07', 'botão surpresa']];
+const VERS = [['0.53.0', '2026-11-22', 'Extrato de Desculpas'], ['0.54.0', '2026-11-23', 'Necrotério e fotos'], ['0.55.0', '2026-11-27', 'excluir séries'], ['0.55.1', '2026-11-29', 'várias séries'], ['0.56.0', '2026-12-03', 'Explorar, linha do tempo e painel v3'], ['0.56.1', '2026-12-04', 'dados do painel voltam, poder até 8.001'], ['0.57.0', '2026-12-04', 'backup conferido'], ['0.58.0', '2026-12-04', 'avisos do dono'], ['0.59.0', '2026-12-07', 'botão surpresa'], ['0.60.0', '2026-12-15', 'CrossFit, mural e loja']];
 const LEVELS = { tudo: ['Tudo', 'Todo o painel, com nomes e os dados de saúde de quem autorizou.'], semsaude: ['Sem saúde', 'Tudo, menos peso, medidas, dores, check-in e quanto a pessoa paga.'], semnomes: ['Sem nomes', 'Só números e gráficos. Usuários aparecem como “Usuário 12”, sem e-mail e sem saúde.'] };
 const D = 864e5, $ = (s) => document.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -21,8 +21,8 @@ const REASON = { cansaco: 'Cansaço', trabalho: 'Trabalho', chuva: 'Chuva', dor:
 const KIND = { mensal: 'Mensalidade', wellhub: 'Wellhub', totalpass: 'TotalPass', outro: 'Outro' };
 const REG = { peitoral: ['Peitoral', 10, 20], ombros: ['Ombros', 10, 20], biceps: ['Bíceps', 8, 16], triceps: ['Tríceps', 8, 16], antebracos: ['Antebraços', 4, 12], abdomen: ['Abdômen', 6, 16], trapezio: ['Trapézio', 6, 16], dorsais: ['Dorsais', 10, 20], meio: ['Meio das costas', 8, 16], lombar: ['Lombar', 3, 10], gluteos: ['Glúteos', 8, 16], quadriceps: ['Quadríceps', 10, 20], posteriores: ['Posteriores', 8, 16], panturrilhas: ['Panturrilhas', 8, 16] };
 const FEEL = ['', 'Muito leve', 'Leve', 'Moderado', 'Pesado', 'Exaustivo'];
-const ICON = { avisos: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0', visao: 'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 8h6V4h-6z', usuarios: 'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8', treinos: 'M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12', saude: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z', funcoes: 'M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z', cruz: 'M4 19V9M10 19V5M16 19v-8M22 19H2', versoes: 'M7 2h10v20H7zM11 18h2', acesso: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', sair: 'M15 3h4v18h-4M10 17l5-5-5-5M15 12H3', sol: 'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', lua: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', relogio: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', trofeu: 'M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3', raio: 'M13 2 4 14h7l-1 8 9-12h-7z', moeda: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.8 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.6-.6-3-1.6M12 6v2M12 16v2' };
-const NAVS = [['visao', 'Visão'], ['usuarios', 'Usuários'], ['treinos', 'Treinos'], ['saude', 'Saúde'], ['funcoes', 'Funções'], ['cruz', 'Cruzar'], ['versoes', 'Versões'], ['avisos', 'Avisos'], ['acesso', 'Acesso']];
+const ICON = { academias: 'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 11h.01M15 11h.01', avisos: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0', visao: 'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 8h6V4h-6z', usuarios: 'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8', treinos: 'M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12', saude: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z', funcoes: 'M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z', cruz: 'M4 19V9M10 19V5M16 19v-8M22 19H2', versoes: 'M7 2h10v20H7zM11 18h2', acesso: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', sair: 'M15 3h4v18h-4M10 17l5-5-5-5M15 12H3', sol: 'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', lua: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', relogio: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', trofeu: 'M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3', raio: 'M13 2 4 14h7l-1 8 9-12h-7z', moeda: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.8 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.6-.6-3-1.6M12 6v2M12 16v2' };
+const NAVS = [['visao', 'Visão'], ['usuarios', 'Usuários'], ['treinos', 'Treinos'], ['saude', 'Saúde'], ['funcoes', 'Funções'], ['cruz', 'Cruzar'], ['versoes', 'Versões'], ['avisos', 'Avisos'], ['academias', 'Academias'], ['acesso', 'Acesso']];
 const svgI = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[k]}"/></svg>`;
 
 // ---------- temas (item 37, 04/12): Claro e Escuro (referências do dono) + o Dourado aprovado em 03/12 ----------
@@ -435,7 +435,7 @@ function csv() {
 }
 
 // ---------- tela ----------
-const TITLES = { visao: 'Visão geral', usuarios: 'Usuários', treinos: 'Treinos', saude: 'Saúde', funcoes: 'Funções', cruz: 'Cruzamentos', versoes: 'Versões e aparelhos', acesso: 'Acesso ao painel', avisos: 'Avisos' };
+const TITLES = { academias: 'Academias e mural', visao: 'Visão geral', usuarios: 'Usuários', treinos: 'Treinos', saude: 'Saúde', funcoes: 'Funções', cruz: 'Cruzamentos', versoes: 'Versões e aparelhos', acesso: 'Acesso ao painel', avisos: 'Avisos' };
 function go(t) {
   if (t.startsWith('st:')) { fl = t.slice(3); page = 'usuarios'; openU = null; }
   else if (t.startsWith('plan:')) { fl = t; page = 'usuarios'; openU = null; }
@@ -444,9 +444,9 @@ function go(t) {
   render(); window.scrollTo(0, 0);
 }
 function render() {
-  const nav = NAVS.filter(([k]) => (k !== 'acesso' || role === 'admin') && (k !== 'avisos' || canAv()) && (k !== 'saude' || canHealth()));
+  const nav = NAVS.filter(([k]) => (k !== 'acesso' || role === 'admin') && (k !== 'academias' || role === 'admin') && (k !== 'avisos' || canAv()) && (k !== 'saude' || canHealth()));
   const r = openU && U.find((u) => u.uid === openU);
-  const body = r ? ficha(r) : { visao, usuarios, treinos, saude, funcoes, cruz, versoes, acesso, avisos }[page]();
+  const body = r ? ficha(r) : { visao, usuarios, treinos, saude, funcoes, cruz, versoes, acesso, avisos, academias }[page]();
   const nToday = U.filter((u) => u.days && u.days.has(TODAY)).length, showPeriod = !r && ['visao', 'treinos'].includes(page);
   const search = page === 'usuarios' && !r ? `<label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="Buscar nome, e-mail ou plano" value="${esc(q)}"><kbd>/</kbd></label>` : '<span style="margin-left:auto"></span>';
   const ctrls = `${showPeriod ? `<div class="seg">${[[7, '7 dias'], [30, '30 dias'], [90, '90 dias'], [0, 'Tudo']].map(([n, l]) => `<button class="${period === n ? 'on' : ''}" data-per="${n}">${l}</button>`).join('')}</div>` : ''}
@@ -461,6 +461,7 @@ function render() {
    <main>${head}${body}</main></div>`;
   bindCharts();
   if (page === 'avisos') bindAvisos();
+  if (page === 'academias') bindGyms();
   bindExtras(); markSeen();
   document.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { page = b.dataset.p; openU = null; if (fl.startsWith('plan:')) fl = 'todos'; logTab(); render(); window.scrollTo(0, 0); }));
   document.querySelectorAll('[data-per]').forEach((b) => (b.onclick = () => { period = Number(b.dataset.per); render(); }));
@@ -796,6 +797,7 @@ let lastLoad = Date.now(), refreshing = false, LOG = [], logFl = 'tudo', RULES =
 function updBtn() { const old = Date.now() - lastLoad > 3600e3; return `<button class="upd ${refreshing ? 'load' : old ? 'old' : ''}" data-upd title="Busca de novo tudo no Firebase, sem recarregar a página">${li('refresh')}<span><b>${refreshing ? 'Atualizando…' : 'Atualizar dados'}</b><small>${refreshing ? 'buscando no Firebase' : 'última: ' + (old ? when(lastLoad) === 'hoje' ? 'há ' + Math.floor((Date.now() - lastLoad) / 3600e3) + ' h' : when(lastLoad) : hm(lastLoad))}</small></span></button>`; }
 const evTotal = () => sum(Object.values(avEv).map((c) => (c ? c.seen + c.tap + c.close : 0)));
 async function refreshAll() {
+  GY = null;
   if (refreshing) return;
   refreshing = true; render();
   const before = evTotal(), nBefore = U.length;
@@ -1013,4 +1015,84 @@ else {
   auth = firebase.auth(); db = firebase.firestore();
   loginView('');
   auth.onAuthStateChanged(async (u) => { if (!u) return loginView(''); me = u; await load(); });
+}
+
+// ====================== ACADEMIAS E MURAL (v0.60, item 40 fase 1, 15/12) ======================
+// O dono cria a academia (nome + código de entrada), liga/desliga o mural, comentários, "só instrutores postam" e
+// "aprovar antes"; vê os membros (aprovar, instrutor, bloquear) e a fila de denúncias (remover o post ou manter).
+// Firestore: gyms/{g}, gyms/{g}/members/{uid}, gyms/{g}/posts/{id}, gyms/{g}/reports/{id} (regra v7, docs/COWORK-REGRA-PAINEL.md).
+let GY = null, gyOpen = null, gyName = '', gyBusy = false, gyLoading = false;
+const gyCode = (n) => (String(n || 'GYM').normalize('NFD').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 5) || 'GYM') + '-' + String(1000 + Math.floor(Math.random() * 9000));
+async function loadGyms() {
+  if (gyLoading) return; gyLoading = true;
+  if (DEMO) {
+    GY = [{ id: 'g1', nome: 'Academia Iron', code: 'IRON-4821', on: true, comments: true, onlyInst: false, approve: true, at: Date.now() - 864e5 * 9,
+      members: [{ uid: 'a', nome: 'Carla', role: 'instrutor', status: 'ok' }, { uid: 'b', nome: 'Rafael', role: 'aluno', status: 'ok' }, { uid: 'c', nome: 'Juliana', role: 'aluno', status: 'ok' }, { uid: 'd', nome: 'Pedro', role: 'aluno', status: 'aguardando' }],
+      posts7: 23, reports: [{ id: 'r1', post: 'p9', autor: 'b', txt: 'Quem ainda usa esse aparelho velho...', why: 'Ofensivo ou desrespeitoso', at: Date.now() - 3 * 36e5 }] }];
+    gyLoading = false; return;
+  }
+  try {
+    const snap = await db.collection('gyms').get();
+    GY = await Promise.all(snap.docs.map(async (d) => {
+      const g = Object.assign({ id: d.id }, d.data());
+      try { g.members = (await d.ref.collection('members').get()).docs.map((m) => Object.assign({ uid: m.id }, m.data())); } catch (e) { g.members = []; }
+      try { g.reports = (await d.ref.collection('reports').get()).docs.map((x) => Object.assign({ id: x.id }, x.data())); } catch (e) { g.reports = []; }
+      try { g.posts7 = (await d.ref.collection('posts').where('at', '>', Date.now() - 7 * 864e5).get()).size; } catch (e) { g.posts7 = 0; }
+      return g;
+    }));
+  } catch (e) { GY = []; errs.push('Academias: falta aplicar a regra v7 do Firestore (coleção gyms, docs/COWORK-REGRA-PAINEL.md).'); }
+  gyLoading = false; render();
+}
+function academias() {
+  if (role !== 'admin') return '<div class="tile s12"><div class="empty">Só o dono gerencia as academias.</div></div>';
+  if (!GY) { loadGyms().then(() => DEMO && render()); return '<div class="tile s12"><div class="empty">Carregando academias…</div></div>'; }
+  const sw = (g, k, l) => `<button class="avsw" data-gsw="${g.id}" data-k="${k}"><span class="tg3 ${g[k] !== false && (k === 'on' || k === 'comments' ? true : g[k]) ? 'on' : ''}"></span>${l}</button>`;
+  const ST = { ok: 'com acesso', aguardando: 'aguardando', bloqueado: 'bloqueado' };
+  return `${errs.filter((e) => e.startsWith('Academias')).map((e) => `<div class="banner">${esc(e)}</div>`).join('')}<div class="bento">
+   <div class="tile s12 hero"><div class="eyebrow">Mural da academia</div><h2>A comunidade de cada academia</h2><p>Crie a academia e passe o <b>código de entrada</b> para a recepção. O aluno abre <b>Progresso › Explorar › Mural</b> no app, digita o código e participa: posta o treino, reage e comenta. Aqui você aprova membros, dá o selo de instrutor e cuida das denúncias.</p></div>
+   <div class="tile s12"><h3>Nova academia</h3><div class="add"><input class="inp" id="gyn" placeholder="Nome da academia" value="${esc(gyName)}" autocomplete="off"><button class="btn pri" id="gyadd" style="padding:12px 18px;font-size:14px"${gyBusy ? ' disabled' : ''}>Criar academia</button></div>
+    <div class="note">O código é gerado na hora (ex.: IRON-4821). Novos membros entram já aprovados ou aguardando você aprovar, conforme a chave "Aprovar antes".</div></div>
+   ${GY.length ? GY.map((g) => { const M = g.members || [], ok = M.filter((m) => m.status === 'ok').length, wait = M.filter((m) => m.status === 'aguardando'), R = g.reports || [];
+     return `<div class="tile s12"><h3>${esc(g.nome)} <small>código <b style="letter-spacing:1px;color:var(--g2)">${esc(g.code)}</b> · ${ok} ${ok === 1 ? 'membro' : 'membros'} · ${g.posts7 || 0} posts em 7 dias${R.length ? ' · <b style="color:#fa8d70">' + R.length + ' denúncia' + (R.length > 1 ? 's' : '') + '</b>' : ''}</small></h3>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">${sw(g, 'on', 'Mural ligado')}${sw(g, 'comments', 'Comentários')}${sw(g, 'onlyInst', 'Só instrutores postam')}${sw(g, 'approve', 'Aprovar antes')}<button class="btn" data-gcopy="${esc(g.code)}">Copiar código</button><button class="btn" data-gopen="${g.id}">${gyOpen === g.id ? 'Fechar membros' : 'Membros' + (wait.length ? ' (' + wait.length + ' aguardando)' : '')}</button></div>
+      ${R.length ? `<div class="pnote"><b>Denúncias</b></div>${R.map((x) => `<div class="pr"><span class="av" style="background:#7a3b2b">!</span><div><b>${esc(x.why || 'Denúncia')}</b><small>"${esc((x.txt || '').slice(0, 90))}" · autor ${esc(((M.find((m) => m.uid === x.autor) || {}).nome) || x.autor || '?')}</small></div><button class="btn" data-grm="${g.id}" data-r="${x.id}" data-post="${esc(x.post)}">Remover post</button><button class="btn" data-gkeep="${g.id}" data-r="${x.id}">Manter</button><span></span></div>`).join('')}` : ''}
+      ${gyOpen === g.id ? `<table class="avt"><tr><th>Membro</th><th>Situação</th><th>Selo</th><th></th></tr>${M.map((m) => `<tr><td><b>${esc(m.nome || m.uid)}</b></td><td>${ST[m.status] || esc(m.status)}</td><td>${m.role === 'instrutor' ? 'Instrutor(a)' : 'Aluno'}</td><td class="tact">
+        ${m.status !== 'ok' ? `<button class="btn" data-gm="${g.id}" data-u="${m.uid}" data-set="status:ok">${m.status === 'aguardando' ? 'Aprovar' : 'Devolver acesso'}</button>` : `<button class="btn" data-gm="${g.id}" data-u="${m.uid}" data-set="status:bloqueado">Bloquear</button>`}
+        <button class="btn" data-gm="${g.id}" data-u="${m.uid}" data-set="role:${m.role === 'instrutor' ? 'aluno' : 'instrutor'}">${m.role === 'instrutor' ? 'Tirar selo' : 'Dar selo'}</button></td></tr>`).join('') || '<tr><td colspan="4" class="empty">Ninguém entrou ainda.</td></tr>'}</table>` : ''}</div>`; }).join('') : '<div class="tile s12"><div class="empty">Nenhuma academia ainda. Crie a primeira acima.</div></div>'}</div>`;
+}
+function bindGyms() {
+  const gid = (id) => GY.find((g) => g.id === id);
+  const gref = (id) => db.collection('gyms').doc(id);
+  const ok = (e) => toast('Não deu: ' + (e.code === 'permission-denied' ? 'falta aplicar a regra v7 do Firestore (academias).' : e.code || e.message));
+  const n = $('#gyn'); if (n) n.oninput = () => { gyName = n.value; };
+  const add = $('#gyadd'); if (add) add.onclick = async () => {
+    const nome = gyName.trim(); if (nome.length < 3) return toast('Digite o nome da academia');
+    const g = { nome, code: gyCode(nome), on: true, comments: true, onlyInst: false, approve: true, at: Date.now(), by: me.email };
+    gyBusy = true; render();
+    try { if (!DEMO) { const r = await db.collection('gyms').add(g); g.id = r.id; } else g.id = 'g' + Date.now(); } catch (e) { gyBusy = false; render(); return ok(e); }
+    GY.unshift(Object.assign(g, { members: [], reports: [], posts7: 0 })); gyName = ''; gyBusy = false; plog('acesso', 'plus', 'criou a academia ' + nome + ' (' + g.code + ')'); render(); toast('Academia criada · código ' + g.code);
+  };
+  document.querySelectorAll('[data-gsw]').forEach((b) => (b.onclick = async () => {
+    const g = gid(b.dataset.gsw), k = b.dataset.k, cur = k === 'on' || k === 'comments' ? g[k] !== false : !!g[k], v = !cur;
+    try { if (!DEMO) await gref(g.id).update({ [k]: v }); } catch (e) { return ok(e); }
+    g[k] = v; render();
+  }));
+  document.querySelectorAll('[data-gcopy]').forEach((b) => (b.onclick = () => { try { navigator.clipboard.writeText(b.dataset.gcopy); toast('Código copiado: ' + b.dataset.gcopy); } catch (e) { toast(b.dataset.gcopy); } }));
+  document.querySelectorAll('[data-gopen]').forEach((b) => (b.onclick = () => { gyOpen = gyOpen === b.dataset.gopen ? null : b.dataset.gopen; render(); }));
+  document.querySelectorAll('[data-gm]').forEach((b) => (b.onclick = async () => {
+    const g = gid(b.dataset.gm), m = (g.members || []).find((x) => x.uid === b.dataset.u), [k, v] = b.dataset.set.split(':');
+    try { if (!DEMO) await gref(g.id).collection('members').doc(m.uid).update({ [k]: v }); } catch (e) { return ok(e); }
+    m[k] = v; render();
+  }));
+  document.querySelectorAll('[data-grm]').forEach((b) => (b.onclick = async () => {
+    if (!confirm('Remover este post do mural?')) return;
+    const g = gid(b.dataset.grm);
+    try { if (!DEMO) { await gref(g.id).collection('posts').doc(b.dataset.post).delete(); await gref(g.id).collection('reports').doc(b.dataset.r).delete(); } } catch (e) { return ok(e); }
+    g.reports = g.reports.filter((x) => x.id !== b.dataset.r); plog('acesso', 'trash', 'removeu um post denunciado em ' + g.nome); render(); toast('Post removido');
+  }));
+  document.querySelectorAll('[data-gkeep]').forEach((b) => (b.onclick = async () => {
+    const g = gid(b.dataset.gkeep);
+    try { if (!DEMO) await gref(g.id).collection('reports').doc(b.dataset.r).delete(); } catch (e) { return ok(e); }
+    g.reports = g.reports.filter((x) => x.id !== b.dataset.r); render(); toast('Denúncia arquivada; o post continua');
+  }));
 }
