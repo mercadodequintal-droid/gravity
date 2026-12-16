@@ -4,6 +4,10 @@
 (function () {
   'use strict';
   const CHANGELOG = [
+    { v: '0.62.0', date: '2026-12-16', items: [
+      { icon: 'upload', t: 'Importar planilha ficou mais fácil', d: 'Quando a planilha tem exercícios que o app não conhece, ele sugere os músculos pelo parecido. Aceite todas as sugestões de uma vez ou confira um por um, tocando no músculo direto no corpo.' },
+      { icon: 'check', t: 'Coluna "grupo" mais certeira', d: 'O bi-set só é montado quando a coluna se chama exatamente "grupo".' },
+    ] },
     { v: '0.61.0', date: '2026-12-15', items: [
       { icon: 'cart', t: 'Loja com fotos', d: 'A prévia da Loja Gravity ganhou fotos dos produtos. Os pagamentos ainda estão sendo implantados.' },
     ] },

@@ -1,11 +1,14 @@
 {
- "versionCode": 85,
- "versionName": "0.61.0",
- "date": "2026-12-15",
- "apk": "download/Gravity-v0.61.0.apk",
+ "versionCode": 86,
+ "versionName": "0.62.0",
+ "date": "2026-12-16",
+ "apk": "download/Gravity-v0.62.0.apk",
  "notes": [
   {
-   "t": "Loja com fotos"
+   "t": "Importar planilha ficou mais fácil"
+  },
+  {
+   "t": "Coluna \"grupo\" mais certeira"
   }
  ]
 }

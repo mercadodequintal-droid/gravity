@@ -249,6 +249,19 @@
     const n = norm(name);
     return allExercises().find((e) => norm(e.nome) === n) || allExercises().find((e) => norm(e.nome).startsWith(n) || n.startsWith(norm(e.nome)));
   }
+  // Equivalente: só quando o nome oficial igual e o começo do nome falham.
+  // A célula inteira é um apelido, ou uma palavra só que aparece em um único nome oficial.
+  // Apelido de busca e dica não contam. Vários nomes, ou mais de uma palavra sem apelido, não emprestam nada.
+  const APELIDO = { 'puxador frente': 'Puxada frontal', 'pull down': 'Pulldown braços estendidos' };
+  function equivalente(name) {
+    const n = norm(name);
+    if (!n) return null;
+    const cat = window.LIBRARY || [];
+    if (APELIDO[n]) return cat.find((e) => norm(e.nome) === norm(APELIDO[n])) || null;
+    if (n.indexOf(' ') !== -1) return null;
+    const hits = cat.filter((e) => norm(e.nome).split(' ').indexOf(n) !== -1);
+    return hits.length === 1 ? hits[0] : null;
+  }
   function videoUrl(ex) {
     const meta = S.exMeta && S.exMeta[ex.id];
     return (meta && meta.video) || ex.video || 'https://www.youtube.com/results?search_query=' + encodeURIComponent(ex.nome + ' execução correta');
@@ -772,7 +785,7 @@
   }
 
   // Colunas: plano,semanas,treino,dia,exercicio,series,repeticoes,carga_kg,descanso_s,observacao
-  function importPlanCSV(text) {
+  function readImport(text) {
     const rows = parseCSV(text);
     if (rows.length < 2) throw new Error('A planilha está vazia.');
     const head = rows[0].map(norm);
@@ -780,10 +793,25 @@
     const C = {
       plano: col(['plano']), semanas: col(['semanas']), treino: col(['treino']), dia: col(['dia']),
       ex: col(['exercicio']), series: col(['series']), reps: col(['repeticoes', 'reps']), kg: col(['carga']),
-      rest: col(['descanso']), obs: col(['observacao', 'obs']), tec: col(['tecnica']), grp: col(['grupo']),
+      rest: col(['descanso']), obs: col(['observacao', 'obs']), tec: col(['tecnica']), grp: head.findIndex((h) => h === 'grupo'),
     };
     if (C.treino < 0 || C.ex < 0) throw new Error('Faltam as colunas "treino" e "exercicio".');
     const get = (r, i) => (i >= 0 && r[i] != null ? String(r[i]).trim() : '');
+    return { rows, C, get };
+  }
+  // choices, quando vem da tela Confira o músculo, traz os quatro campos de cada exercício da tela.
+  // Sem esse argumento, a importação grava como hoje.
+  function importPlanCSV(text, choices) {
+    const picked = Array.isArray(choices) ? choices : null;
+    const choiceFor = (name) => (picked ? picked.find((c) => c && norm(c.nome) === norm(name)) : null);
+    const paintChoice = (ex, c) => {
+      const musculos = Array.isArray(c.musculos) ? c.musculos.slice() : [];
+      ex.grupo = c.grupo || 'Outro';
+      ex.equip = c.equip ? c.equip : '';
+      ex.musculos = musculos;
+      ex.secundarios = (Array.isArray(c.secundarios) ? c.secundarios : []).filter((m) => musculos.indexOf(m) < 0);
+    };
+    const { rows, C, get } = readImport(text);
     const plans = {};
     let created = 0;
     rows.slice(1).forEach((r) => {
@@ -800,7 +828,36 @@
       const exName = get(r, C.ex);
       if (!exName) return;
       let ex = findExerciseByName(exName);
-      if (!ex) { ex = { id: uid('c'), nome: exName, grupo: 'Outro', equip: '', musculos: [], secundarios: [], dicas: [], img: [], custom: true }; S.customExercises.push(ex); created++; }
+      const choice = choiceFor(exName);
+      // Exercício novo já no celular, com o mesmo nome e ainda sem músculo principal:
+      // recebe os quatro campos. Na tela, são os da marca; sem a tela, os do equivalente.
+      // Nome, foto, dicas e vídeo ficam. O plano antigo não é remontado.
+      if (ex && ex.custom && norm(ex.nome) === norm(exName) && !(ex.musculos && ex.musculos.length)) {
+        if (choice) paintChoice(ex, choice);
+        else {
+          const eq = equivalente(exName);
+          if (eq) {
+            ex.grupo = eq.grupo;
+            ex.equip = eq.equip ? eq.equip : '';
+            ex.musculos = eq.musculos ? eq.musculos.slice() : [];
+            ex.secundarios = eq.secundarios ? eq.secundarios.slice() : [];
+          }
+        }
+      } else if (!ex) {
+        if (choice) {
+          ex = { id: uid('c'), nome: exName, grupo: 'Outro', equip: '', musculos: [], secundarios: [], dicas: [], img: [], custom: true };
+          paintChoice(ex, choice);
+        } else {
+          const eq = equivalente(exName);
+          ex = {
+            id: uid('c'), nome: exName, grupo: eq ? eq.grupo : 'Outro', equip: eq && eq.equip ? eq.equip : '',
+            musculos: eq && eq.musculos ? eq.musculos.slice() : [], secundarios: eq && eq.secundarios ? eq.secundarios.slice() : [],
+            dicas: [], img: [], custom: true,
+          };
+        }
+        S.customExercises.push(ex);
+        created++;
+      }
       const item = { id: uid('i'), exId: ex.id, sets: Number(get(r, C.series)) || 3, reps: get(r, C.reps) || '10', kg: Number(get(r, C.kg).replace(',', '.')) || 0, rest: Number(get(r, C.rest)) || S.settings.restDefault, note: get(r, C.obs), tech: null, group: null };
       const tec = TECH.findByName(get(r, C.tec));
       if (tec && tec.mode === 'group') item._grpType = tec.id;
@@ -820,6 +877,105 @@
     list.forEach((p) => { p.workouts.forEach((w) => { delete w._key; delete w._groups; w.days.sort(); }); S.plans.push(p); });
     save(true);
     return { plans: list, created };
+  }
+
+  // O que a tela Confira o músculo mostra, sem gravar plano nem exercício.
+  // O mesmo encaixe da importação: nome oficial, começo do nome, depois equivalente.
+  // Só entra exercício novo que ainda não tem músculo principal.
+  // Abertura com equivalente: os quatro campos dele. O que está gravado sem principal não entra.
+  // Sem equivalente e já no celular: músculos vazios; grupo que não seja Outro volta; equipamento não vazio volta.
+  function reviewImportCSV(text) {
+    const { rows, C, get } = readImport(text);
+    const pending = [];
+    const shadow = new Map();
+    const live = (e) => (e && shadow.get(e.id)) || e;
+    const lookup = (name) => {
+      const n = norm(name);
+      const pool = allExercises().map(live).concat(pending);
+      return pool.find((e) => norm(e.nome) === n) || pool.find((e) => norm(e.nome).startsWith(n) || n.startsWith(norm(e.nome)));
+    };
+    const filled = (eq) => ({
+      grupo: eq.grupo,
+      equip: eq.equip ? eq.equip : '',
+      musculos: eq.musculos ? eq.musculos.slice() : [],
+      secundarios: eq.secundarios ? eq.secundarios.slice() : [],
+    });
+    const planNames = [];
+    const blocks = [];
+    const byName = new Map();
+    // Lê o exercício já gravado. Não escreve nele: a prévia não grava.
+    const marcaAbertura = (nome, gravado) => {
+      const eq = equivalente(nome);
+      if (eq) {
+        return {
+          suggestion: eq.nome,
+          mark: {
+            principal: (eq.musculos || []).slice(),
+            ajuda: (eq.secundarios || []).slice(),
+            grupo: eq.grupo || '',
+            equip: eq.equip || '',
+          },
+        };
+      }
+      const grupo = gravado ? String(gravado.grupo || '').trim() : '';
+      const equip = gravado ? String(gravado.equip || '').trim() : '';
+      return {
+        suggestion: '',
+        mark: {
+          principal: [],
+          ajuda: [],
+          grupo: grupo && grupo !== 'Outro' ? grupo : '',
+          equip,
+        },
+      };
+    };
+    const blockFor = (plan, treino) => {
+      let b = blocks.find((x) => x.plan === plan && x.treino === treino);
+      if (!b) { b = { plan, treino, cards: [] }; blocks.push(b); }
+      return b;
+    };
+    rows.slice(1).forEach((r) => {
+      const pname = get(r, C.plano) || 'Plano importado';
+      if (planNames.indexOf(pname) < 0) planNames.push(pname);
+      const tname = get(r, C.treino) || 'A';
+      const exName = get(r, C.ex);
+      if (!exName) return;
+      const sets = Number(get(r, C.series)) || 3;
+      const reps = get(r, C.reps) || '10';
+      const obs = get(r, C.obs);
+      const ex = lookup(exName);
+      let review = false;
+      let gravado = null;
+      if (ex && ex.custom && norm(ex.nome) === norm(exName) && !(ex.musculos && ex.musculos.length)) {
+        review = true;
+        if (pending.indexOf(ex) < 0) gravado = { grupo: ex.grupo, equip: ex.equip };
+        const eq = equivalente(exName);
+        if (eq) {
+          if (pending.indexOf(ex) >= 0) Object.assign(ex, filled(eq));
+          else if (!shadow.has(ex.id)) shadow.set(ex.id, Object.assign({}, ex, filled(eq)));
+        }
+      } else if (!ex) {
+        review = true;
+        const eq = equivalente(exName);
+        const novo = { id: 'p' + pending.length, nome: exName, custom: true, grupo: 'Outro', equip: '', musculos: [], secundarios: [] };
+        if (eq) Object.assign(novo, filled(eq));
+        pending.push(novo);
+      }
+      const key = norm(exName);
+      if (!byName.has(key)) {
+        if (!review) return;
+        const abertura = marcaAbertura(exName, gravado);
+        byName.set(key, {
+          nome: exName,
+          suggestion: abertura.suggestion,
+          rows: [],
+          mark: abertura.mark,
+        });
+        blockFor(pname, tname).cards.push(byName.get(key));
+      }
+      byName.get(key).rows.push({ treino: tname, sets, reps, obs });
+    });
+    return { multiple: planNames.length > 1, treinos: blocks.filter((b) => b.cards.length) };
   }
 
   function exportPlanCSV(p) {
@@ -917,6 +1073,6 @@
     itemProgress, sessionProgress, workoutStatus,
     startSession, session, toggleSet, addSet, removeSet, restoreSets, finishSession, swapExercise, exOf, addWarmups, MEASURES, addBody, photos, addPhoto, deletePhoto, deleteSession, lastSetsFor, repsTarget,
     e1rm, sessionVolume, sessionDuration, activeMs, clockBase, lastActivity, resumeSession, exerciseHistory, loadSuggestion, sessionRecords,
-    importPlanCSV, exportPlanCSV, exportBackup, backupDue, autoBackup, backupDone, snoozeBackup, importBackup, reset, seedDemo, clearDemo,
+    importPlanCSV, reviewImportCSV, exportPlanCSV, exportBackup, backupDue, autoBackup, backupDone, snoozeBackup, importBackup, reset, seedDemo, clearDemo,
   };
 })();

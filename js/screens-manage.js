@@ -353,6 +353,286 @@
     return def;
   }
 
+  // ====================== CONFIRA O MÚSCULO (importação) ======================
+  // Abre entre a leitura e a gravação. O toque muda a marca na memória.
+  // Finalizar grava o que está na tela. Sem toque, o resultado é o da importação de hoje.
+  // Voltar compara as marcas com a abertura. Iguais: descarta na hora. Diferentes: pergunta.
+  // Descartar não grava. Continuar devolve a mesma tela.
+  function catalogMuscles() {
+    const seen = [];
+    (window.LIBRARY || []).forEach((e) => {
+      (e.musculos || []).concat(e.secundarios || []).forEach((m) => { if (m && seen.indexOf(m) < 0) seen.push(m); });
+    });
+    return seen;
+  }
+  function catalogEquips() {
+    const seen = [];
+    (window.LIBRARY || []).forEach((e) => {
+      const k = e.equip || 'Outro';
+      if (seen.indexOf(k) < 0) seen.push(k);
+    });
+    if (seen.indexOf('Outro') < 0) seen.push('Outro');
+    return seen;
+  }
+  const CM_RX = ' \u00d7 ';
+  const CM_DOT = ' \u00b7 ';
+  function cmRx(rows) {
+    const sig = (r) => r.sets + '\0' + r.reps;
+    if (rows.every((r) => sig(r) === sig(rows[0]))) return [rows[0].sets + CM_RX + rows[0].reps];
+    const seen = {};
+    const out = [];
+    rows.forEach((r) => {
+      const k = r.treino + '\0' + sig(r);
+      if (seen[k]) return;
+      seen[k] = 1;
+      out.push(r.treino + CM_DOT + r.sets + CM_RX + r.reps);
+    });
+    return out;
+  }
+  function cmNotes(rows) {
+    const filled = rows.filter((r) => r.obs);
+    if (!filled.length) return [];
+    if (filled.every((r) => r.obs === filled[0].obs)) return [filled[0].obs];
+    const seen = {};
+    const out = [];
+    filled.forEach((r) => {
+      const k = r.treino + '\0' + r.obs;
+      if (seen[k]) return;
+      seen[k] = 1;
+      out.push(r.treino + CM_DOT + r.obs);
+    });
+    return out;
+  }
+  function choiceChips(options, selected, field) {
+    const opts = options.slice();
+    selected.forEach((s) => { if (s && opts.indexOf(s) < 0) opts.push(s); });
+    return `<div class="chips">${opts.map((opt) => `<button type="button" class="chip${selected.indexOf(opt) >= 0 ? ' on' : ''}" data-a="chip" data-k="${field}" data-v="${esc(opt)}">${esc(opt)}</button>`).join('')}</div>`;
+  }
+  function finishImport(text, choices) {
+    try {
+      const r = choices ? Store.importPlanCSV(text, choices) : Store.importPlanCSV(text);
+      const p = r.plans[0];
+      confirmSheet('Planilha importada', `${r.plans.length} plano(s), ${p.workouts.length} treino(s)${r.created ? ', ' + r.created + ' exercício(s) novo(s) criado(s) sem foto' : ''}. Ativar “${esc(p.name)}” agora?`, 'Ativar', () => { S().activePlanId = p.id; Store.save(); refresh(); });
+      refresh();
+    } catch (err) { toast(err.message || 'Planilha inválida'); }
+  }
+  function ConfiraMusculo(text, review) {
+    const muscles = catalogMuscles();
+    const equips = catalogEquips();
+    const groups = Store.GROUPS;
+    // Até a pessoa tocar no grupo, ele acompanha o principal. Músculo fora desta lista não move o grupo.
+    const seguir = {
+      peitoral: 'Peito', dorsais: 'Costas', 'meio das costas': 'Costas', lombar: 'Costas',
+      ombros: 'Ombros', 'bíceps': 'Bíceps', 'tríceps': 'Tríceps', 'abdômen': 'Abdômen', 'trapézio': 'Trapézio',
+      'quadríceps': 'Pernas', adutores: 'Pernas', 'posteriores de coxa': 'Posterior',
+      'glúteos': 'Glúteos', abdutores: 'Glúteos', panturrilhas: 'Panturrilha', antebraços: 'Outro',
+    };
+    const marca = {};
+    review.treinos.forEach((b) => b.cards.forEach((card) => {
+      const m = card.mark || {};
+      const grupo = m.grupo || '';
+      marca[card.nome] = {
+        principal: (m.principal || []).slice(),
+        ajuda: (m.ajuda || []).slice(),
+        grupo,
+        equip: m.equip || '',
+        // Grupo restaurado, sem equivalente, já foi toque: não acompanha o principal.
+        // Outro não volta marcado e não conta. O grupo do equivalente também não conta.
+        grupoTocado: !card.suggestion && !!grupo && grupo !== 'Outro',
+      };
+    }));
+    // v0.62 (redesenho da tela do Viktor, 15/12): cartão enxuto com o que o app entendeu e um botão "Ajustar";
+    // o ajuste abre uma folha em passos (grupo → músculo do grupo → mais detalhes). Botões quadrados (padrão do app).
+    const DOS = {};
+    Object.keys(seguir).forEach((m) => { (DOS[seguir[m]] = DOS[seguir[m]] || []).push(m); });
+    const doGrupo = (g) => (DOS[g] && DOS[g].length ? DOS[g] : muscles);
+    const nomes = () => Object.keys(marca);
+    const faltam = () => nomes().filter((n) => !marca[n].principal.length);
+    const sq = (k, opts, sel, cls) => `<div class="cm2-opts ${cls || ''}">${opts.map((o) => `<button type="button" class="cm2-o${sel.indexOf(o) >= 0 ? ' on' : ''}" data-a="chip" data-k="${k}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+    const cardHTML = (card) => {
+      const st = marca[card.nome];
+      const rx = cmRx(card.rows).concat(cmNotes(card.rows)).join(' · ');
+      const ok = st.principal.length > 0;
+      const ajuda = st.ajuda.filter((m) => st.principal.indexOf(m) < 0);
+      return `<article class="card cm-card cm2-card${ok ? '' : ' pend'}" data-name="${esc(card.nome)}">
+        <div class="cm2-h"><span class="cm2-st">${icon(ok ? 'check' : 'alert', 'sm')}</span><div class="grow"><b class="cm-name">${esc(card.nome)}</b>${rx ? `<small>${esc(rx)}</small>` : ''}</div></div>
+        ${ok ? `<div class="cm2-sum"><span class="cm2-g">${esc(st.grupo || 'Outro')}</span><span class="cm2-m"><b>${esc(st.principal.join(', '))}</b>${ajuda.length ? ` <i>+ ${esc(ajuda.join(', '))}</i>` : ''}</span></div>
+          ${card.suggestion ? `<div class="cm2-src">Como ${esc(card.suggestion)}${st.equip ? ' · ' + esc(st.equip) : ''}</div>` : st.equip ? `<div class="cm2-src">${esc(st.equip)}</div>` : ''}`
+          : `<div class="cm2-miss">Não achamos um parecido na biblioteca. Escolha o músculo para o equilíbrio do plano ficar certo.</div>`}
+        <button type="button" class="cm2-adj press" data-a="adj" data-n="${esc(card.nome)}">${ok ? icon('edit', 'sm') + 'Ajustar' : icon('plus', 'sm') + 'Escolher músculo'}</button></article>`;
+    };
+    // ---- Modo "um por vez com o corpo" (proposta B, 15/12) ----
+    const KEY = { peitoral: 'peitoral', ombros: 'ombros', 'bíceps': 'biceps', 'tríceps': 'triceps', 'antebraços': 'antebracos', 'abdômen': 'abdomen', 'quadríceps': 'quadriceps',
+      panturrilhas: 'panturrilhas', dorsais: 'dorsais', 'meio das costas': 'meio', lombar: 'lombar', 'posteriores de coxa': 'posteriores', 'glúteos': 'gluteos', 'trapézio': 'trapezio', abdutores: 'gluteos', adutores: 'quadriceps' };
+    const MUS = {}; Object.keys(KEY).forEach((m) => { if (!MUS[KEY[m]]) MUS[KEY[m]] = m; });
+    const cards = []; review.treinos.forEach((b) => b.cards.forEach((c) => cards.push(c)));
+    let idx = 0, tapMode = 'principal', resumo = false, intro = true, soPend = false;
+    const bodyHTML = (st) => {
+      const pk = st.principal.map((m) => KEY[m]).filter(Boolean), ak = st.ajuda.map((m) => KEY[m]).filter(Boolean);
+      const color = (k) => (pk.indexOf(k) >= 0 ? '#f5c518' : ak.indexOf(k) >= 0 ? '#3d8bff' : null);
+      const over = (AnatomyReal.paths() || []).map((pp) => `<path d="${pp.d}" data-a="tap" data-k="${pp.k}" class="${pk.indexOf(pp.k) >= 0 ? 'p' : ak.indexOf(pp.k) >= 0 ? 'a' : ''}"/>`).join('');
+      return `<div class="cm3-body">${AnatomyReal.bodySVG(color, 300)}<svg class="cm3-hit" viewBox="120 0 1290 1010">${over}</svg></div>`;
+    };
+    const introHTML = () => {
+      const n = cards.length, f = cards.filter((c) => !marca[c.nome].principal.length).length, sug = n - f;
+      return `<div class="cm4"><div class="cm4-ic">${icon('sparkle', 'lg')}</div>
+        <h2>${n} ${n === 1 ? 'exercício novo' : 'exercícios novos'}</h2>
+        <p>${sug ? `O app achou um parecido na biblioteca para <b>${sug} de ${n}</b> e já sugeriu os músculos.` : 'Nenhum parecido na biblioteca: vamos escolher os músculos juntos.'}</p>
+        <div class="cm4-list">${cards.map((c) => { const st = marca[c.nome], ok = st.principal.length > 0;
+          return `<div class="cm4-row ${ok ? '' : 'pend'}"><span class="ic">${icon(ok ? 'check' : 'alert', 'sm')}</span><b>${esc(c.nome)}</b><small>${ok ? esc(st.principal.join(', ')) : 'escolher'}</small></div>`; }).join('')}</div>
+        ${sug ? `<button class="btn lime block" data-a="all">${icon('check', 'sm')}Aceitar todas as sugestões</button>
+          ${f ? `<div class="cm4-note">${f === 1 ? 'O exercício sem parecido' : 'Os ' + f + ' sem parecido'} você escolhe em seguida.</div>` : ''}` : ''}
+        <button class="btn ghost block" style="margin-top:10px" data-a="oneby">${sug ? 'Conferir um por um' : 'Começar'}</button></div>`;
+    };
+    const flowHTML = () => {
+      const c = cards[idx], st = marca[c.nome], ok = st.principal.length > 0, rx = cmRx(c.rows).concat(cmNotes(c.rows)).join(' · ');
+      const ajuda = st.ajuda.filter((m) => st.principal.indexOf(m) < 0);
+      return `<div class="cm3-top"><span>${idx + 1} de ${cards.length}</span><div class="cm3-dots">${cards.map((x, i) => `<i class="${i === idx ? 'on' : marca[x.nome].principal.length ? 'ok' : 'pend'}"></i>`).join('')}</div></div>
+        <div class="cm3-card">
+          <h2>${esc(c.nome)}</h2>${rx ? `<small>${esc(rx)}</small>` : ''}
+          <div class="cm3-says ${ok ? '' : 'pend'}">${ok ? `${icon('check', 'sm')}<span>Treina <b>${esc(st.principal.join(', '))}</b>${ajuda.length ? `, com ajuda de ${esc(ajuda.join(', '))}` : ''}</span>` : `${icon('alert', 'sm')}<span>Toque no corpo para mostrar o músculo principal</span>`}</div>
+          <div class="cm3-mode"><button class="${tapMode === 'principal' ? 'on' : ''}" data-a="mode" data-v="principal"><i class="p"></i>Principal</button><button class="${tapMode === 'ajuda' ? 'on' : ''}" data-a="mode" data-v="ajuda"><i class="a"></i>Ajuda</button></div>
+          ${bodyHTML(st)}
+          ${c.suggestion ? `<div class="cm2-src cm3-src">Sugestão pelo parecido: ${esc(c.suggestion)}${st.equip ? ' · ' + esc(st.equip) : ''}</div>` : ''}
+        </div>
+        <div class="cm3-act"><button class="btn ghost" data-a="adj" data-n="${esc(c.nome)}">${icon('edit', 'sm')}Detalhes</button><button class="btn lime" data-a="next">${ok ? icon('check', 'sm') + (idx < cards.length - 1 ? 'Está certo' : 'Ver resumo') : (idx < cards.length - 1 ? 'Pular' : 'Ver resumo')}</button></div>
+        <div class="tiny faint" style="text-align:center;margin-top:10px">Deslize para o lado para passar de exercício</div>`;
+    };
+    const blocksHTML = () => review.treinos.map((b) => `<section class="cm-block">${review.multiple ? `<div class="cm-plano">${esc(b.plan)}</div>` : ''}<h2 class="cm-treino">${esc(b.treino)}</h2>${b.cards.map(cardHTML).join('')}</section>`).join('');
+    const ajustar = (nome) => {
+      const st = marca[nome]; let mais = false;
+      sheet({
+        render: () => {
+          const ajudaOpts = muscles.filter((m) => st.principal.indexOf(m) < 0);
+          return `<h3>${esc(nome)}</h3><div class="desc">Toque no que melhor descreve o exercício.</div>
+            <div class="cm2-lab"><b>1</b>Grupo muscular</div>${sq('grupo', groups.filter((g) => g !== 'Outro'), st.grupo ? [st.grupo] : [], 'g3')}
+            <div class="cm2-lab"><b>2</b>Músculo principal</div>${sq('principal', st.grupo ? doGrupo(st.grupo) : muscles, st.principal)}
+            <button type="button" class="cm2-more" data-a="mais">${icon(mais ? 'up' : 'down', 'sm')}${mais ? 'Menos detalhes' : 'Mais detalhes (músculos que ajudam e equipamento)'}</button>
+            ${mais ? `<div class="cm2-lab">Músculos que ajudam</div>${sq('ajuda', ajudaOpts, st.ajuda)}<div class="cm2-lab">Equipamento</div>${sq('equip', equips, st.equip ? [st.equip] : [])}` : ''}
+            <button class="btn lime block" style="margin-top:16px" data-a="ok">Pronto</button>`;
+        },
+        actions: {
+          chip: (ds) => {
+            if (ds.k === 'grupo') {
+              const g = st.grupo === ds.v ? '' : ds.v; st.grupoTocado = true; st.grupo = g;
+              const L = g ? doGrupo(g) : [];
+              if (g && st.principal.length && L.indexOf(st.principal[0]) < 0) st.principal = [];
+              if (g && L.length === 1) st.principal = [L[0]];
+            } else escolher(st, ds.k, ds.v);
+            UI.sheetRefresh();
+          },
+          mais: () => { mais = !mais; UI.sheetRefresh(); },
+          ok: () => { closeSheet(); setTimeout(pintar, 0); },
+        },
+        onClose: () => setTimeout(pintar, 0),
+      });
+    };
+    const escolher = (st, k, v) => {
+      if (k === 'principal') {
+        if (st.principal.length === 1 && st.principal[0] === v) { st.principal = []; return; }
+        st.principal = [v];
+        st.ajuda = st.ajuda.filter((m) => m !== v);
+        if (!st.grupoTocado && Object.prototype.hasOwnProperty.call(seguir, v)) st.grupo = seguir[v];
+        return;
+      }
+      if (k === 'ajuda') {
+        if (st.principal.indexOf(v) >= 0) return;
+        const i = st.ajuda.indexOf(v);
+        if (i >= 0) st.ajuda.splice(i, 1);
+        else st.ajuda.push(v);
+        return;
+      }
+      if (k === 'grupo') { st.grupoTocado = true; st.grupo = st.grupo === v ? '' : v; return; }
+      if (k === 'equip') st.equip = st.equip === v ? '' : v;
+    };
+    const choices = () => Object.keys(marca).map((nome) => {
+      const st = marca[nome];
+      return {
+        nome: nome,
+        musculos: st.principal.slice(),
+        secundarios: st.ajuda.filter((m) => st.principal.indexOf(m) < 0),
+        grupo: st.grupo || 'Outro',
+        equip: st.equip || '',
+      };
+    });
+    // A diferença é a marca, não o fato de ter tocado. A ordem da ajuda não conta.
+    // grupoTocado sozinho não conta: o grupo que acompanhou o principal conta.
+    const abertura = {};
+    Object.keys(marca).forEach((nome) => {
+      const st = marca[nome];
+      abertura[nome] = {
+        principal: st.principal.slice(),
+        ajuda: st.ajuda.filter((m) => st.principal.indexOf(m) < 0),
+        grupo: st.grupo || '',
+        equip: st.equip || '',
+      };
+    });
+    const mesmoConjunto = (a, b) => {
+      const x = a.slice().sort();
+      const y = b.slice().sort();
+      if (x.length !== y.length) return false;
+      for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
+      return true;
+    };
+    const igualAbertura = () => Object.keys(marca).every((nome) => {
+      const st = marca[nome];
+      const ab = abertura[nome];
+      if (!ab) return false;
+      const ajuda = st.ajuda.filter((m) => st.principal.indexOf(m) < 0);
+      return mesmoConjunto(st.principal, ab.principal) && mesmoConjunto(ajuda, ab.ajuda) && (st.grupo || '') === ab.grupo && (st.equip || '') === ab.equip;
+    });
+    const perguntar = () => sheet({
+      render: () => `<h3>Descartar a importação?</h3><div class="btn-row" style="margin-top:16px"><button class="btn ghost" data-a="continuar">Continuar</button><button class="btn danger" data-a="descartar">Descartar</button></div>`,
+      actions: {
+        continuar: closeSheet,
+        descartar: () => { closeSheet(); pop(); },
+      },
+    });
+    const voltar = () => {
+      if (igualAbertura()) return false;
+      perguntar();
+      return true;
+    };
+    let vivo = true;
+    const pintar = () => { if (vivo) refresh(); };
+    return {
+      hideNav: true,
+      footer: true,
+      render: () => { const n = nomes().length, f = faltam().length;
+        if (intro) return topbar('Confira o músculo') + `<div class="content" data-screen="confira">${introHTML()}</div>`;
+        if (!resumo) return topbar('Confira o músculo') + `<div class="content cm3" data-screen="confira">${flowHTML()}</div>`;
+        return topbar('Confira o músculo') + `<div class="content" data-screen="confira">
+        <p class="cm-lead">${n === 1 ? '1 exercício da planilha não está' : n + ' exercícios da planilha não estão'} na biblioteca. Veja se o app entendeu certo.</p>
+        <button class="cm3-back" data-a="edit">${icon('back', 'sm')}Rever um por um</button>
+        <div class="cm2-count"><span class="ok">${icon('check', 'sm')}${n - f} ${n - f === 1 ? 'pronto' : 'prontos'}</span>${f ? `<span class="pend">${icon('alert', 'sm')}${f} sem músculo</span>` : ''}</div>
+        ${blocksHTML()}</div>
+        <div class="footer"><button class="btn lime" data-a="finish">${f ? 'Importar assim mesmo' : 'Finalizar importação'}</button></div>`; },
+      after(el) { el.classList.add('cm-screen'); UI.onSwipe(el, (dir) => { if (resumo) return; if (dir === 1) { if (idx < cards.length - 1) { idx++; } else resumo = true; refresh(); } else if (dir === -1 && idx > 0) { idx--; refresh(); } }); },
+      leave() { vivo = false; },
+      guardBack: voltar,
+      actions: {
+        back: () => { if (!voltar()) pop(); },
+        chip: (ds, el) => {
+          const card = el.closest('.cm-card');
+          const st = card && marca[card.getAttribute('data-name')];
+          if (!st) return;
+          escolher(st, ds.k, ds.v);
+          setTimeout(pintar, 0);
+        },
+        adj: (ds) => ajustar(ds.n),
+        mode: (ds) => { tapMode = ds.v; refresh(); },
+        tap: (ds) => { const m = MUS[ds.k]; if (!m) return; const st = marca[cards[idx].nome];
+          if (tapMode === 'principal') { escolher(st, 'principal', m); } else { escolher(st, 'ajuda', m); }
+          Native.vibrate(12); refresh(); },
+        next: () => { const nx = cards.findIndex((c, i) => i > idx && (!soPend || !marca[c.nome].principal.length)); if (nx >= 0) idx = nx; else resumo = true; refresh(); },
+        all: () => { intro = false; const p0 = cards.findIndex((c) => !marca[c.nome].principal.length); if (p0 < 0) { resumo = true; toast('Sugestões aceitas'); } else { soPend = true; idx = p0; } refresh(); },
+        oneby: () => { intro = false; soPend = false; idx = 0; refresh(); },
+        edit: () => { resumo = false; soPend = false; idx = 0; refresh(); },
+        finish: () => { const picked = choices(); pop(); finishImport(text, picked); },
+      },
+    };
+  }
+
   // ====================== PLANOS ======================
   // ---------- Longevidade 60+ (aprovado em 17/11) ----------
   // Folha "Quantos dias por semana?" (2 ou 3) + "Em quais dias?" e, na primeira vez, o aviso "Antes de começar".
@@ -467,12 +747,11 @@
     }
     function doImport() {
       pickFile('.csv,text/csv,text/plain,text/comma-separated-values', false, (text) => {
-        try {
-          const r = Store.importPlanCSV(text);
-          const p = r.plans[0];
-          confirmSheet('Planilha importada', `${r.plans.length} plano(s), ${p.workouts.length} treino(s)${r.created ? ', ' + r.created + ' exercício(s) novo(s) criado(s) sem foto' : ''}. Ativar “${esc(p.name)}” agora?`, 'Ativar', () => { S().activePlanId = p.id; Store.save(); refresh(); });
-          refresh();
-        } catch (err) { toast(err.message || 'Planilha inválida'); }
+        let review;
+        try { review = Store.reviewImportCSV(text); }
+        catch (err) { toast(err.message || 'Planilha inválida'); return; }
+        if (!review.treinos.length) { finishImport(text); return; }
+        push(ConfiraMusculo(text, review));
       });
     }
     return {

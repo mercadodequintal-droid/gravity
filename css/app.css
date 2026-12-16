@@ -2688,3 +2688,57 @@ img.avatar-img { width: 100% !important; height: 100% !important; object-fit: co
 .lj-art.ph.sm img { border-radius: 10px; }
 .lj-hero.ph { background-size: cover; background-position: right center; min-height: 168px; }
 .lj-hero.ph > div:first-child { max-width: 58%; }
+/* Confira o músculo: passo da importação, antes de gravar */
+.cm-lead { margin: 2px 2px 0; color: var(--text-2); font-size: 14px; line-height: 1.45; }
+.cm-block { margin-top: 20px; }
+.cm-plano { font-size: 12.5px; color: var(--text-2); margin: 0 2px; }
+.cm-treino { font-family: inherit; font-size: 16px; font-weight: 600; line-height: 1.3; margin: 2px 2px 0; letter-spacing: 0; text-transform: none; color: var(--text); }
+.cm-block .cm-card { margin-top: 10px; }
+.cm-name { display: block; font-size: 16.5px; line-height: 1.3; }
+.cm-rx, .cm-note { margin-top: 4px; font-size: 13.5px; color: var(--text-2); line-height: 1.4; }
+.cm-sug { margin-top: 10px; font-size: 13.5px; color: var(--text); }
+/* v0.62 · Confira o músculo redesenhado (15/12): cartão enxuto + folha em passos, botões quadrados */
+.cm2-count { display: flex; gap: 8px; margin-top: 12px; } .cm2-count span { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 6px; font-size: 12px; }
+.cm2-count svg { width: 14px; height: 14px; } .cm2-count .ok { background: rgba(var(--acc-rgb), .12); color: var(--gold-2); } .cm2-count .pend { background: rgba(208, 128, 62, .14); color: var(--amber); }
+.cm2-card { padding: 14px; } .cm2-card.pend { border-color: rgba(208, 128, 62, .45); }
+.cm2-h { display: flex; gap: 10px; align-items: flex-start; } .cm2-h small { display: block; color: var(--text-2); font-size: 12.5px; margin-top: 2px; }
+.cm2-st { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; flex: none; background: rgba(var(--acc-rgb), .14); color: var(--gold-2); } .cm2-st svg { width: 15px; height: 15px; }
+.cm2-card.pend .cm2-st { background: rgba(208, 128, 62, .16); color: var(--amber); }
+.cm2-sum { display: flex; align-items: center; gap: 8px; margin: 12px 0 0 36px; flex-wrap: wrap; } .cm2-g { font-size: 11px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--gold); color: var(--gold-2); }
+.cm2-m { font-size: 13.5px; } .cm2-m b { font-weight: 600; } .cm2-m i { font-style: normal; color: var(--text-2); }
+.cm2-src { margin: 6px 0 0 36px; font-size: 12px; color: var(--text-3); }
+.cm2-miss { margin: 10px 0 0 36px; font-size: 13px; color: var(--text-2); line-height: 1.45; }
+.cm2-adj { margin: 12px 0 0 36px; height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text); background: rgba(var(--fg-rgb), .03); }
+.cm2-adj svg { width: 15px; height: 15px; color: var(--gold-2); } .cm2-card.pend .cm2-adj { border-color: var(--gold); color: var(--gold-2); }
+.cm2-lab { display: flex; align-items: center; gap: 8px; margin: 16px 2px 8px; font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-2); }
+.cm2-lab b { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; background: rgba(var(--acc-rgb), .14); color: var(--gold-2); font-size: 11px; letter-spacing: 0; }
+.cm2-opts { display: flex; flex-wrap: wrap; gap: 6px; } .cm2-opts.g3 { display: grid; grid-template-columns: repeat(3, 1fr); }
+.cm2-o { min-height: 38px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line); background: rgba(var(--fg-rgb), .03); font-size: 13px; color: var(--text-2); }
+.cm2-o.on { border-color: var(--gold); background: rgba(var(--acc-rgb), .14); color: var(--gold-2); font-weight: 600; }
+.cm2-more { margin-top: 14px; display: flex; text-align: left; width: 100%; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); } .cm2-more svg { width: 15px; height: 15px; }
+/* v0.62 · proposta B: um exercício por vez com o corpo tocável */
+.cm3 { display: flex; flex-direction: column; }
+.cm3-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-2); letter-spacing: 1px; }
+.cm3-dots { display: flex; gap: 5px; } .cm3-dots i { width: 18px; height: 4px; border-radius: 2px; background: var(--line); } .cm3-dots i.ok { background: rgba(var(--acc-rgb), .5); } .cm3-dots i.pend { background: rgba(208, 128, 62, .6); } .cm3-dots i.on { background: var(--gold); width: 28px; }
+.cm3-card { margin-top: 14px; } .cm3-card h2 { font-family: Oswald, sans-serif; font-weight: 500; font-size: 28px; letter-spacing: 1px; margin: 0; } .cm3-card > small { display: block; color: var(--text-2); font-size: 13px; margin-top: 2px; }
+.cm3-says { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: rgba(var(--acc-rgb), .1); border: 1px solid rgba(var(--acc-rgb), .3); font-size: 13.5px; line-height: 1.4; }
+.cm3-says svg { width: 16px; height: 16px; flex: none; color: var(--gold-2); margin-top: 1px; } .cm3-says b { color: var(--gold-2); }
+.cm3-says.pend { background: rgba(208, 128, 62, .1); border-color: rgba(208, 128, 62, .4); } .cm3-says.pend svg { color: var(--amber); }
+.cm3-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
+.cm3-mode button { height: 36px; border-radius: 6px; border: 1px solid var(--line); font-size: 12.5px; color: var(--text-2); display: flex; align-items: center; justify-content: center; gap: 7px; }
+.cm3-mode button.on { border-color: var(--gold); color: var(--gold-2); background: rgba(var(--acc-rgb), .1); }
+.cm3-mode i { width: 10px; height: 10px; border-radius: 2px; } .cm3-mode i.p { background: #f5c518; } .cm3-mode i.a { background: #3d8bff; }
+.cm3-body { position: relative; margin-top: 10px; } .cm3-body .bodymap.real { max-height: 300px; }
+.cm3-hit { position: absolute; inset: 0; width: 100%; height: 100%; } .cm3-hit path { fill: transparent; stroke: transparent; cursor: pointer; } .cm3-hit path.p { stroke: #fff6c8; stroke-width: 3; }
+.cm3-src { margin: 8px 0 0; text-align: center; }
+.cm3-act { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 14px; }
+.cm3-back { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12.5px; color: var(--gold-2); } .cm3-back svg { width: 15px; height: 15px; }
+/* v0.62 · Aceitar todas as sugestões (tela de entrada) */
+.cm4 { text-align: center; padding: 6px 2px; } .cm4-ic { width: 64px; height: 64px; border-radius: 14px; margin: 4px auto 12px; display: grid; place-items: center; background: rgba(var(--acc-rgb), .12); color: var(--gold-2); }
+.cm4 h2 { font-family: Oswald, sans-serif; font-weight: 500; font-size: 26px; letter-spacing: 1px; margin: 0 0 6px; } .cm4 p { color: var(--text-2); font-size: 14px; line-height: 1.5; margin: 0 0 16px; } .cm4 p b { color: var(--text); }
+.cm4-list { text-align: left; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
+.cm4-row { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-top: 1px solid var(--line); } .cm4-row:first-child { border-top: 0; }
+.cm4-row .ic { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; background: rgba(var(--acc-rgb), .14); color: var(--gold-2); flex: none; } .cm4-row .ic svg { width: 14px; height: 14px; }
+.cm4-row b { flex: 1; font-weight: 500; font-size: 14px; } .cm4-row small { color: var(--gold-2); font-size: 12.5px; }
+.cm4-row.pend .ic { background: rgba(208, 128, 62, .16); color: var(--amber); } .cm4-row.pend small { color: var(--amber); }
+.cm4-note { font-size: 12px; color: var(--text-3); margin-top: 8px; }
