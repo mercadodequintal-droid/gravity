@@ -1,5 +1,5 @@
 // Gerado por tools/web.sh. Guarda o app no celular para abrir sem internet; versão nova troca o cache.
-const CACHE = 'gravity-0.62.0-20261216103327';
+const CACHE = 'gravity-0.63.0-20261216140755';
 const FILES = [
   './',
   "css/app.css",
@@ -751,6 +751,7 @@ const FILES = [
   "js/feedback.js",
   "js/gate.js",
   "js/goals.js",
+  "js/import-plus.js",
   "js/insights.js",
   "js/legal.js",
   "js/library-extra.js",
@@ -787,6 +788,11 @@ const FILES = [
   "js/vendor/firebase/firebase-app-compat.js",
   "js/vendor/firebase/firebase-auth-compat.js",
   "js/vendor/firebase/firebase-firestore-compat.js",
+  "js/vendor/import/LICENSE-pdfjs.txt",
+  "js/vendor/import/LICENSE-sheetjs.txt",
+  "js/vendor/import/pdf.min.js",
+  "js/vendor/import/pdf.worker.min.js",
+  "js/vendor/import/xlsx.full.min.js",
   "js/voice.js",
   "js/weak.js",
   "manifest.webmanifest",

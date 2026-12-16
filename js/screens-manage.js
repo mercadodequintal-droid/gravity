@@ -699,7 +699,7 @@
     const createSheet = () => sheet({
       render: () => `<h3>Criar novo plano</h3><div class="desc">Como você quer começar? Você pode editar tudo depois.</div>
         <div class="pl-g2">${OPTS.map(([a, ic, t, d, rec, tag]) => `<button class="pl-tile press" data-a="${a}">${rec || tag ? `<span class="pl-tag fill pl-rec">${rec ? 'Recomendado' : tag}</span>` : ''}<span class="ic">${icon(ic, 'sm')}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div>
-        <button class="pl-mini press" style="margin-top:10px" data-a="import">${icon('upload', 'sm')}<span class="grow"><b>Importar planilha</b> · Excel ou Google Planilhas (CSV)</span>${icon('next', 'sm')}</button>`,
+        <button class="pl-mini press" style="margin-top:10px" data-a="import">${icon('upload', 'sm')}<span class="grow"><b>Importar treino</b> · Excel, CSV ou PDF</span>${icon('next', 'sm')}</button>`,
       actions: {
         goal: () => { closeSheet(); push(Screens.GoalWizard()); },
         sports: () => { closeSheet(); push(Screens.SportList()); },
@@ -726,8 +726,8 @@
       },
     });
     const importSheet = () => sheet({
-      render: () => `<h3>Importar planilha</h3><div class="desc">Monte o treino no Excel ou no Google Planilhas e salve como <b>CSV</b>.</div>
-        <div class="card small muted">Colunas: <b>plano, semanas, treino, dia, exercicio, series, repeticoes, carga_kg, descanso_s, observacao</b> e, opcionais, <b>tecnica</b> e <b>grupo</b>. Exercícios que o app não conhece são criados sem foto.</div>
+      render: () => `<h3>Importar treino</h3><div class="desc">Planilha do <b>Excel</b>, <b>CSV</b> ou <b>PDF</b> da sua ficha. O app lê sem internet, mostra a prévia e você confere antes de salvar.</div>
+        <div class="card small muted">Funciona com fichas de personal: treinos lado a lado (Treino A, B, C…), "4x12", "4x20.15.12.10", "3x10-12", "4xF", bi-set com "+", técnicas (drop-set, rest-pause…), descanso e dias da semana. PDF escaneado (foto) ainda não é lido.</div>
         <button class="btn lime block" style="margin-top:14px" data-a="pick">${icon('upload', 'sm')}Escolher arquivo</button>`,
       actions: { pick: () => { closeSheet(); doImport(); } },
     });
@@ -746,7 +746,8 @@
       S().plans.push(p); if (!Store.activePlan()) S().activePlanId = p.id; Store.save(); push(PlanEditor(p.id));
     }
     function doImport() {
-      pickFile('.csv,text/csv,text/plain,text/comma-separated-values', false, (text) => {
+      // v0.63: ImportPlus lê CSV, Excel e PDF (sem internet), mostra a prévia do plano e devolve o CSV canônico.
+      (window.ImportPlus ? ImportPlus.pick : (cb) => pickFile('.csv,text/csv,text/plain,text/comma-separated-values', false, cb))((text) => {
         let review;
         try { review = Store.reviewImportCSV(text); }
         catch (err) { toast(err.message || 'Planilha inválida'); return; }
@@ -762,7 +763,7 @@
         if (!act) {
           return head + `<div class="content"><div class="pl-empty"><div class="ic">${icon('plans', 'lg')}</div><h2>Vamos montar seu treino</h2><p>Leva menos de 1 minuto. Você pode mudar tudo depois.</p></div>
             ${OPTS.map(([a, ic, t, d, rec]) => `<button class="pl-row press ${rec ? 'rec' : ''}" data-a="${a}"><span class="lt ${rec ? 'on' : ''}">${icon(ic, 'sm')}</span><span class="grow"><b>${t}</b><small>${rec ? 'O app monta para você · recomendado' : d}</small></span>${icon('next', 'sm')}</button>`).join('')}
-            <button class="pl-mini press" style="margin-top:4px" data-a="import">${icon('upload', 'sm')}<span class="grow"><b>Importar planilha</b> · Excel ou Google Planilhas</span>${icon('next', 'sm')}</button>
+            <button class="pl-mini press" style="margin-top:4px" data-a="import">${icon('upload', 'sm')}<span class="grow"><b>Importar treino</b> · Excel, CSV ou PDF</span>${icon('next', 'sm')}</button>
             ${n ? `<button class="pl-mini press" style="margin-top:8px" data-a="plans">${icon('layers', 'sm')}<span class="grow"><b>Meus planos</b> · ${n} salvo${n > 1 ? 's' : ''}, nenhum ativo</span>${icon('next', 'sm')}</button>` : ''}</div>`;
         }
         // 1 · Plano em foco

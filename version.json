@@ -1,14 +1,14 @@
 {
- "versionCode": 86,
- "versionName": "0.62.0",
+ "versionCode": 87,
+ "versionName": "0.63.0",
  "date": "2026-12-16",
- "apk": "download/Gravity-v0.62.0.apk",
+ "apk": "download/Gravity-v0.63.0.apk",
  "notes": [
   {
-   "t": "Importar planilha ficou mais fácil"
+   "t": "Importe sua ficha do Excel ou PDF"
   },
   {
-   "t": "Coluna \"grupo\" mais certeira"
+   "t": "Entende fichas de verdade"
   }
  ]
 }

@@ -824,7 +824,7 @@
         w = { id: uid('w'), _key: tname, letter: m ? m[1].toUpperCase() : String.fromCharCode(65 + p.workouts.length), name: m ? m[2] : tname, days: [], items: [] };
         p.workouts.push(w);
       }
-      get(r, C.dia).split(/[\/,;|e ]+/).map(norm).forEach((d) => { if (d in DAY_WORDS && !w.days.includes(DAY_WORDS[d])) w.days.push(DAY_WORDS[d]); });
+      get(r, C.dia).split(/[\/,;|]+|\s+e\s+|\s+/).map(norm).forEach((d) => { if (d in DAY_WORDS && !w.days.includes(DAY_WORDS[d])) w.days.push(DAY_WORDS[d]); });
       const exName = get(r, C.ex);
       if (!exName) return;
       let ex = findExerciseByName(exName);

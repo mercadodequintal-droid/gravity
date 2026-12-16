@@ -4,6 +4,10 @@
 (function () {
   'use strict';
   const CHANGELOG = [
+    { v: '0.63.0', date: '2026-12-16', items: [
+      { icon: 'upload', t: 'Importe sua ficha do Excel ou PDF', d: 'Em Planos › Importar treino, escolha a planilha do Excel, o CSV ou o PDF que seu personal mandou. O app lê sem internet, mostra a prévia do plano e você confere antes de salvar.' },
+      { icon: 'check', t: 'Entende fichas de verdade', d: 'Treinos lado a lado, 4x12, pirâmide 4x20.15.12.10, falha, bi-set com "+", drop-set, rest-pause, descanso e dias da semana.' },
+    ] },
     { v: '0.62.0', date: '2026-12-16', items: [
       { icon: 'upload', t: 'Importar planilha ficou mais fácil', d: 'Quando a planilha tem exercícios que o app não conhece, ele sugere os músculos pelo parecido. Aceite todas as sugestões de uma vez ou confira um por um, tocando no músculo direto no corpo.' },
       { icon: 'check', t: 'Coluna "grupo" mais certeira', d: 'O bi-set só é montado quando a coluna se chama exatamente "grupo".' },
