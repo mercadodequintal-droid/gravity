@@ -6,7 +6,7 @@ Aprovado pelo dono em 15/12/2026. Vale para **todo envio de código**, seja para
 
 | O dono fala | Repositório | O que é |
 |---|---|---|
-| **"manda pro Viktor"** / "desenvolvimento" | repositório privado do Viktor | Versão de desenvolvimento, compartilhada com o Viktor |
+| **"manda pro Viktor"** / "desenvolvimento" | `ViktorCHSilveira/Gravity-desenvolvimento` (privado) | Versão de desenvolvimento, compartilhada com o Viktor |
 | **"publica pra todos"** / "versão final" | `mercadodequintal-droid/gravity` (público) | O que os usuários baixam: site do iPhone, APK e painel |
 | **"manda pros dois"** | os dois | Envia ao do Viktor e publica no público |
 
@@ -20,7 +20,8 @@ Aprovado pelo dono em 15/12/2026. Vale para **todo envio de código**, seja para
 4. **Testes obrigatórios:**
    - teste de regressão: `node tools/teste-regressao.js <pasta> <index.html>` (só "AudioContext is closed" é aceito);
    - prints das telas novas ou alteradas;
-   - o painel abre em `painel.html?demo` sem erro.
+   - o painel abre em `painel.html?demo` sem erro;
+   - testes da importação: `node tools/teste-importacao-grupo.js`, `teste-importacao-equivalente.js`, `teste-importacao-ja-no-celular.js` `teste-importacao-confira-v2.js` e `teste-importacao-arquivos.js` (nenhum FAIL).
 5. **Versão conferida:** `versionCode` sempre **maior** que o anterior (senão o Android não atualiza); `news.js`, a lista de versões do painel (`VERS` em `tools/painel/painel.js`), `ESPECIFICACAO.md` e `CONTINUAR-EM-OUTRA-IA.md` atualizados juntos.
 6. **Varredura de segredos** nos arquivos que vão ser enviados: nenhum `.jks`/`.keystore`, "senha", "password", token, chave privada (`BEGIN PRIVATE KEY`), conta de serviço. Achou, para e avisa.
 7. **Resumo e confirmação:** a IA mostra ao dono **destino, versão, o que muda e a lista de arquivos**, e só envia depois de o dono responder **"confirmo"**.
@@ -54,4 +55,16 @@ Se a IA encontrar uma nova brecha de segurança ou de processo, **apresenta ao d
 | Data | Versão | Destino | Commit | Autorizado por |
 |---|---|---|---|---|
 | 15/12/2026 | 0.60.0 (84) | público | `412dc73` | dono ("pode publicar") |
-| 15/12/2026 | documentação (checklist) | público | — | dono |
+| 15/12/2026 | documentação (checklist, CLAUDE.md, AGENTS.md) | público | `f97f9c0` | dono ("confirmo") |
+
+| 15/12/2026 | 0.61.0 (85) — fotos da loja | público (sem passar pelo Viktor: repositório dele ainda sem acesso; autorizado pelo dono) | `0ec3eac` | dono ("publica pra todos" + "confirmo") |
+| 16/12/2026 | 0.62.0 (86) — importação + Confira o músculo redesenhada | **Viktor** (branch `claude/v0.62-importacao`, PR #4, juntado na `main` em 16/12 com "confirmo" do dono: `927ea03`) | `ce93f33` | dono ("manda pros dois" + "confirmo") |
+| 16/12/2026 | 0.62.0 (86) | público | `60159fc` | dono ("manda pros dois" + "confirmo") |
+| 16/12/2026 | 0.63.0 (87) — importar Excel e PDF | **Viktor** (branch `claude/v0.63-importar-excel-pdf`, PR #5, juntado na `main` em 16/12 com "confirmo" do dono) | `b9417a3` | dono ("manda pros dois" + "confirmo") |
+| 16/12/2026 | 0.63.0 (87) | público | `8e8f944` | dono ("manda pros dois" + "confirmo") |
+| 17/12/2026 | 0.64.0 (88) — painel vira ERP (esqueleto) | **Viktor** (branch `erp-esqueleto-v0.64.0`, PR #6, juntado na `main` em 17/12 com "pode juntar" do dono, `5d80cd1`) | `45f0d3b` | dono ("manda pros dois" + "confirmo") |
+| 17/12/2026 | 0.64.0 (88) | público | `3a5492d` | dono ("manda pros dois" + "confirmo") |
+| 17/12/2026 | 0.65.0 (89) — ERP Sinapse: módulos, temas e Firebase | **Viktor** (branch `erp-sinapse-v0.65.0`, PR #7, aguardando "pode juntar") | `2df4749` | dono ("manda pros dois" + "confirmo") |
+| 17/12/2026 | 0.65.0 (89) | público (GH Actions ok; tag v0.65.0 pendente: push de tag bloqueado nesta sessão) | `2cc31d4` | dono ("manda pros dois" + "confirmo") |
+
+**Pendente:** a tag `v0.60.0` (commit `412dc73`) foi criada localmente, mas o envio da tag ao GitHub foi recusado pelo ambiente; precisa ser enviada quando houver permissão.
