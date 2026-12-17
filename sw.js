@@ -1,9 +1,10 @@
 // Gerado por tools/web.sh. Guarda o app no celular para abrir sem internet; versão nova troca o cache.
-const CACHE = 'gravity-0.64.0-20261217123826';
+const CACHE = 'gravity-0.65.0-20261217190650';
 const FILES = [
   './',
   "css/app.css",
   "entrar-google.html",
+  "erp.js",
   "fonts/inter-latin-500-normal.woff2",
   "fonts/inter-latin-600-normal.woff2",
   "fonts/inter-latin-800-normal.woff2",
@@ -813,6 +814,9 @@ const FILES = [
   "painel-assets/hero-4-escuro-celular.webp",
   "painel-assets/hero-4-escuro.webp",
   "painel-assets/manrope-latin.woff2",
+  "painel-assets/sinapse/sinapse-completa.svg",
+  "painel-assets/sinapse/sinapse-palavra.svg",
+  "painel-assets/sinapse/sinapse-simbolo.svg",
   "painel.css",
   "painel.html",
   "painel.js",

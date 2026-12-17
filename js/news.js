@@ -4,6 +4,9 @@
 (function () {
   'use strict';
   const CHANGELOG = [
+    { v: '0.65.0', date: '2026-12-17', items: [
+      { icon: 'check', t: 'Melhorias internas', d: 'Mais preparação para as academias parceiras. Nada muda no seu treino.' },
+    ] },
     { v: '0.64.0', date: '2026-12-17', items: [
       { icon: 'check', t: 'Melhorias internas', d: 'Ajustes nos bastidores para preparar a gestão das academias parceiras. Nada muda no seu treino.' },
     ] },

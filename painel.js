@@ -8,7 +8,7 @@ const OWNER = 'ricardofdeveloper@gmail.com'; // só decide se mostra a tela "Ace
 const URL_PAINEL = 'https://mercadodequintal-droid.github.io/gravity/painel.html';
 const LOGO = 'img/g-logo.png';
 // Versões publicadas (marcas no gráfico de ativos). Acrescentar a data a cada publicação.
-const VERS = [['0.53.0', '2026-11-22', 'Extrato de Desculpas'], ['0.54.0', '2026-11-23', 'Necrotério e fotos'], ['0.55.0', '2026-11-27', 'excluir séries'], ['0.55.1', '2026-11-29', 'várias séries'], ['0.56.0', '2026-12-03', 'Explorar, linha do tempo e painel v3'], ['0.56.1', '2026-12-04', 'dados do painel voltam, poder até 8.001'], ['0.57.0', '2026-12-04', 'backup conferido'], ['0.58.0', '2026-12-04', 'avisos do dono'], ['0.59.0', '2026-12-07', 'botão surpresa'], ['0.60.0', '2026-12-15', 'CrossFit, mural e loja'], ['0.61.0', '2026-12-15', 'fotos da loja'], ['0.62.0', '2026-12-16', 'importação de planilha'], ['0.63.0', '2026-12-16', 'importar Excel e PDF'], ['0.64.0', '2026-12-17', 'painel vira ERP (esqueleto)']];
+const VERS = [['0.53.0', '2026-11-22', 'Extrato de Desculpas'], ['0.54.0', '2026-11-23', 'Necrotério e fotos'], ['0.55.0', '2026-11-27', 'excluir séries'], ['0.55.1', '2026-11-29', 'várias séries'], ['0.56.0', '2026-12-03', 'Explorar, linha do tempo e painel v3'], ['0.56.1', '2026-12-04', 'dados do painel voltam, poder até 8.001'], ['0.57.0', '2026-12-04', 'backup conferido'], ['0.58.0', '2026-12-04', 'avisos do dono'], ['0.59.0', '2026-12-07', 'botão surpresa'], ['0.60.0', '2026-12-15', 'CrossFit, mural e loja'], ['0.61.0', '2026-12-15', 'fotos da loja'], ['0.62.0', '2026-12-16', 'importação de planilha'], ['0.63.0', '2026-12-16', 'importar Excel e PDF'], ['0.64.0', '2026-12-17', 'painel vira ERP (esqueleto)'], ['0.65.0', '2026-12-17', 'ERP Sinapse: módulos, temas e Firebase']];
 const LEVELS = { tudo: ['Tudo', 'Todo o painel, com nomes e os dados de saúde de quem autorizou.'], semsaude: ['Sem saúde', 'Tudo, menos peso, medidas, dores, check-in e quanto a pessoa paga.'], semnomes: ['Sem nomes', 'Só números e gráficos. Usuários aparecem como “Usuário 12”, sem e-mail e sem saúde.'] };
 const D = 864e5, $ = (s) => document.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -40,7 +40,7 @@ var ERP_MENU = [
   { k: 'g-mkt', l: 'Marketing e Dados', ic: 'funcoes', sub: [['visao', 'Visão geral'], ['usuarios', 'Usuários do app'], ['treinos', 'Treinos'], ['saude', 'Saúde'], ['funcoes', 'Funções'], ['cruz', 'Cruzamentos'], ['avisos', 'Avisos'], ['campanhas', 'Campanhas (WhatsApp e e-mail)'], ['relatorios', 'Relatórios']] },
   { k: 'g-loja', l: 'Loja', ic: 'loja', svc: 'loja', sub: [['produtos', 'Produtos'], ['pedidos', 'Pedidos'], ['estoque', 'Estoque'], ['fornecedores', 'Fornecedores']] },
   { k: 'g-equipe', l: 'Equipe', ic: 'equipe', sub: [['funcionarios', 'Funcionários'], ['perfis', 'Perfis e permissões'], ['escala', 'Escala'], ['ponto', 'Ponto'], ['comissoes', 'Comissões'], ['folha', 'Folha simplificada']] },
-  { k: 'g-eco', l: 'Ecossistema', ic: 'academias', only: 'sinapse', sub: [['academias', 'Academias e mural'], ['servicos', 'Serviços por academia'], ['rede', 'Visão da rede'], ['ranking', 'Ranking de unidades'], ['multiunidade', 'Aluno multiunidade'], ['royalties', 'Royalties e cobrança'], ['acesso', 'Acesso dos sócios'], ['versoes', 'Versões do app']] },
+  { k: 'g-eco', l: 'Ecossistema', ic: 'academias', only: 'sinapse', sub: [['academias', 'Academias e mural'], ['portais', 'Acesso das academias'], ['servicos', 'Serviços por academia'], ['rede', 'Visão da rede'], ['ranking', 'Ranking de unidades'], ['multiunidade', 'Aluno multiunidade'], ['royalties', 'Royalties e cobrança'], ['acesso', 'Acesso dos sócios'], ['versoes', 'Versões do app']] },
   { k: 'g-config', l: 'Configurações', ic: 'config', sub: [['dadosacad', 'Dados da academia'], ['marca', 'Marca (white label)'], ['integracoes', 'Integrações e API'], ['auditoria', 'Registro de alterações'], ['lgpd', 'Privacidade (LGPD)']] },
 ];
 var ERP_SVC = [['retencao', 'Retenção'], ['fiscal', 'Fiscal (NFS-e)'], ['acesso', 'Recepção e acesso'], ['agenda', 'Agenda'], ['treino', 'Treino (Gravity)'], ['nutricao', 'Avaliação e Saúde'], ['loja', 'Loja'], ['mural', 'Mural'], ['whatsapp', 'WhatsApp oficial']];
@@ -134,27 +134,33 @@ const PAL = {
   gravity: { line: '#e2b95b', heat: '226,185,91', prev: '#6f6a60', axis: '#6f6a60', grid: 'rgba(255,255,255,.05)', mark: '#bdb6a6', dot: '#0d0d0f', bad: '#f08a7e', cohT: ['#17120a', '#e9e2d3'] },
   claro: { line: '#6f9e6b', heat: '111,158,107', prev: '#b4b7ba', axis: '#8a8d91', grid: 'rgba(0,0,0,.06)', mark: '#6b6e72', dot: '#ffffff', bad: '#e8775f', cohT: ['#ffffff', '#2b2b2b'] },
   escuro: { line: '#8db38a', heat: '141,179,138', prev: '#5d5c58', axis: '#8a857c', grid: 'rgba(255,255,255,.06)', mark: '#a39d93', dot: '#2c2d2a', bad: '#fa8d70', cohT: ['#1c1d1b', '#ece6dd'] },
+  // 17/12: temas Sinapse (referências GPT, temas.css). Amarelo oficial #FDF305.
+  'graphite-escuro': { line: '#E7DF77', heat: '231,223,119', prev: '#6b6d72', axis: '#8f939b', grid: 'rgba(255,255,255,.06)', mark: '#BDC0C7', dot: '#242528', bad: '#FF9488', cohT: ['#111214', '#F5F5F5'] },
+  'graphite-claro': { line: '#343639', heat: '52,54,57', prev: '#b3b8bf', axis: '#6b717b', grid: 'rgba(0,0,0,.06)', mark: '#515863', dot: '#FDF305', bad: '#AF3029', cohT: ['#ffffff', '#202124'] },
+  'titanium-claro': { line: '#1565C0', heat: '21,101,192', prev: '#a9b6c6', axis: '#5f6f84', grid: 'rgba(16,32,56,.06)', mark: '#495B71', dot: '#ffffff', bad: '#B32C35', cohT: ['#ffffff', '#192638'] },
 };
 // 04/12: o dono tirou o Dourado da escolha (as cores dele continuam em PAL.gravity, sem botão).
-const THEMES = [['claro', 'Claro'], ['escuro', 'Escuro']];
+const THEMES = [['graphite-escuro', 'Graphite escuro', '#17181A', '#FDF305'], ['graphite-claro', 'Graphite claro', '#F1F3F5', '#111214'], ['titanium-claro', 'Titanium claro', '#F5F7FA', '#1565C0']];
+const THEME_BASE = (t) => (t === 'graphite-claro' || t === 'titanium-claro' ? 'claro' : 'escuro');
 // 04/12: o painel abre no Escuro (pedido do dono). A chave nova (gp-tema2) faz todo mundo começar no Escuro uma vez.
-let theme = (() => { try { return localStorage.getItem('gp-tema2') || 'escuro'; } catch (e) { return 'escuro'; } })();
-if (!THEMES.some(([k]) => k === theme)) theme = 'escuro';
+// 17/12: três temas Sinapse. Escolha antiga Claro/Escuro vira o Graphite correspondente; sem escolha, segue o sistema.
+let theme = (() => { let t = null; try { t = localStorage.getItem('gp-tema3') || localStorage.getItem('gp-tema2'); } catch (e) { /* segue */ } if (t === 'claro') t = 'graphite-claro'; if (t === 'escuro') t = 'graphite-escuro'; if (t === 'titanium-escuro') t = 'titanium-claro'; if (!t) t = (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'graphite-claro' : 'graphite-escuro'; return t; })();
+if (!THEMES.some(([k]) => k === theme)) theme = 'graphite-escuro';
 const C = () => PAL[theme];
-function setTheme(t) { theme = t; document.documentElement.dataset.theme = t; try { localStorage.setItem('gp-tema2', t); } catch (e) { /* segue */ } }
-document.documentElement.dataset.theme = theme;
+function setTheme(t) { theme = t; document.documentElement.dataset.theme = THEME_BASE(t); document.documentElement.dataset.sinapseTheme = t; try { localStorage.setItem('gp-tema3', t); } catch (e) { /* segue na sessão */ } }
+document.documentElement.dataset.theme = THEME_BASE(theme); document.documentElement.dataset.sinapseTheme = theme;
 // Foto do topo: 4 opções (GPT, 04/12) que trocam a cada dia, a mesma nos dois temas.
 const HERO_N = 4, heroIdx = () => (Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / D) % HERO_N) + 1;
-const heroUrl = (mob) => `painel-assets/hero-${heroIdx()}-${theme === 'claro' ? 'claro' : 'escuro'}${mob ? '-celular' : ''}.webp`;
+const heroUrl = (mob) => `painel-assets/hero-${heroIdx()}-${THEME_BASE(theme)}${mob ? '-celular' : ''}.webp`;
 
 // ---------- estado ----------
 const DEMO = /[?&]demo/.test(location.search);
-let me = null, role = null, U = [], H = {}, page = 'visao', period = 30, q = '', fl = 'todos', sortK = 'last', openU = null, loadEx = 0, viewers = [], errs = [];
+let me = null, role = null, U = [], H = {}, page = 'inicio', period = 30, q = '', fl = 'todos', sortK = 'last', openU = null, loadEx = 0, viewers = [], errs = [];
 let auth = null, db = null;
 
 // ---------- entrada ----------
 function loginView(msg) {
-  $('#root').innerHTML = `<div class="login"><div class="logo" style="background-image:url(${LOGO})"></div><h1>GRAVITY</h1><p>Painel do dono e dos sócios.<br>Entre com a conta que recebeu acesso.</p>
+  $('#root').innerHTML = `<div class="login"><div class="sn-login"><img src="painel-assets/sinapse/sinapse-completa.svg" alt="Grupo Sinapse"></div><p>Gestão do Grupo Sinapse.<br>Entre com a conta que recebeu acesso.</p>
     <button class="btn pri" id="g">Entrar com Google</button>${msg ? `<p style="color:var(--warn)">${msg}</p>` : ''}</div>`;
   $('#g').onclick = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch((e) => loginView('Não deu certo: ' + esc(e.code || e.message)));
 }
@@ -551,19 +557,19 @@ function render() {
   const nav = NAVS.filter(([k]) => (k !== 'acesso' || role === 'admin') && (k !== 'academias' || role === 'admin') && (k !== 'avisos' || canAv()) && (k !== 'saude' || canHealth()));
   const allowed = new Set(nav.map(([k]) => k));
   const r = openU && U.find((u) => u.uid === openU);
-  const PAGES = { visao, usuarios, treinos, saude, funcoes, cruz, versoes, acesso, avisos, academias, servicos: erpServicos, perfis: erpPerfis };
+  const PAGES = { visao, usuarios, treinos, saude, funcoes, cruz, versoes, acesso, avisos, academias, servicos: erpServicos, perfis: erpPerfis, ...(typeof ERP_PAGES !== 'undefined' ? ERP_PAGES : {}) };
   const body = r ? ficha(r) : PAGES[page] ? PAGES[page]() : erpStub(page);
   const nToday = U.filter((u) => u.days && u.days.has(TODAY)).length, showPeriod = !r && ['visao', 'treinos'].includes(page);
   const search = page === 'usuarios' && !r ? `<label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="Buscar nome, e-mail ou plano" value="${esc(q)}"><kbd>/</kbd></label>` : '<span style="margin-left:auto"></span>';
   const ctrls = `${showPeriod ? `<div class="seg">${[[7, '7 dias'], [30, '30 dias'], [90, '90 dias'], [0, 'Tudo']].map(([n, l]) => `<button class="${period === n ? 'on' : ''}" data-per="${n}">${l}</button>`).join('')}</div>` : ''}
-    <div class="seg tema" title="Tema do painel">${THEMES.map(([k, l]) => `<button class="${theme === k ? 'on' : ''}" data-tema="${k}">${k === 'claro' ? svgI('sol') : k === 'escuro' ? svgI('lua') : ''}${l}</button>`).join('')}</div>
+    <div class="tema-pick"><button class="tema-btn" data-temabtn aria-haspopup="listbox" aria-expanded="false" aria-label="Aparência: ${(THEMES.find(([k]) => k === theme) || THEMES[0])[1]}"><i class="tema-sw" style="background:linear-gradient(135deg,${(THEMES.find(([k]) => k === theme) || THEMES[0])[2]} 50%,${(THEMES.find(([k]) => k === theme) || THEMES[0])[3]} 50%)"></i>${(THEMES.find(([k]) => k === theme) || THEMES[0])[1]}${svgI('chev')}</button><div class="tema-menu" role="listbox" aria-label="Aparência" hidden>${THEMES.map(([k, l, a, b]) => `<button role="option" aria-selected="${theme === k}" class="${theme === k ? 'on' : ''}" data-tema="${k}"><i class="tema-sw" style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>${l}<b>${theme === k ? '✓' : ''}</b></button>`).join('')}</div></div>
     ${updBtn()}<div class="live"><i></i>${nToday} ${nToday === 1 ? 'treinou' : 'treinaram'} hoje</div><div class="me" title="${esc(me.email)}">${ini(me.displayName || me.email)}</div>`;
   const crumb = `Painel do dono${role !== 'admin' ? ' · seu nível: ' + (LEVELS[role] || ['?'])[0] : ''}${DEMO ? ' · dados de exemplo' : ''}`;
   const first = String(me.displayName || '').split(' ')[0];
   const head = theme !== 'gravity' && page === 'visao' && !r
-    ? `<div class="hbanner" style="--hero:url(${heroUrl(false)});--hero-m:url(${heroUrl(true)})"><div class="top">${search}${ctrls}</div><div class="bn-img"></div><div class="bn-tx"><div class="eb">GRAVITY · ${role === 'admin' ? 'PAINEL DO DONO' : 'PAINEL DOS SÓCIOS'}</div><h1>Olá${first ? ', ' + esc(first) : ''}!</h1><p>Visão geral dos usuários, treinos, saúde e acessos do Gravity.${DEMO ? ' Dados de exemplo.' : ''}</p></div></div>`
+    ? `<div class="hbanner" style="--hero:url(${heroUrl(false)});--hero-m:url(${heroUrl(true)})"><div class="top">${search}${ctrls}</div><div class="bn-img"></div><div class="bn-tx"><div class="eb">SINAPSE · ${role === 'admin' ? 'PAINEL DO DONO' : 'PAINEL DOS SÓCIOS'}</div><h1>Olá${first ? ', ' + esc(first) : ''}!</h1><p>Visão geral dos usuários, treinos, saúde e acessos do Gravity.${DEMO ? ' Dados de exemplo.' : ''}</p></div></div>`
     : `<div class="top"><div><div class="crumb">${crumb}</div><h1>${r ? 'Ficha' : page === 'avisos' && draft ? (draft.id ? 'Rascunho' : 'Novo aviso') : TITLES[page] || erpTitle(page)}</h1></div>${search}${ctrls}</div>`;
-  $('#root').innerHTML = `<div class="app"><button class="erp-menu-btn" data-erpmenu aria-label="Menu">${svgI('menu')}</button><nav class="side"><div class="brand"><div class="logo" style="background-image:url(${LOGO})"></div><span><b>GRAVITY</b><small>${erpCtx() ? esc(erpCtx().nome).toUpperCase() : 'ERP · SINAPSE'}</small></span></div>${erpCtxPicker()}${erpNav(allowed)}<span class="sp"></span><a data-out>${svgI('sair')}<span>Sair</span></a></nav>
+  $('#root').innerHTML = `<div class="app"><button class="erp-menu-btn" data-erpmenu aria-label="Menu">${svgI('menu')}</button><nav class="side"><div class="brand sn-brand"><span class="sn-lockup"><span class="sn-sym"><img src="painel-assets/sinapse/sinapse-simbolo.svg" alt=""></span><img class="sn-pal" src="painel-assets/sinapse/sinapse-palavra.svg" alt="Grupo Sinapse"></span><small>${erpCtx() ? esc(erpCtx().nome).toUpperCase() : 'GESTÃO · TODAS AS ACADEMIAS'}</small></div>${erpCtxPicker()}${erpNav(allowed)}<span class="sp"></span><a data-out>${svgI('sair')}<span>Sair</span></a></nav>
    <main>${head}${body}</main></div>`;
   bindCharts();
   if (page === 'avisos') bindAvisos();
@@ -571,7 +577,12 @@ function render() {
   bindExtras(); markSeen(); bindErp();
   document.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { document.body.classList.remove('erp-menu-open'); page = b.dataset.p; openU = null; if (fl.startsWith('plan:')) fl = 'todos'; logTab(); render(); window.scrollTo(0, 0); }));
   document.querySelectorAll('[data-per]').forEach((b) => (b.onclick = () => { period = Number(b.dataset.per); render(); }));
-  document.querySelectorAll('[data-tema]').forEach((b) => (b.onclick = () => { setTheme(b.dataset.tema); render(); }));
+  document.querySelectorAll('[data-tema]').forEach((b) => (b.onclick = () => { const y = (document.scrollingElement || document.documentElement).scrollTop; setTheme(b.dataset.tema); render(); (document.scrollingElement || document.documentElement).scrollTop = y; const tb = document.querySelector('[data-temabtn]'); if (tb) tb.focus(); }));
+  { const tb = document.querySelector('[data-temabtn]'), tm = document.querySelector('.tema-menu');
+    if (tb && tm) { const close = () => { tm.hidden = true; tb.setAttribute('aria-expanded', 'false'); };
+      tb.onclick = (e) => { e.stopPropagation(); tm.hidden = !tm.hidden; tb.setAttribute('aria-expanded', String(!tm.hidden)); if (!tm.hidden) (tm.querySelector('.on') || tm.querySelector('button')).focus(); };
+      tm.onkeydown = (e) => { if (e.key === 'Escape') { close(); tb.focus(); } const bs = [...tm.querySelectorAll('button')], i = bs.indexOf(document.activeElement); if (e.key === 'ArrowDown') { e.preventDefault(); bs[(i + 1) % bs.length].focus(); } if (e.key === 'ArrowUp') { e.preventDefault(); bs[(i + bs.length - 1) % bs.length].focus(); } };
+      document.addEventListener('click', (e) => { if (!e.target.closest('.tema-pick')) close(); }); } }
   document.querySelectorAll('[data-fl]').forEach((b) => (b.onclick = () => { fl = b.dataset.fl; render(); }));
   document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go)));
   document.querySelectorAll('[data-u]').forEach((b) => (b.onclick = () => go('u:' + b.dataset.u)));
@@ -1131,7 +1142,7 @@ var gyCode = (n) => (String(n || 'GYM').normalize('NFD').replace(/[^A-Za-z]/g, '
 async function loadGyms() {
   if (gyLoading) return; gyLoading = true;
   if (DEMO) {
-    GY = [{ id: 'g1', nome: 'Academia Iron', code: 'IRON-4821', on: true, comments: true, onlyInst: false, approve: true, at: Date.now() - 864e5 * 9,
+    GY = [{ id: 'g2', nome: 'Gaviões', code: 'GAVI-3307', on: true, comments: true, onlyInst: false, approve: true, at: Date.now() - 864e5 * 21, members: [], posts7: 41, reports: [] }, { id: 'g1', nome: 'Iromberg', code: 'IROM-4821', on: true, comments: true, onlyInst: false, approve: true, at: Date.now() - 864e5 * 9,
       members: [{ uid: 'a', nome: 'Carla', role: 'instrutor', status: 'ok' }, { uid: 'b', nome: 'Rafael', role: 'aluno', status: 'ok' }, { uid: 'c', nome: 'Juliana', role: 'aluno', status: 'ok' }, { uid: 'd', nome: 'Pedro', role: 'aluno', status: 'aguardando' }],
       posts7: 23, reports: [{ id: 'r1', post: 'p9', autor: 'b', txt: 'Quem ainda usa esse aparelho velho...', why: 'Ofensivo ou desrespeitoso', at: Date.now() - 3 * 36e5 }] }];
     gyLoading = false; return;
@@ -1158,7 +1169,7 @@ function academias() {
    <div class="tile s12"><h3>Nova academia</h3><div class="add"><input class="inp" id="gyn" placeholder="Nome da academia" value="${esc(gyName)}" autocomplete="off"><button class="btn pri" id="gyadd" style="padding:12px 18px;font-size:14px"${gyBusy ? ' disabled' : ''}>Criar academia</button></div>
     <div class="note">O código é gerado na hora (ex.: IRON-4821). Novos membros entram já aprovados ou aguardando você aprovar, conforme a chave "Aprovar antes".</div></div>
    ${GY.length ? GY.map((g) => { const M = g.members || [], ok = M.filter((m) => m.status === 'ok').length, wait = M.filter((m) => m.status === 'aguardando'), R = g.reports || [];
-     return `<div class="tile s12"><h3>${esc(g.nome)} <small>código <b style="letter-spacing:1px;color:var(--g2)">${esc(g.code)}</b> · ${ok} ${ok === 1 ? 'membro' : 'membros'} · ${g.posts7 || 0} posts em 7 dias${R.length ? ' · <b style="color:#fa8d70">' + R.length + ' denúncia' + (R.length > 1 ? 's' : '') + '</b>' : ''}</small></h3>
+     return `<div class="tile s12"><h3>${esc(g.nome)} <small>código <b style="letter-spacing:1px;color:var(--g2)">${esc(g.code)}</b> · ${ok} ${ok === 1 ? 'membro' : 'membros'} · ${g.posts7 || 0} posts em 7 dias${R.length ? ' · <b style="color:var(--erp-danger,#fa8d70)">' + R.length + ' denúncia' + (R.length > 1 ? 's' : '') + '</b>' : ''}</small></h3>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">${sw(g, 'on', 'Mural ligado')}${sw(g, 'comments', 'Comentários')}${sw(g, 'onlyInst', 'Só instrutores postam')}${sw(g, 'approve', 'Aprovar antes')}<button class="btn" data-gcopy="${esc(g.code)}">Copiar código</button><button class="btn" data-gopen="${g.id}">${gyOpen === g.id ? 'Fechar membros' : 'Membros' + (wait.length ? ' (' + wait.length + ' aguardando)' : '')}</button></div>
       ${R.length ? `<div class="pnote"><b>Denúncias</b></div>${R.map((x) => `<div class="pr"><span class="av" style="background:#7a3b2b">!</span><div><b>${esc(x.why || 'Denúncia')}</b><small>"${esc((x.txt || '').slice(0, 90))}" · autor ${esc(((M.find((m) => m.uid === x.autor) || {}).nome) || x.autor || '?')}</small></div><button class="btn" data-grm="${g.id}" data-r="${x.id}" data-post="${esc(x.post)}">Remover post</button><button class="btn" data-gkeep="${g.id}" data-r="${x.id}">Manter</button><span></span></div>`).join('')}` : ''}
       ${gyOpen === g.id ? `<table class="avt"><tr><th>Membro</th><th>Situação</th><th>Selo</th><th></th></tr>${M.map((m) => `<tr><td><b>${esc(m.nome || m.uid)}</b></td><td>${ST[m.status] || esc(m.status)}</td><td>${m.role === 'instrutor' ? 'Instrutor(a)' : 'Aluno'}</td><td class="tact">
@@ -1220,7 +1231,7 @@ function erpNav(allowed) {
   return `<div class="erp-nav">${ERP_MENU.map((g) => { const subs = erpVisible(g, allowed); if (!subs.length) return '';
     const on = erpOpen === g.k, has = cur && cur.k === g.k;
     return `<div class="erp-g${on ? ' open' : ''}${has ? ' has' : ''}"><a class="erp-gh" data-erpg="${g.k}">${svgI(g.ic)}<span>${g.l}</span><i class="erp-ch">${svgI('chev')}</i></a>
-      ${on ? `<div class="erp-sub">${subs.map(([k, l]) => `<a class="${page === k ? 'on' : ''}" data-p="${k}"><span>${l}</span>${NAVS.some(([n]) => n === k) ? badge(k) : ['servicos', 'perfis'].includes(k) ? '' : `<em class="erp-soon">em breve</em>`}</a>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`;
+      ${on ? `<div class="erp-sub">${subs.map(([k, l]) => `<a class="${page === k ? 'on' : ''}" data-p="${k}"><span>${l}</span>${NAVS.some(([n]) => n === k) ? badge(k) : ['servicos', 'perfis'].includes(k) || (typeof ERP_PAGES !== 'undefined' && ERP_PAGES[k]) ? '' : `<em class="erp-soon">em breve</em>`}</a>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`;
 }
 function erpCtxPicker() {
   if (role !== 'admin') return '';
