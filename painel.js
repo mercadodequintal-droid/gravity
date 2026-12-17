@@ -8,7 +8,7 @@ const OWNER = 'ricardofdeveloper@gmail.com'; // só decide se mostra a tela "Ace
 const URL_PAINEL = 'https://mercadodequintal-droid.github.io/gravity/painel.html';
 const LOGO = 'img/g-logo.png';
 // Versões publicadas (marcas no gráfico de ativos). Acrescentar a data a cada publicação.
-const VERS = [['0.53.0', '2026-11-22', 'Extrato de Desculpas'], ['0.54.0', '2026-11-23', 'Necrotério e fotos'], ['0.55.0', '2026-11-27', 'excluir séries'], ['0.55.1', '2026-11-29', 'várias séries'], ['0.56.0', '2026-12-03', 'Explorar, linha do tempo e painel v3'], ['0.56.1', '2026-12-04', 'dados do painel voltam, poder até 8.001'], ['0.57.0', '2026-12-04', 'backup conferido'], ['0.58.0', '2026-12-04', 'avisos do dono'], ['0.59.0', '2026-12-07', 'botão surpresa'], ['0.60.0', '2026-12-15', 'CrossFit, mural e loja'], ['0.61.0', '2026-12-15', 'fotos da loja'], ['0.62.0', '2026-12-16', 'importação de planilha'], ['0.63.0', '2026-12-16', 'importar Excel e PDF']];
+const VERS = [['0.53.0', '2026-11-22', 'Extrato de Desculpas'], ['0.54.0', '2026-11-23', 'Necrotério e fotos'], ['0.55.0', '2026-11-27', 'excluir séries'], ['0.55.1', '2026-11-29', 'várias séries'], ['0.56.0', '2026-12-03', 'Explorar, linha do tempo e painel v3'], ['0.56.1', '2026-12-04', 'dados do painel voltam, poder até 8.001'], ['0.57.0', '2026-12-04', 'backup conferido'], ['0.58.0', '2026-12-04', 'avisos do dono'], ['0.59.0', '2026-12-07', 'botão surpresa'], ['0.60.0', '2026-12-15', 'CrossFit, mural e loja'], ['0.61.0', '2026-12-15', 'fotos da loja'], ['0.62.0', '2026-12-16', 'importação de planilha'], ['0.63.0', '2026-12-16', 'importar Excel e PDF'], ['0.64.0', '2026-12-17', 'painel vira ERP (esqueleto)']];
 const LEVELS = { tudo: ['Tudo', 'Todo o painel, com nomes e os dados de saúde de quem autorizou.'], semsaude: ['Sem saúde', 'Tudo, menos peso, medidas, dores, check-in e quanto a pessoa paga.'], semnomes: ['Sem nomes', 'Só números e gráficos. Usuários aparecem como “Usuário 12”, sem e-mail e sem saúde.'] };
 const D = 864e5, $ = (s) => document.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -24,6 +24,110 @@ const FEEL = ['', 'Muito leve', 'Leve', 'Moderado', 'Pesado', 'Exaustivo'];
 const ICON = { academias: 'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 11h.01M15 11h.01', avisos: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0', visao: 'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 8h6V4h-6z', usuarios: 'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8', treinos: 'M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12', saude: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z', funcoes: 'M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z', cruz: 'M4 19V9M10 19V5M16 19v-8M22 19H2', versoes: 'M7 2h10v20H7zM11 18h2', acesso: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', sair: 'M15 3h4v18h-4M10 17l5-5-5-5M15 12H3', sol: 'M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', lua: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', relogio: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', trofeu: 'M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3', raio: 'M13 2 4 14h7l-1 8 9-12h-7z', moeda: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.8 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.6-.6-3-1.6M12 6v2M12 16v2' };
 const NAVS = [['visao', 'Visão'], ['usuarios', 'Usuários'], ['treinos', 'Treinos'], ['saude', 'Saúde'], ['funcoes', 'Funções'], ['cruz', 'Cruzar'], ['versoes', 'Versões'], ['avisos', 'Avisos'], ['academias', 'Academias'], ['acesso', 'Acesso']];
 const svgI = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[k]}"/></svg>`;
+// ---- ERP (v0.64): dados no topo porque o painel desenha antes de chegar ao fim do arquivo ----
+var GY = null, gyOpen = null, gyName = '', gyBusy = false, gyLoading = false;
+var ERP_MENU = [
+  { k: 'g-inicio', l: 'Início', ic: 'visao', sub: [['inicio', 'Resumo do dia'], ['alertas', 'Alertas inteligentes'], ['metas', 'Metas do mês']] },
+  { k: 'g-alunos', l: 'Alunos e CRM', ic: 'usuarios', sub: [['alunos', 'Alunos'], ['interessados', 'Interessados (leads)'], ['funil', 'Funil de vendas'], ['aulaexp', 'Aula experimental'], ['indicacoes', 'Indicações'], ['metasvenda', 'Metas por vendedor'], ['posvenda', 'Pós-venda']] },
+  { k: 'g-ret', l: 'Retenção', ic: 'saude', svc: 'retencao', sub: [['risco', 'Risco de cancelar'], ['nps', 'Pesquisa de satisfação (NPS)'], ['reguas', 'Ações automáticas'], ['salvar', 'Salvar cancelamento'], ['frequencia', 'Frequência e sumidos']] },
+  { k: 'g-planos', l: 'Planos e contratos', ic: 'contrato', sub: [['planosv', 'Planos e pacotes'], ['contratos', 'Contratos'], ['assinatura', 'Assinatura digital'], ['trancamento', 'Trancamento e transferência'], ['cancelamentos', 'Cancelamentos']] },
+  { k: 'g-fin', l: 'Financeiro', ic: 'dinheiro', sub: [['receber', 'A receber'], ['recorrencia', 'Cobrança recorrente'], ['regua', 'Régua de cobrança'], ['inad', 'Inadimplência'], ['caixa', 'Caixa e PDV'], ['pagar', 'Contas a pagar'], ['conciliacao', 'Conciliação bancária'], ['repasses', 'Wellhub e TotalPass'], ['dre', 'DRE por academia'], ['centros', 'Centros de custo']] },
+  { k: 'g-fiscal', l: 'Fiscal', ic: 'contrato', svc: 'fiscal', sub: [['nf', 'Nota fiscal (NFS-e)'], ['contabil', 'Exportação contábil'], ['impostos', 'Impostos e alíquotas']] },
+  { k: 'g-recep', l: 'Recepção e acesso', ic: 'porta', svc: 'acesso', sub: [['checkin', 'Check-in'], ['catraca', 'Catraca (biometria, facial, QR)'], ['totem', 'Totem de autoatendimento'], ['agregadores', 'Check-in Wellhub e TotalPass'], ['lotacao', 'Lotação ao vivo'], ['bloqueios', 'Bloqueios de acesso']] },
+  { k: 'g-agenda', l: 'Agenda', ic: 'agenda', svc: 'agenda', sub: [['aulas', 'Aulas coletivas'], ['espera', 'Lista de espera e faltas'], ['wod', 'CrossFit (WOD)'], ['personal', 'Aulas com personal'], ['salas', 'Salas e espaços']] },
+  { k: 'g-treino', l: 'Treino', ic: 'treinos', svc: 'treino', sub: [['fichas', 'Fichas dos alunos'], ['modelos', 'Modelos de treino'], ['professores', 'Professores'], ['appaluno', 'App do aluno']] },
+  { k: 'g-nutri', l: 'Avaliação e Saúde', ic: 'saude', svc: 'nutricao', sub: [['avaliacoes', 'Avaliação física'], ['bioimp', 'Bioimpedância'], ['anamnese', 'Anamnese e PAR-Q'], ['atestados', 'Atestados e termos'], ['nutricao', 'Nutrição (Sazonal)'], ['clinica', 'Saúde (Sálvia)']] },
+  { k: 'g-mkt', l: 'Marketing e Dados', ic: 'funcoes', sub: [['visao', 'Visão geral'], ['usuarios', 'Usuários do app'], ['treinos', 'Treinos'], ['saude', 'Saúde'], ['funcoes', 'Funções'], ['cruz', 'Cruzamentos'], ['avisos', 'Avisos'], ['campanhas', 'Campanhas (WhatsApp e e-mail)'], ['relatorios', 'Relatórios']] },
+  { k: 'g-loja', l: 'Loja', ic: 'loja', svc: 'loja', sub: [['produtos', 'Produtos'], ['pedidos', 'Pedidos'], ['estoque', 'Estoque'], ['fornecedores', 'Fornecedores']] },
+  { k: 'g-equipe', l: 'Equipe', ic: 'equipe', sub: [['funcionarios', 'Funcionários'], ['perfis', 'Perfis e permissões'], ['escala', 'Escala'], ['ponto', 'Ponto'], ['comissoes', 'Comissões'], ['folha', 'Folha simplificada']] },
+  { k: 'g-eco', l: 'Ecossistema', ic: 'academias', only: 'sinapse', sub: [['academias', 'Academias e mural'], ['servicos', 'Serviços por academia'], ['rede', 'Visão da rede'], ['ranking', 'Ranking de unidades'], ['multiunidade', 'Aluno multiunidade'], ['royalties', 'Royalties e cobrança'], ['acesso', 'Acesso dos sócios'], ['versoes', 'Versões do app']] },
+  { k: 'g-config', l: 'Configurações', ic: 'config', sub: [['dadosacad', 'Dados da academia'], ['marca', 'Marca (white label)'], ['integracoes', 'Integrações e API'], ['auditoria', 'Registro de alterações'], ['lgpd', 'Privacidade (LGPD)']] },
+];
+var ERP_SVC = [['retencao', 'Retenção'], ['fiscal', 'Fiscal (NFS-e)'], ['acesso', 'Recepção e acesso'], ['agenda', 'Agenda'], ['treino', 'Treino (Gravity)'], ['nutricao', 'Avaliação e Saúde'], ['loja', 'Loja'], ['mural', 'Mural'], ['whatsapp', 'WhatsApp oficial']];
+Object.assign(ICON, {
+  contrato: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', dinheiro: 'M3 7h18v10H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 10v.01M18 14v.01',
+  porta: 'M5 21V4l9-1v18M14 4h5v17M11 12v.01M3 21h18', agenda: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h2M12 14h2M8 17h2',
+  loja: 'M3 4h2l2.4 11h10.2L20 8H6.2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM17 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z', equipe: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 10a2.5 2.5 0 1 0 0-5M15.5 14.3c3 .3 5.5 2.6 5.5 5.7',
+  config: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+  chev: 'M9 6l6 6-6 6', menu: 'M4 7h16M4 12h16M4 17h16',
+});
+// O que cada módulo novo vai ter (texto do esqueleto).
+var ERP_SPEC = {
+  alertas: ['', 'Avisos do que pede ação agora: queda de frequência, pico de inadimplência, catraca offline, metas atrasadas.'],
+  metas: ['', 'Metas do mês por academia: matrículas, receita, retenção e check-ins, com andamento diário.'],
+  interessados: ['', 'Todos os contatos que chegaram (site, Instagram, WhatsApp, indicação, visita), com origem e responsável.'],
+  aulaexp: ['', 'Agendamento da aula experimental, confirmação automática e acompanhamento até a matrícula.'],
+  indicacoes: ['', 'Programa de indicação: quem indicou, quem entrou e o benefício de cada um.'],
+  metasvenda: ['', 'Metas e ranking por vendedor, com conversão do funil.'],
+  nps: ['', 'Pesquisa de satisfação enviada automaticamente, com nota por academia, professor e horário.'],
+  reguas: ['', 'Ações automáticas por comportamento: sumiu 7 dias, aniversário, fim de contrato, primeira semana.'],
+  salvar: ['', 'Quando o aluno pede para cancelar: motivo, oferta (trancar, trocar de plano, desconto) e resultado.'],
+  frequencia: ['', 'Frequência de cada aluno e a lista dos que estão sumindo, ligada ao Gravity.'],
+  assinatura: ['', 'Contrato aceito e assinado pelo celular, com validade jurídica e cópia para o aluno.'],
+  trancamento: ['', 'Trancar por férias ou saúde, transferir plano para outra pessoa ou outra unidade.'],
+  cancelamentos: ['', 'Pedidos de cancelamento, multa contratual e motivo, com relatório de motivos.'],
+  recorrencia: ['', 'Mensalidade automática no cartão e no Pix Automático, com nova tentativa quando falha.'],
+  regua: ['', 'Lembretes antes do vencimento e cobrança depois, por WhatsApp, e-mail e no app; bloqueio na catraca se combinado.'],
+  conciliacao: ['', 'Confere o extrato do banco e da maquininha com o que o sistema recebeu.'],
+  dre: ['', 'Resultado de cada academia (receitas menos custos), ligado ao churn e ao ponto de equilíbrio.'],
+  centros: ['', 'Separar custos por área: musculação, aulas, loja, marketing.'],
+  contabil: ['', 'Arquivo pronto para o contador, por mês.'],
+  impostos: ['', 'Regime, alíquotas e códigos de serviço de cada academia.'],
+  totem: ['', 'Totem para o aluno fazer check-in, pagar pendência e renovar plano sozinho.'],
+  agregadores: ['', 'Validação dos alunos Wellhub e TotalPass na entrada e conferência do repasse por visita.'],
+  bloqueios: ['', 'Regras de quem pode entrar: em dia, horário do plano, exame vencido.'],
+  espera: ['', 'Vagas por aula, lista de espera automática e regra para faltas sem aviso.'],
+  wod: ['', 'Treino do dia do CrossFit, ranking e check-in na aula.'],
+  personal: ['', 'Agenda dos personais, pacotes de aulas e repasse.'],
+  salas: ['', 'Salas, quadras e equipamentos, com reserva.'],
+  modelos: ['', 'Biblioteca de treinos prontos da academia para os professores usarem.'],
+  bioimp: ['', 'Leitura da balança de bioimpedância e evolução no app do aluno.'],
+  anamnese: ['', 'Questionário de saúde antes de começar, com alerta para o professor.'],
+  atestados: ['', 'Atestado médico, termo de responsabilidade e validade de cada um.'],
+  campanhas: ['', 'Mensagens em massa por WhatsApp oficial e e-mail para grupos filtrados.'],
+  relatorios: ['', 'Relatórios prontos e exportação em planilha.'],
+  fornecedores: ['', 'Cadastro de fornecedores e pedidos de compra.'],
+  escala: ['', 'Escala de professores e recepção por horário.'],
+  ponto: ['', 'Registro de entrada e saída da equipe.'],
+  folha: ['', 'Resumo do mês por funcionário: horas, aulas e comissões.'],
+  rede: ['', 'Todas as academias juntas: receita, alunos, retenção e check-ins.'],
+  ranking: ['', 'Comparação entre unidades para achar quem está melhor e pior.'],
+  multiunidade: ['', 'Aluno que pode usar outras academias da rede, com repasse entre elas.'],
+  royalties: ['', 'Cobrança da Sinapse às academias: mensalidade, royalties e serviços ligados.'],
+  auditoria: ['', 'Quem mudou o quê e quando, em todo o sistema.'],
+  lgpd: ['', 'Consentimentos, pedidos de acesso e exclusão de dados.'],
+  inicio: ['Resumo do dia', 'Entradas de hoje, receita do mês, mensalidades vencendo, alunos em risco, aulas do dia e alertas, num só lugar.'],
+  alunos: ['Alunos', 'Cadastro completo com ficha em abas: dados, contrato, financeiro, treino (Gravity), nutrição e saúde (só quem tem permissão), histórico de entradas e conversas.'],
+  funil: ['Funil de vendas', 'Do interessado à matrícula: contato, aula teste agendada, proposta, matriculado ou perdido (com motivo). Lembretes automáticos pelo WhatsApp oficial.'],
+  posvenda: ['Pós-venda', 'Contato nos primeiros 7, 30 e 90 dias para o aluno não desistir; tarefas para a equipe e mensagens prontas.'],
+  risco: ['Risco de cancelar', 'Quem parou de vir, faltou mais que o normal ou está com mensalidade atrasada, cruzando entradas da catraca e uso do app.'],
+  planosv: ['Planos de venda', 'Mensal, trimestral, semestral, anual, recorrente; valores, descontos, taxa de matrícula e serviços incluídos.'],
+  contratos: ['Contratos', 'Matrícula, renovação, congelamento, troca de plano e cancelamento, com termo de adesão aceito no app.'],
+  receber: ['A receber', 'Mensalidades por vencimento; cobrança por Pix, boleto e cartão recorrente; baixa automática.'],
+  inad: ['Inadimplência', 'Atrasados, régua de cobrança pelo WhatsApp e bloqueio automático na catraca, com liberação ao pagar.'],
+  caixa: ['Caixa', 'Abertura e fechamento por turno, entradas e saídas, conferência por forma de pagamento.'],
+  pagar: ['Contas a pagar', 'Fornecedores, salários, aluguel, manutenção de aparelhos; vencimentos e categorias.'],
+  repasses: ['Gympass e TotalPass', 'Check-ins validados e conferência dos repasses, sem perder pagamento.'],
+  nf: ['Nota fiscal', 'Emissão de nota de serviço por mensalidade (integração a contratar).'],
+  checkin: ['Check-in', 'Entrada por QR, CPF ou rosto; lista de quem está na academia agora.'],
+  catraca: ['Catraca e totem', 'Integração com catracas; liberação e bloqueio automáticos; lista local de segurança se a internet cair.'],
+  lotacao: ['Lotação por horário', 'Quantas pessoas por hora e por dia, para decidir horários e equipe.'],
+  aulas: ['Aulas coletivas', 'Grade de aulas, vagas, reserva pelo app e lista de presença.'],
+  aulateste: ['Aula teste', 'Agendamento do interessado e acompanhamento até fechar (liga com o funil).'],
+  avaliacoes: ['Avaliações físicas', 'Agenda e resultados (peso, medidas, dobras, testes), visíveis para o aluno no app.'],
+  fichas: ['Fichas dos alunos', 'Treinos montados pelos professores, importar Excel/PDF, modelos prontos; vai direto para o app do aluno.'],
+  professores: ['Professores', 'Alunos de cada professor, fichas vencendo, acompanhamento e alertas.'],
+  appaluno: ['App do aluno', 'O Gravity com a marca da academia: avisos, mural, agenda e treino.'],
+  nutricao: ['Nutrição (Sazonal)', 'Nutricionistas, planos alimentares e acompanhamento, com consentimento do aluno.'],
+  clinica: ['Saúde (Sálvia)', 'Fisioterapia e profissionais de saúde; restrições que chegam ao treino.'],
+  produtos: ['Produtos', 'Catálogo da loja (suplementos, acessórios, roupas).'], pedidos: ['Pedidos', 'Pedidos do app e do balcão, pagamento e entrega.'], estoque: ['Estoque', 'Entradas, saídas e alerta de estoque baixo.'],
+  funcionarios: ['Funcionários', 'Equipe da academia, horários e acessos.'], comissoes: ['Comissões', 'Comissão por venda, por aula e por personal.'],
+  cobranca: ['Cobrança da Sinapse', 'Mensalidade de cada academia cliente, serviços contratados e situação de pagamento.'],
+  dadosacad: ['Dados da academia', 'Nome, CNPJ (campo comum; o identificador é o código único), endereço, unidades e horários.'],
+  marca: ['Marca (white label)', 'Logo, cores e nome que aparecem no painel e no app do aluno da academia.'],
+  integracoes: ['Integrações', 'Pagamentos, WhatsApp oficial, catraca, Gympass/TotalPass, nota fiscal.'],
+};
+var erpOpen = null, erpCtxId = (() => { try { return localStorage.getItem('gp-erp-ctx') || ''; } catch (e) { return ''; } })();
 
 // ---------- temas (item 37, 04/12): Claro e Escuro (referências do dono) + o Dourado aprovado em 03/12 ----------
 const PAL = {
@@ -435,7 +539,7 @@ function csv() {
 }
 
 // ---------- tela ----------
-const TITLES = { academias: 'Academias e mural', visao: 'Visão geral', usuarios: 'Usuários', treinos: 'Treinos', saude: 'Saúde', funcoes: 'Funções', cruz: 'Cruzamentos', versoes: 'Versões e aparelhos', acesso: 'Acesso ao painel', avisos: 'Avisos' };
+const TITLES = { servicos: 'Serviços por academia', perfis: 'Perfis e permissões', academias: 'Academias e mural', visao: 'Visão geral', usuarios: 'Usuários', treinos: 'Treinos', saude: 'Saúde', funcoes: 'Funções', cruz: 'Cruzamentos', versoes: 'Versões e aparelhos', acesso: 'Acesso ao painel', avisos: 'Avisos' };
 function go(t) {
   if (t.startsWith('st:')) { fl = t.slice(3); page = 'usuarios'; openU = null; }
   else if (t.startsWith('plan:')) { fl = t; page = 'usuarios'; openU = null; }
@@ -445,8 +549,10 @@ function go(t) {
 }
 function render() {
   const nav = NAVS.filter(([k]) => (k !== 'acesso' || role === 'admin') && (k !== 'academias' || role === 'admin') && (k !== 'avisos' || canAv()) && (k !== 'saude' || canHealth()));
+  const allowed = new Set(nav.map(([k]) => k));
   const r = openU && U.find((u) => u.uid === openU);
-  const body = r ? ficha(r) : { visao, usuarios, treinos, saude, funcoes, cruz, versoes, acesso, avisos, academias }[page]();
+  const PAGES = { visao, usuarios, treinos, saude, funcoes, cruz, versoes, acesso, avisos, academias, servicos: erpServicos, perfis: erpPerfis };
+  const body = r ? ficha(r) : PAGES[page] ? PAGES[page]() : erpStub(page);
   const nToday = U.filter((u) => u.days && u.days.has(TODAY)).length, showPeriod = !r && ['visao', 'treinos'].includes(page);
   const search = page === 'usuarios' && !r ? `<label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="Buscar nome, e-mail ou plano" value="${esc(q)}"><kbd>/</kbd></label>` : '<span style="margin-left:auto"></span>';
   const ctrls = `${showPeriod ? `<div class="seg">${[[7, '7 dias'], [30, '30 dias'], [90, '90 dias'], [0, 'Tudo']].map(([n, l]) => `<button class="${period === n ? 'on' : ''}" data-per="${n}">${l}</button>`).join('')}</div>` : ''}
@@ -456,14 +562,14 @@ function render() {
   const first = String(me.displayName || '').split(' ')[0];
   const head = theme !== 'gravity' && page === 'visao' && !r
     ? `<div class="hbanner" style="--hero:url(${heroUrl(false)});--hero-m:url(${heroUrl(true)})"><div class="top">${search}${ctrls}</div><div class="bn-img"></div><div class="bn-tx"><div class="eb">GRAVITY · ${role === 'admin' ? 'PAINEL DO DONO' : 'PAINEL DOS SÓCIOS'}</div><h1>Olá${first ? ', ' + esc(first) : ''}!</h1><p>Visão geral dos usuários, treinos, saúde e acessos do Gravity.${DEMO ? ' Dados de exemplo.' : ''}</p></div></div>`
-    : `<div class="top"><div><div class="crumb">${crumb}</div><h1>${r ? 'Ficha' : page === 'avisos' && draft ? (draft.id ? 'Rascunho' : 'Novo aviso') : TITLES[page]}</h1></div>${search}${ctrls}</div>`;
-  $('#root').innerHTML = `<div class="app"><nav class="side"><div class="brand"><div class="logo" style="background-image:url(${LOGO})"></div><span><b>GRAVITY</b><small>PAINEL DO DONO</small></span></div>${nav.map(([k, l]) => `<a class="${page === k ? 'on' : ''}" data-p="${k}">${svgI(k)}<span>${l}</span>${badge(k)}</a>`).join('')}<span class="sp"></span><a data-out>${svgI('sair')}<span>Sair</span></a></nav>
+    : `<div class="top"><div><div class="crumb">${crumb}</div><h1>${r ? 'Ficha' : page === 'avisos' && draft ? (draft.id ? 'Rascunho' : 'Novo aviso') : TITLES[page] || erpTitle(page)}</h1></div>${search}${ctrls}</div>`;
+  $('#root').innerHTML = `<div class="app"><button class="erp-menu-btn" data-erpmenu aria-label="Menu">${svgI('menu')}</button><nav class="side"><div class="brand"><div class="logo" style="background-image:url(${LOGO})"></div><span><b>GRAVITY</b><small>${erpCtx() ? esc(erpCtx().nome).toUpperCase() : 'ERP · SINAPSE'}</small></span></div>${erpCtxPicker()}${erpNav(allowed)}<span class="sp"></span><a data-out>${svgI('sair')}<span>Sair</span></a></nav>
    <main>${head}${body}</main></div>`;
   bindCharts();
   if (page === 'avisos') bindAvisos();
   if (page === 'academias') bindGyms();
-  bindExtras(); markSeen();
-  document.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { page = b.dataset.p; openU = null; if (fl.startsWith('plan:')) fl = 'todos'; logTab(); render(); window.scrollTo(0, 0); }));
+  bindExtras(); markSeen(); bindErp();
+  document.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { document.body.classList.remove('erp-menu-open'); page = b.dataset.p; openU = null; if (fl.startsWith('plan:')) fl = 'todos'; logTab(); render(); window.scrollTo(0, 0); }));
   document.querySelectorAll('[data-per]').forEach((b) => (b.onclick = () => { period = Number(b.dataset.per); render(); }));
   document.querySelectorAll('[data-tema]').forEach((b) => (b.onclick = () => { setTheme(b.dataset.tema); render(); }));
   document.querySelectorAll('[data-fl]').forEach((b) => (b.onclick = () => { fl = b.dataset.fl; render(); }));
@@ -1021,8 +1127,7 @@ else {
 // O dono cria a academia (nome + código de entrada), liga/desliga o mural, comentários, "só instrutores postam" e
 // "aprovar antes"; vê os membros (aprovar, instrutor, bloquear) e a fila de denúncias (remover o post ou manter).
 // Firestore: gyms/{g}, gyms/{g}/members/{uid}, gyms/{g}/posts/{id}, gyms/{g}/reports/{id} (regra v7, docs/COWORK-REGRA-PAINEL.md).
-let GY = null, gyOpen = null, gyName = '', gyBusy = false, gyLoading = false;
-const gyCode = (n) => (String(n || 'GYM').normalize('NFD').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 5) || 'GYM') + '-' + String(1000 + Math.floor(Math.random() * 9000));
+var gyCode = (n) => (String(n || 'GYM').normalize('NFD').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 5) || 'GYM') + '-' + String(1000 + Math.floor(Math.random() * 9000));
 async function loadGyms() {
   if (gyLoading) return; gyLoading = true;
   if (DEMO) {
@@ -1095,4 +1200,69 @@ function bindGyms() {
     try { if (!DEMO) await gref(g.id).collection('reports').doc(b.dataset.r).delete(); } catch (e) { return ok(e); }
     g.reports = g.reports.filter((x) => x.id !== b.dataset.r); render(); toast('Denúncia arquivada; o post continua');
   }));
+}
+
+// ====================== ERP · ESQUELETO (v0.64, 17/12) ======================
+// O painel do dono vira a base do ERP/CRM do ecossistema. Mesmo sistema para os sócios (visão Sinapse, todas as
+// academias) e para cada academia (só os próprios dados), mudando só os serviços ligados e o perfil de quem entra.
+// O que já existia foi para "Marketing e Dados". Módulos novos começam como páginas de esqueleto (o que vai ter).
+function erpCtx() { return erpCtxId && GY ? GY.find((g) => g.id === erpCtxId) || null : null; }
+function erpTitle(k) { const g = erpGroupOf(k), lb = g && (g.sub.find(x => x[0] === k) || [])[1]; return lb || (ERP_SPEC[k] || [k])[0] || k; }
+function erpGroupOf(k) { return ERP_MENU.find((g) => g.sub.some(([s]) => s === k)); }
+function erpVisible(g, allowed) {
+  const ctx = erpCtx();
+  if (g.only === 'sinapse' && (ctx || role !== 'admin')) return [];
+  if (ctx && g.svc && ctx.services && ctx.services[g.svc] === false) return [];
+  return g.sub.filter(([k]) => (NAVS.some(([n]) => n === k) ? allowed.has(k) : true));
+}
+function erpNav(allowed) {
+  const cur = erpGroupOf(page); if (erpOpen == null && cur) erpOpen = cur.k;
+  return `<div class="erp-nav">${ERP_MENU.map((g) => { const subs = erpVisible(g, allowed); if (!subs.length) return '';
+    const on = erpOpen === g.k, has = cur && cur.k === g.k;
+    return `<div class="erp-g${on ? ' open' : ''}${has ? ' has' : ''}"><a class="erp-gh" data-erpg="${g.k}">${svgI(g.ic)}<span>${g.l}</span><i class="erp-ch">${svgI('chev')}</i></a>
+      ${on ? `<div class="erp-sub">${subs.map(([k, l]) => `<a class="${page === k ? 'on' : ''}" data-p="${k}"><span>${l}</span>${NAVS.some(([n]) => n === k) ? badge(k) : ['servicos', 'perfis'].includes(k) ? '' : `<em class="erp-soon">em breve</em>`}</a>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`;
+}
+function erpCtxPicker() {
+  if (role !== 'admin') return '';
+  if (!GY && !gyLoading) loadGyms();
+  const L = GY || [];
+  return `<label class="erp-ctx" title="Ver como Sinapse ou como uma academia"><select data-erpctx>${[`<option value="">Sinapse · todas as academias</option>`].concat(L.map((g) => `<option value="${g.id}"${g.id === erpCtxId ? ' selected' : ''}>${esc(g.nome)}</option>`)).join('')}</select></label>`;
+}
+function erpStub(k) {
+  const g = erpGroupOf(k), ctx = erpCtx(), lb = g && (g.sub.find(x => x[0] === k) || [])[1], sp0 = ERP_SPEC[k] || ['', 'Módulo do ERP.'], sp = [lb || sp0[0] || k, sp0[1]];
+  return `<div class="bento"><div class="tile s12 hero"><div class="eyebrow">${esc(g ? g.l : 'ERP')} · em construção</div><h2>${esc(sp[0])}</h2><p>${esc(sp[1])}</p>
+    <div class="erp-note">${ctx ? `Vendo como <b>${esc(ctx.nome)}</b>: aqui vão aparecer só os dados desta academia.` : 'Vendo como <b>Sinapse</b>: aqui vai aparecer o total de todas as academias, com filtro por academia.'}</div></div>
+    <div class="tile s12"><h3>Esqueleto do ERP</h3><div class="note" style="margin-top:0">Esta tela já tem lugar no menu e nas permissões. O conteúdo entra em fases: 1) Alunos e CRM, Planos e contratos, Cobrança recorrente · 2) Catraca e acesso, Wellhub e TotalPass, Agenda · 3) Fiscal, DRE, Equipe e comissões · 4) Retenção avançada e Rede.</div></div></div>`;
+}
+var ERP_ROLES = [
+  ['socio', 'Sócio (total)', 'Sinapse'], ['socio-ss', 'Sócio sem saúde', 'Sinapse'], ['suporte', 'Suporte', 'Sinapse'],
+  ['dono', 'Dono da academia', 'Academia'], ['gerente', 'Gerente', 'Academia'], ['recepcao', 'Recepção', 'Academia'], ['financeiro', 'Financeiro', 'Academia'], ['professor', 'Professor', 'Academia'], ['nutri', 'Nutricionista', 'Academia'],
+];
+var ERP_ACCESS = { // módulo → perfis com acesso (proposta inicial; o dono da academia ajusta por pessoa)
+  'g-inicio': 'socio socio-ss suporte dono gerente recepcao financeiro professor nutri', 'g-alunos': 'socio socio-ss suporte dono gerente recepcao professor', 'g-planos': 'socio suporte dono gerente recepcao financeiro',
+  'g-fin': 'socio dono gerente financeiro', 'g-recep': 'socio suporte dono gerente recepcao', 'g-agenda': 'socio suporte dono gerente recepcao professor nutri', 'g-treino': 'socio socio-ss dono gerente professor',
+  'g-nutri': 'socio dono nutri', 'g-mkt': 'socio socio-ss dono gerente', 'g-loja': 'socio dono gerente recepcao', 'g-equipe': 'socio dono gerente', 'g-eco': 'socio', 'g-config': 'socio dono',
+};
+function erpPerfis() {
+  return `<div class="bento"><div class="tile s12 hero"><div class="eyebrow">Equipe · permissões</div><h2>Perfis e permissões</h2><p>Quem entra vê só os menus do seu perfil. Proposta inicial: o <b>dono da academia</b> vê tudo da academia e pode liberar mais telas para alguém de confiança; dados de <b>saúde</b> só para quem tem permissão. Ainda não aplicado: hoje o painel usa os níveis de acesso dos sócios.</p></div>
+    <div class="tile s12" style="overflow:auto"><table class="avt erp-mx"><tr><th>Módulo</th>${ERP_ROLES.map(([k, l, t]) => `<th title="${t}">${l}<small>${t}</small></th>`).join('')}</tr>
+      ${ERP_MENU.map((g) => `<tr><td><b>${g.l}</b></td>${ERP_ROLES.map(([k]) => `<td class="c">${(ERP_ACCESS[g.k] || '').split(' ').includes(k) ? '<span class="erp-y">✓</span>' : '<span class="erp-n">–</span>'}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
+}
+function erpServicos() {
+  if (role !== 'admin') return '<div class="tile s12"><div class="empty">Só os sócios administradores ligam serviços.</div></div>';
+  if (!GY) { if (!gyLoading) loadGyms(); return '<div class="tile s12"><div class="empty">Carregando academias…</div></div>'; }
+  return `<div class="bento"><div class="tile s12 hero"><div class="eyebrow">Ecossistema</div><h2>Serviços por academia</h2><p>Ligue ou desligue os módulos de cada academia. O painel e o app da academia mostram só o que está ligado. Os módulos básicos (Início, Alunos, Planos, Financeiro, Equipe, Configurações) vêm sempre.</p></div>
+    <div class="tile s12" style="overflow:auto">${GY.length ? `<table class="avt erp-mx"><tr><th>Academia</th>${ERP_SVC.map(([, l]) => `<th>${l}</th>`).join('')}</tr>
+      ${GY.map((g) => `<tr><td><b>${esc(g.nome)}</b><small style="display:block;color:var(--t4)">${esc(g.code || '')}</small></td>${ERP_SVC.map(([k]) => { const on = !g.services || g.services[k] !== false;
+        return `<td class="c"><button class="avsw" data-erpsvc="${g.id}" data-k="${k}" title="${on ? 'Ligado' : 'Desligado'}"><span class="tg3 ${on ? 'on' : ''}"></span></button></td>`; }).join('')}</tr>`).join('')}</table>` : '<div class="empty">Nenhuma academia ainda. Crie em Ecossistema › Academias e mural.</div>'}</div></div>`;
+}
+function bindErp() {
+  document.querySelectorAll('[data-erpg]').forEach((b) => (b.onclick = () => { const k = b.dataset.erpg; erpOpen = erpOpen === k ? '' : k; const g = ERP_MENU.find((x) => x.k === k); if (erpOpen && g && g.sub.length === 1) page = g.sub[0][0]; render(); }));
+  const sel = document.querySelector('[data-erpctx]'); if (sel) sel.onchange = () => { erpCtxId = sel.value; try { localStorage.setItem('gp-erp-ctx', erpCtxId); } catch (e) { /* ignora */ } const g = erpGroupOf(page); if (erpCtx() && g && g.only === 'sinapse') page = 'inicio'; render(); };
+  document.querySelectorAll('[data-erpsvc]').forEach((b) => (b.onclick = async () => {
+    const g = GY.find((x) => x.id === b.dataset.erpsvc), k = b.dataset.k; g.services = g.services || {}; const v = g.services[k] === false;
+    try { if (!DEMO) await db.collection('gyms').doc(g.id).update({ ['services.' + k]: v }); } catch (e) { return toast('Não deu: ' + (e.code === 'permission-denied' ? 'sem permissão no Firestore.' : e.code || e.message)); }
+    g.services[k] = v; plog('acesso', 'swap', (v ? 'ligou ' : 'desligou ') + k + ' em ' + g.nome); render();
+  }));
+  const tg = document.querySelector('[data-erpmenu]'); if (tg) tg.onclick = () => document.body.classList.toggle('erp-menu-open');
 }

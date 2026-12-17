@@ -4,6 +4,9 @@
 (function () {
   'use strict';
   const CHANGELOG = [
+    { v: '0.64.0', date: '2026-12-17', items: [
+      { icon: 'check', t: 'Melhorias internas', d: 'Ajustes nos bastidores para preparar a gestão das academias parceiras. Nada muda no seu treino.' },
+    ] },
     { v: '0.63.0', date: '2026-12-16', items: [
       { icon: 'upload', t: 'Importe sua ficha do Excel ou PDF', d: 'Em Planos › Importar treino, escolha a planilha do Excel, o CSV ou o PDF que seu personal mandou. O app lê sem internet, mostra a prévia do plano e você confere antes de salvar.' },
       { icon: 'check', t: 'Entende fichas de verdade', d: 'Treinos lado a lado, 4x12, pirâmide 4x20.15.12.10, falha, bi-set com "+", drop-set, rest-pause, descanso e dias da semana.' },
