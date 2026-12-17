@@ -64,7 +64,7 @@ Se a IA encontrar uma nova brecha de segurança ou de processo, **apresenta ao d
 | 16/12/2026 | 0.63.0 (87) | público | `8e8f944` | dono ("manda pros dois" + "confirmo") |
 | 17/12/2026 | 0.64.0 (88) — painel vira ERP (esqueleto) | **Viktor** (branch `erp-esqueleto-v0.64.0`, PR #6, juntado na `main` em 17/12 com "pode juntar" do dono, `5d80cd1`) | `45f0d3b` | dono ("manda pros dois" + "confirmo") |
 | 17/12/2026 | 0.64.0 (88) | público | `3a5492d` | dono ("manda pros dois" + "confirmo") |
-| 17/12/2026 | 0.65.0 (89) — ERP Sinapse: módulos, temas e Firebase | **Viktor** (branch `erp-sinapse-v0.65.0`, PR #7, aguardando "pode juntar") | `2df4749` | dono ("manda pros dois" + "confirmo") |
+| 17/12/2026 | 0.65.0 (89) — ERP Sinapse: módulos, temas e Firebase | **Viktor** (branch `erp-sinapse-v0.65.0`, PR #7, juntado na `main` em 17/12 com "pode juntar" do dono, `f0c714a`) | `2df4749` | dono ("manda pros dois" + "confirmo") |
 | 17/12/2026 | 0.65.0 (89) | público (GH Actions ok; tag v0.65.0 pendente: push de tag bloqueado nesta sessão) | `2cc31d4` | dono ("manda pros dois" + "confirmo") |
 
 **Pendente:** a tag `v0.60.0` (commit `412dc73`) foi criada localmente, mas o envio da tag ao GitHub foi recusado pelo ambiente; precisa ser enviada quando houver permissão.
