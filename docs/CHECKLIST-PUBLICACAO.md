@@ -69,6 +69,6 @@ Se a IA encontrar uma nova brecha de segurança ou de processo, **apresenta ao d
 | 22/12/2026 | painel 22/12 (só painel; app continua 0.65.0 (89), sem APK novo: a chave de assinatura não está nesta máquina) — Fiscal, Loja, Equipe, Configurações, Sinapse, Contratos, Financeiro e Relatórios | **Viktor** (branch `erp-painel-2026-12-22`, PR #8, juntado na `main` em 22/12 com "pode juntar" do dono, `80eb221`) | `4d04aa7` | dono ("manda pros dois" + "confirmo") |
 | 22/12/2026 | painel 22/12 | público (só painel.js, painel.css, erp.js; GH Actions ok) | `e052c17` | dono ("manda pros dois" + "confirmo") |
 | 22/12/2026 | painel 22/12 (2) — Apps da Sinapse e Planos e módulos (só painel; app continua 0.65.0) | **Viktor** (branch `erp-apps-planos-2026-12-22`, PR #9, aguardando "pode juntar") | `5bc8bb6` | dono ("manda pros dois" + "confirmo") |
-| 22/12/2026 | painel 22/12 (2) | público (só painel.js, painel.css, erp.js) | (ver histórico) | dono ("manda pros dois" + "confirmo") |
+| 22/12/2026 | painel 22/12 (2) | público (só painel.js, painel.css, erp.js; GH Actions ok) | `87441db` | dono ("manda pros dois" + "confirmo") |
 
 **Pendente:** a tag `v0.60.0` (commit `412dc73`) foi criada localmente, mas o envio da tag ao GitHub foi recusado pelo ambiente; precisa ser enviada quando houver permissão.
