@@ -40,10 +40,10 @@ var ERP_MENU = [
   { k: 'g-mkt', l: 'Marketing e Dados', ic: 'funcoes', sub: [['visao', 'Visão geral'], ['usuarios', 'Usuários do app'], ['treinos', 'Treinos'], ['saude', 'Saúde'], ['funcoes', 'Funções'], ['cruz', 'Cruzamentos'], ['avisos', 'Avisos'], ['campanhas', 'Campanhas (WhatsApp e e-mail)'], ['relatorios', 'Relatórios']] },
   { k: 'g-loja', l: 'Loja', ic: 'loja', svc: 'loja', sub: [['produtos', 'Produtos'], ['pedidos', 'Pedidos'], ['estoque', 'Estoque'], ['fornecedores', 'Fornecedores']] },
   { k: 'g-equipe', l: 'Equipe', ic: 'equipe', sub: [['funcionarios', 'Funcionários'], ['perfis', 'Perfis e permissões'], ['acessoequipe', 'Acesso da equipe'], ['escala', 'Escala'], ['ponto', 'Ponto'], ['comissoes', 'Comissões'], ['folha', 'Folha simplificada']] },
-  { k: 'g-eco', l: 'Ecossistema', ic: 'academias', only: 'sinapse', sub: [['academias', 'Academias e mural'], ['portais', 'Acesso das academias'], ['servicos', 'Serviços por academia'], ['rede', 'Visão da rede'], ['ranking', 'Ranking de unidades'], ['multiunidade', 'Aluno multiunidade'], ['royalties', 'Royalties e cobrança'], ['crmsinapse', 'CRM da Sinapse'], ['finsinapse', 'Financeiro da Sinapse'], ['chamados', 'Chamados das academias'], ['acesso', 'Acesso dos sócios'], ['versoes', 'Versões do app']] },
+  { k: 'g-eco', l: 'Ecossistema', ic: 'academias', only: 'sinapse', sub: [['apps', 'Apps da Sinapse'], ['academias', 'Academias e mural'], ['portais', 'Acesso das academias'], ['servicos', 'Planos e módulos'], ['rede', 'Visão da rede'], ['ranking', 'Ranking de unidades'], ['multiunidade', 'Aluno multiunidade'], ['royalties', 'Royalties e cobrança'], ['crmsinapse', 'CRM da Sinapse'], ['finsinapse', 'Financeiro da Sinapse'], ['chamados', 'Chamados das academias'], ['acesso', 'Acesso dos sócios'], ['versoes', 'Versões do app']] },
   { k: 'g-config', l: 'Configurações', ic: 'config', sub: [['dadosacad', 'Dados da academia'], ['marca', 'Marca (white label)'], ['integracoes', 'Integrações e API'], ['auditoria', 'Registro de alterações'], ['lgpd', 'Privacidade (LGPD)']] },
 ];
-var ERP_SVC = [['retencao', 'Retenção'], ['fiscal', 'Fiscal (NFS-e)'], ['acesso', 'Recepção e acesso'], ['agenda', 'Agenda'], ['treino', 'Treino (Gravity)'], ['nutricao', 'Avaliação e Saúde'], ['loja', 'Loja'], ['mural', 'Mural'], ['whatsapp', 'WhatsApp oficial']];
+var ERP_SVC = [['retencao', 'Retenção'], ['fiscal', 'Fiscal (NFS-e)'], ['acesso', 'Recepção e acesso'], ['agenda', 'Agenda'], ['treino', 'Treino (Gravity)'], ['nutricao', 'Avaliação e Saúde'], ['loja', 'Loja'], ['mural', 'Mural'], ['whatsapp', 'WhatsApp oficial'], ['appnutri', 'Apps de nutrição']];
 Object.assign(ICON, {
   contrato: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', dinheiro: 'M3 7h18v10H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 10v.01M18 14v.01',
   porta: 'M5 21V4l9-1v18M14 4h5v17M11 12v.01M3 21h18', agenda: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h2M12 14h2M8 17h2',
@@ -546,7 +546,7 @@ function csv() {
 }
 
 // ---------- tela ----------
-const TITLES = { servicos: 'Serviços por academia', perfis: 'Perfis e permissões', academias: 'Academias e mural', visao: 'Visão geral', usuarios: 'Usuários', treinos: 'Treinos', saude: 'Saúde', funcoes: 'Funções', cruz: 'Cruzamentos', versoes: 'Versões e aparelhos', acesso: 'Acesso ao painel', avisos: 'Avisos' };
+const TITLES = { servicos: 'Planos e módulos', perfis: 'Perfis e permissões', academias: 'Academias e mural', visao: 'Visão geral', usuarios: 'Usuários', treinos: 'Treinos', saude: 'Saúde', funcoes: 'Funções', cruz: 'Cruzamentos', versoes: 'Versões e aparelhos', acesso: 'Acesso ao painel', avisos: 'Avisos' };
 function go(t) {
   if (t.startsWith('st:')) { fl = t.slice(3); page = 'usuarios'; openU = null; }
   else if (t.startsWith('plan:')) { fl = t; page = 'usuarios'; openU = null; }

@@ -1565,3 +1565,96 @@ document.addEventListener('change', function (e) {
   if (el.matches('[data-erprgmsg]')) { d2.regua[+el.dataset.erprgmsg].msg = el.value; erpAud('Mudou mensagem da régua', 'financeiro'); erpSave(); erpToast('Mensagem salva.'); }
   if (el.matches('[data-erporc]')) { d2.orcamento[el.dataset.erporc] = Number(String(el.value).replace(/\./g, '').replace(',', '.')) || 0; erpAud('Mudou orçamento de ' + el.dataset.erporc, 'financeiro'); erpSave(); render(); }
 });
+
+// ---- 22/12: Apps da Sinapse e Planos e módulos (prévia) ----
+var ERP_SVC_PRECO = { retencao: 90, fiscal: 120, acesso: 150, agenda: 80, treino: 0, nutricao: 90, loja: 70, mural: 0, whatsapp: 60, appnutri: 120 };
+var ERP_PACOTES = [
+  { k: 'essencial', l: 'Essencial', base: 390, desc: 'Gestão básica: alunos, planos, financeiro, equipe e o app de treino.', svc: ['treino', 'mural'] },
+  { k: 'completo', l: 'Completo', base: 690, desc: 'Tudo do Essencial mais recepção, agenda, retenção, fiscal, loja e WhatsApp.', svc: ['treino', 'mural', 'retencao', 'fiscal', 'acesso', 'agenda', 'loja', 'whatsapp'] },
+  { k: 'saude', l: 'Completo + Saúde', base: 890, desc: 'O Completo com avaliação, saúde e os apps de nutrição.', svc: ['treino', 'mural', 'retencao', 'fiscal', 'acesso', 'agenda', 'loja', 'whatsapp', 'nutricao', 'appnutri'] }
+];
+function erpPorAluno() { return 2.5; }
+function erpGymSvc(g, k) { return !g.services || g.services[k] !== false; }
+function erpGymPacote(g) {
+  var on = ERP_SVC.filter(function (x) { return erpGymSvc(g, x[0]); }).map(function (x) { return x[0]; });
+  var p = ERP_PACOTES.slice().reverse().find(function (P) { return P.svc.length === on.length && P.svc.every(function (k) { return on.indexOf(k) >= 0; }); });
+  return p || null;
+}
+function erpGymMensal(g) {
+  var p = erpGymPacote(g), alunos = (erpGymData(g).alunos || []).length;
+  var base = p ? p.base : ERP_PACOTES[0].base + ERP_SVC.reduce(function (s, x) { return s + (erpGymSvc(g, x[0]) && ERP_PACOTES[0].svc.indexOf(x[0]) < 0 ? ERP_SVC_PRECO[x[0]] : 0); }, 0);
+  return { base: base, alunos: alunos, total: base + alunos * erpPorAluno(), pacote: p };
+}
+function erpPlanosMod() {
+  if (role !== 'admin') return '<div class="tile s12"><div class="empty">Só os sócios administradores mudam planos e módulos.</div></div>';
+  if (!GY) { if (!gyLoading) loadGyms(); return '<div class="tile s12"><div class="empty">Carregando academias…</div></div>'; }
+  var tot = 0; GY.forEach(function (g) { tot += erpGymMensal(g).total; });
+  var pac = ERP_PACOTES.map(function (P) {
+    var n = GY.filter(function (g) { var x = erpGymPacote(g); return x && x.k === P.k; }).length;
+    return '<div class="tile s4 erp-pac"><div class="erp-pac-h"><h3>' + P.l + '</h3><span class="pill">' + n + (n === 1 ? ' cliente' : ' clientes') + '</span></div><b class="erp-pac-v">' + erpBRL(P.base) + '<small>/mês + ' + erpBRL(erpPorAluno()) + ' por aluno</small></b><p>' + P.desc + '</p>' +
+      '<ul class="erp-list">' + ERP_SVC.map(function (x) { var on = P.svc.indexOf(x[0]) >= 0; return '<li class="' + (on ? '' : 'off') + '">' + (on ? '✓ ' : '– ') + x[1] + '</li>'; }).join('') + '</ul></div>';
+  }).join('');
+  var rows = GY.map(function (g) {
+    var m = erpGymMensal(g);
+    return '<div class="tile s12 erp-cli"><div class="erp-cli-h"><div><h3>' + esc(g.nome) + '</h3><small>' + m.alunos + ' alunos · ' + (m.pacote ? 'pacote ' + m.pacote.l : 'pacote personalizado') + '</small></div>' +
+      '<div class="erp-cli-a"><select class="inp" data-erppac="' + g.id + '"><option value="">Aplicar pacote…</option>' + ERP_PACOTES.map(function (P) { return '<option value="' + P.k + '">' + P.l + '</option>'; }).join('') + '</select>' +
+      '<button class="btn" data-erpvercomo="' + g.id + '">Ver como esta academia</button><b class="erp-cli-v">' + erpBRL(m.total) + '<small>/mês</small></b></div></div>' +
+      '<div class="erp-mods">' + ERP_SVC.map(function (x) { var on = erpGymSvc(g, x[0]); return '<button class="erp-mod' + (on ? ' on' : '') + '" data-erpsvc="' + g.id + '" data-k="' + x[0] + '"><span class="tg3 ' + (on ? 'on' : '') + '"></span><span>' + x[1] + '<small>' + (ERP_SVC_PRECO[x[0]] ? '+ ' + erpBRL(ERP_SVC_PRECO[x[0]]) : 'incluso') + '</small></span></button>'; }).join('') + '</div></div>';
+  }).join('');
+  return '<div class="bento">' + erpHead('Ecossistema', 'Planos e módulos', 'O que cada cliente contratou. O menu e o app do cliente mostram só os módulos ligados; a Sinapse vê tudo. Início, Alunos, Planos, Financeiro, Equipe e Configurações vêm sempre. Preços de exemplo.', '') +
+    erpKpi('Clientes', GY.length, 'academias com o sistema') + erpKpi('Receita do sistema', erpBRL(tot), 'por mês, com os módulos atuais', 'ok') +
+    erpKpi('Módulos ligados', GY.reduce(function (s, g) { return s + ERP_SVC.filter(function (x) { return erpGymSvc(g, x[0]); }).length; }, 0), 'somando todos os clientes') + erpKpi('Por aluno', erpBRL(erpPorAluno()), 'além da mensalidade') +
+    pac + (GY.length ? rows : '<div class="tile s12"><div class="empty">Nenhum cliente ainda. Crie em Ecossistema › Academias e mural.</div></div>') + '</div>';
+};
+function erpApps() {
+  var S = erpSN();
+  if (!S.apps) S.apps = [
+    { k: 'gravity', nome: 'Gravity', area: 'Treino', st: 'testes', resp: 'Ricardo e Viktor', plat: 'Android e iPhone', svc: 'treino' },
+    { k: 'nutri1', nome: 'App de nutrição 1', area: 'Nutrição', st: 'dev', resp: 'Sócio de nutrição', plat: 'a definir', svc: 'appnutri' },
+    { k: 'nutri2', nome: 'App de nutrição 2', area: 'Nutrição', st: 'dev', resp: 'Sócio de nutrição', plat: 'a definir', svc: 'appnutri' }];
+  var ST = { dev: ['Em desenvolvimento', 'warn'], testes: ['Em testes', 'mut'], loja: ['Nas lojas', 'ok'] };
+  var G = GY || [], ver = (typeof VERS !== 'undefined' && VERS.length) ? VERS[VERS.length - 1][0] : '';
+  var cards = S.apps.map(function (a) {
+    var gyms = G.filter(function (g) { return erpGymSvc(g, a.svc); }), isG = a.k === 'gravity';
+    var users = isG ? (U || []).length : 0, st = ST[a.st] || ST.dev;
+    return '<div class="tile s4 erp-app"><div class="erp-app-h"><div class="erp-app-ic">' + svgI(isG ? 'treinos' : 'saude') + '</div><div><h3>' + esc(a.nome) + '</h3><small>' + esc(a.area) + ' · ' + esc(a.plat) + '</small></div><span class="pill ' + st[1] + '">' + st[0] + '</span></div>' +
+      '<div class="erp-app-n"><div><b>' + (isG ? users : '—') + '</b><small>usuários</small></div><div><b>' + (isG && ver ? 'v' + ver : '—') + '</b><small>versão</small></div><div><b>' + gyms.length + '</b><small>academias com o módulo</small></div></div>' +
+      '<p class="erp-app-r">Responsável: ' + esc(a.resp) + '</p>' + (isG ? '' : '<p class="erp-app-r">Ligação com o ERP: quando o app estiver pronto, ele usa o mesmo login e os mesmos alunos da academia.</p>') +
+      '<div class="erp-app-a">' + (isG ? '<button class="btn" data-p="usuarios">Usuários</button><button class="btn" data-p="versoes">Versões</button>' : '') + '<button class="btn" data-erpappedit="' + a.k + '">Editar</button></div></div>';
+  }).join('');
+  var mat = G.length ? '<div class="tile s12"><h3>Quais apps cada academia tem</h3><table class="avt"><tr><th>Academia</th>' + S.apps.map(function (a) { return '<th>' + esc(a.nome) + '</th>'; }).join('') + '</tr>' +
+    G.map(function (g) { return '<tr><td><b>' + esc(g.nome) + '</b></td>' + S.apps.map(function (a) { var on = erpGymSvc(g, a.svc); return '<td>' + (on ? '<span class="erp-st ok">Liberado</span>' : '<span class="erp-st mut">Desligado</span>') + '</td>'; }).join('') + '</tr>'; }).join('') +
+    '</table><div class="note">Para liberar ou desligar, use Ecossistema › Planos e módulos.</div></div>' : '';
+  return '<div class="bento">' + erpHead('Sinapse', 'Apps da Sinapse', 'Os aplicativos da empresa. O ERP gerencia todos e libera cada um para as academias conforme o plano contratado.', '<button class="btn pri" data-erpappnovo>Novo app</button>') +
+    erpKpi('Apps', S.apps.length, S.apps.filter(function (a) { return a.st === 'dev'; }).length + ' em desenvolvimento') + erpKpi('Usuários do Gravity', (U || []).length, 'contas no app') +
+    erpKpi('Academias', G.length, 'clientes do sistema') + erpKpi('Nas lojas', S.apps.filter(function (a) { return a.st === 'loja'; }).length, 'Google Play e App Store') + cards + mat + '</div>';
+}
+ERP_PAGES.apps = erpApps; ERP_PAGES.servicos = erpPlanosMod;
+function erpAppForm(a) {
+  a = a || { k: '', nome: '', area: 'Nutrição', st: 'dev', resp: '', plat: 'a definir', svc: 'appnutri' };
+  erpModal('<form data-erpappf="' + a.k + '"><div class="mh"><h3>' + (a.k ? 'Editar app' : 'Novo app') + '</h3><button type="button" class="xb" data-ovx>×</button></div>' +
+    '<label class="fl">Nome<input class="inp" name="nome" value="' + esc(a.nome) + '" required></label><label class="fl">Área<input class="inp" name="area" value="' + esc(a.area) + '"></label>' +
+    '<label class="fl">Situação<select class="inp" name="st"><option value="dev"' + (a.st === 'dev' ? ' selected' : '') + '>Em desenvolvimento</option><option value="testes"' + (a.st === 'testes' ? ' selected' : '') + '>Em testes</option><option value="loja"' + (a.st === 'loja' ? ' selected' : '') + '>Nas lojas</option></select></label>' +
+    '<label class="fl">Responsável<input class="inp" name="resp" value="' + esc(a.resp) + '"></label><label class="fl">Plataformas<input class="inp" name="plat" value="' + esc(a.plat) + '"></label>' +
+    '<label class="fl">Módulo que libera o app<select class="inp" name="svc">' + ERP_SVC.map(function (x) { return '<option value="' + x[0] + '"' + (a.svc === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
+    '<div class="erp-mf"><button type="button" class="btn" data-ovx>Cancelar</button><button class="btn pri">Salvar</button></div></form>');
+  document.querySelector('[data-erpappf]').onsubmit = function (e) {
+    e.preventDefault(); var f = e.target, S = erpSN(), o = a.k ? S.apps.find(function (x) { return x.k === a.k; }) : { k: 'app' + Date.now() };
+    ['nome', 'area', 'st', 'resp', 'plat', 'svc'].forEach(function (n) { o[n] = f[n].value.trim(); });
+    if (!a.k) S.apps.push(o); erpSave(); erpAud((a.k ? 'Editou o app ' : 'Criou o app ') + o.nome, 'geral', ''); closeOv(); render();
+  };
+}
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-erpappedit],[data-erpappnovo],[data-erpvercomo]'); if (!t) return;
+  if (t.dataset.erpvercomo) { erpCtxId = t.dataset.erpvercomo; page = 'inicio'; render(); toast('Vendo o menu como esta academia. Volte em "Sinapse · todas as academias".'); return; }
+  if (t.hasAttribute('data-erpappnovo')) return erpAppForm();
+  erpAppForm(erpSN().apps.find(function (x) { return x.k === t.dataset.erpappedit; }));
+}, true);
+document.addEventListener('change', function (e) {
+  var t = e.target.closest('[data-erppac]'); if (!t || !t.value) return;
+  var g = GY.find(function (x) { return x.id === t.dataset.erppac; }), P = ERP_PACOTES.find(function (x) { return x.k === t.value; }), sv = {};
+  ERP_SVC.forEach(function (x) { sv[x[0]] = P.svc.indexOf(x[0]) >= 0; });
+  (DEMO ? Promise.resolve() : db.collection('gyms').doc(g.id).update({ services: sv })).then(function () {
+    g.services = sv; erpAud('Aplicou o pacote ' + P.l + ' em ' + g.nome, 'geral', g.id); toast('Pacote ' + P.l + ' aplicado.'); render();
+  }, function (er) { toast('Não deu: ' + (er.code === 'permission-denied' ? 'sem permissão no Firestore.' : er.code || er.message)); });
+});

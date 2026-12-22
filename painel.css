@@ -607,3 +607,10 @@ pre.erp-doc{background:color-mix(in srgb,var(--t1) 4%,transparent);border:1px so
 @media(max-width:720px){.tile.s8.erp-rel,.erp-rel-menu{grid-column:span 12}}
 @media print{html.erp-printing body *{visibility:hidden}html.erp-printing .erp-rel,html.erp-printing .erp-rel *{visibility:visible}html.erp-printing .erp-rel{position:absolute;left:0;top:0;width:100%;border:0;background:#fff;color:#000}html.erp-printing .erp-rel .erp-acts{display:none}}
 .erp-horas>div{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) auto}.erp-horas .inp{min-width:0;width:100%;padding-left:8px;padding-right:4px}
+.erp-pac h3,.erp-app h3,.erp-cli h3{margin:0}.erp-pac-h,.erp-app-h,.erp-cli-h{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.erp-pac-v{display:block;font-size:24px;margin:10px 0 4px}.erp-pac-v small,.erp-cli-v small{font-size:12px;font-weight:400;color:var(--t3);margin-left:4px}.erp-pac p{color:var(--t3);font-size:13px;margin:4px 0 8px}
+.erp-pac li.off{color:var(--t4)}.erp-cli-h small{color:var(--t3)}.erp-cli-a{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.erp-cli-a .inp{width:auto}.erp-cli-v{font-size:18px}
+.erp-mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:12px}
+.erp-mod{display:flex;gap:10px;align-items:center;text-align:left;padding:10px;border:1px solid var(--erp-border);border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer}.erp-mod small{display:block;color:var(--t4);font-size:11px}.erp-mod:not(.on){opacity:.6}
+.erp-app-h{justify-content:flex-start}.erp-app-h .erp-st{margin-left:auto}.erp-app-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--erp-primary);color:var(--erp-on-primary)}.erp-app-ic svg{width:20px;height:20px}.erp-app-h small{color:var(--t3)}
+.erp-app-n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.erp-app-n b{display:block;font-size:20px}.erp-app-n small{color:var(--t3);font-size:11px}.erp-app-r{color:var(--t3);font-size:13px;margin:4px 0}.erp-app-a{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
