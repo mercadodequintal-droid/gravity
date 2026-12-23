@@ -1658,3 +1658,19 @@ document.addEventListener('change', function (e) {
     g.services = sv; erpAud('Aplicou o pacote ' + P.l + ' em ' + g.nome, 'geral', g.id); toast('Pacote ' + P.l + ' aplicado.'); render();
   }, function (er) { toast('Não deu: ' + (er.code === 'permission-denied' ? 'sem permissão no Firestore.' : er.code || er.message)); });
 });
+
+// ---- 23/12: temas do Sinapse-Kit-Claude (Pulso, Olimpo, Mach, Aurora, Áurea, Tsuru) ----
+// Chamado depois de cada render. Só age quando um dos seis temas está ativo (html[data-lab]); não mexe em dados.
+// Marca a página em body[data-route], põe a classe "cover" no texto do cabeçalho das páginas que têm banner,
+// numera as colunas do funil e põe as iniciais na lista de alunos (como refine() do protótipo Testar.html).
+var ERP_TEMA_ROTAS = ['inicio', 'alunos', 'funil', 'receber', 'aulas'];
+function erpTemaRefine() {
+  var html = document.documentElement, b = document.body; if (!b) return;
+  if (!('lab' in html.dataset)) { delete b.dataset.route; return; }
+  b.dataset.route = page;
+  if (ERP_TEMA_ROTAS.indexOf(page) < 0) return;
+  var h = document.querySelector('.erp-head,.erp-hello'); if (!h || !h.firstElementChild || h.querySelector('.cover')) return;
+  h.firstElementChild.classList.add('cover');
+  document.querySelectorAll('.erp-col').forEach(function (el, i) { el.style.setProperty('--idx', i); var c = el.querySelector('.erp-colh'); if (c) c.setAttribute('data-order', '0' + (i + 1)); });
+  if (page === 'alunos') document.querySelectorAll('.erp-tbl tbody tr.click td:first-child').forEach(function (c) { var n = c.querySelector('b'); if (n && n.textContent.trim()) c.setAttribute('data-initials', n.textContent.trim().split(/\s+/).slice(0, 2).map(function (x) { return x[0]; }).join('').toUpperCase()); });
+}

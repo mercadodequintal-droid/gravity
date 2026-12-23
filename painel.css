@@ -658,3 +658,4 @@ html[data-sinapse-theme] .side:hover::-webkit-scrollbar-thumb,html[data-sinapse-
 html[data-sinapse-theme] ::-webkit-scrollbar-button{display:none;height:0}
 html[data-sinapse-theme]{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--erp-muted) 35%,transparent) transparent}
 html[data-sinapse-theme]::-webkit-scrollbar{width:8px}html[data-sinapse-theme]::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--erp-muted) 35%,transparent);border-radius:8px;border:2px solid var(--erp-bg)}html[data-sinapse-theme]::-webkit-scrollbar-track{background:transparent}
+@media(max-width:1050px){.tile:has(>.erp-tbl),.tile:has(>table.avt){overflow-x:auto;-webkit-overflow-scrolling:touch}}

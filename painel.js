@@ -138,18 +138,28 @@ const PAL = {
   // 17/12: temas Sinapse (referências GPT, temas.css). Amarelo oficial #FDF305.
   'graphite-escuro': { line: '#D7CE60', heat: '215,206,96', prev: '#6b6d72', axis: '#a9adb3', grid: 'rgba(255,255,255,.06)', mark: '#CFD2D6', dot: '#2B2E33', bad: '#D86C64', cohT: ['#111214', '#F5F5F5'] },
   'graphite-claro': { kline: '#E3DC63', line: '#58646A', heat: '88,100,106', prev: '#b3b8bf', axis: '#6b717b', grid: 'rgba(0,0,0,.06)', mark: '#575C61', dot: '#FFFFFF', bad: '#D86C64', cohT: ['#ffffff', '#202124'] },
+  // 23/12: seis temas do Sinapse-Kit-Claude (Pulso, Olimpo, Mach, Aurora, Áurea, Tsuru), sobre a base graphite.
+  pulso: { line: '#7FE4DA', heat: '127,228,218', prev: '#4b5d70', axis: '#A9C0D5', grid: 'rgba(255,255,255,.06)', mark: '#A9C0D5', dot: '#101D30', bad: '#FF9488', cohT: ['#090D17', '#E7F8FF'] },
+  olimpo: { line: '#89541A', heat: '137,84,26', prev: '#c8b9a8', axis: '#66594D', grid: 'rgba(0,0,0,.06)', mark: '#66594D', dot: '#FFFFFF', bad: '#AF3029', cohT: ['#FFFFFF', '#30271F'] },
+  mach: { line: '#FF704D', heat: '255,112,77', prev: '#7a4a40', axis: '#E5BDAE', grid: 'rgba(255,255,255,.06)', mark: '#E5BDAE', dot: '#2A1211', bad: '#FF9488', cohT: ['#180B0A', '#FFF1DB'] },
+  aurora: { line: '#83446D', heat: '131,68,109', prev: '#c9b3c6', axis: '#725875', grid: 'rgba(0,0,0,.06)', mark: '#725875', dot: '#FFFBFE', bad: '#AF3029', cohT: ['#FFFFFF', '#392441'] },
+  aurea: { line: '#FBC876', heat: '251,200,118', prev: '#6b5e4a', axis: '#CCBDA5', grid: 'rgba(255,255,255,.06)', mark: '#CCBDA5', dot: '#181410', bad: '#FF9488', cohT: ['#100E0B', '#FCF2DE'] },
+  tsuru: { line: '#AF2718', heat: '175,39,24', prev: '#c4bdb0', axis: '#655F55', grid: 'rgba(0,0,0,.06)', mark: '#655F55', dot: '#FFFDF7', bad: '#AF3029', cohT: ['#FFFFFF', '#241F1A'] },
   'titanium-claro': { line: '#3986DA', heat: '57,134,218', prev: '#a9b6c6', axis: '#5f6f84', grid: 'rgba(16,32,56,.06)', mark: '#516781', dot: '#ffffff', bad: '#D86C64', cohT: ['#ffffff', '#192638'] },
 };
 // 04/12: o dono tirou o Dourado da escolha (as cores dele continuam em PAL.gravity, sem botão).
-const THEMES = [['titanium-claro', 'Marinho refinado', '#152C49', '#ACD5FF'], ['graphite-claro', 'Grafite Carbono', '#252627', '#EFE89A'], ['graphite-escuro', 'Black Edition', '#060709', '#FDF305']];
-const THEME_BASE = (t) => (t === 'graphite-claro' || t === 'titanium-claro' ? 'claro' : 'escuro');
+const THEMES = [['titanium-claro', 'Marinho refinado', '#152C49', '#ACD5FF'], ['graphite-claro', 'Grafite Carbono', '#252627', '#EFE89A'], ['graphite-escuro', 'Black Edition', '#060709', '#FDF305'], ['pulso', 'Pulso', '#090D17', '#7FE4DA'], ['olimpo', 'Olimpo', '#FFFEFC', '#89541A'], ['mach', 'Mach', '#150707', '#FF704D'], ['aurora', 'Aurora', '#F6F0F6', '#83446D'], ['aurea', 'Áurea', '#090706', '#FBC876'], ['tsuru', 'Tsuru', '#F7F4ED', '#AF2718']];
+// Temas do kit: número usado em data-lab (como no protótipo) e a base graphite por baixo.
+const THEME_LAB = { pulso: [0, 'graphite-escuro'], olimpo: [1, 'graphite-claro'], mach: [2, 'graphite-escuro'], aurora: [3, 'graphite-claro'], aurea: [4, 'graphite-escuro'], tsuru: [5, 'graphite-claro'] };
+const THEME_BASE = (t) => { if (THEME_LAB[t]) t = THEME_LAB[t][1]; return t === 'graphite-claro' || t === 'titanium-claro' ? 'claro' : 'escuro'; };
+function applyTheme(t) { const h = document.documentElement, L = THEME_LAB[t]; h.dataset.theme = THEME_BASE(t); h.dataset.sinapseTheme = L ? L[1] : t; if (L) h.dataset.lab = L[0]; else delete h.dataset.lab; }
 // 04/12: o painel abre no Escuro (pedido do dono). A chave nova (gp-tema2) faz todo mundo começar no Escuro uma vez.
 // 17/12: três temas Sinapse. Escolha antiga Claro/Escuro vira o Graphite correspondente; sem escolha, segue o sistema.
 let theme = (() => { let t = null; try { t = localStorage.getItem('gp-tema3') || localStorage.getItem('gp-tema2'); } catch (e) { /* segue */ } if (t === 'claro') t = 'graphite-claro'; if (t === 'escuro') t = 'graphite-escuro'; if (t === 'titanium-escuro') t = 'titanium-claro'; if (!t) t = (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'graphite-claro' : 'graphite-escuro'; return t; })();
 if (!THEMES.some(([k]) => k === theme)) theme = 'graphite-escuro';
 const C = () => PAL[theme];
-function setTheme(t) { theme = t; document.documentElement.dataset.theme = THEME_BASE(t); document.documentElement.dataset.sinapseTheme = t; try { localStorage.setItem('gp-tema3', t); } catch (e) { /* segue na sessão */ } }
-document.documentElement.dataset.theme = THEME_BASE(theme); document.documentElement.dataset.sinapseTheme = theme;
+function setTheme(t) { theme = t; applyTheme(t); try { localStorage.setItem('gp-tema3', t); } catch (e) { /* segue na sessão */ } }
+applyTheme(theme);
 // Foto do topo: 4 opções (GPT, 04/12) que trocam a cada dia, a mesma nos dois temas.
 const HERO_N = 4, heroIdx = () => (Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / D) % HERO_N) + 1;
 const heroUrl = (mob) => `painel-assets/hero-${heroIdx()}-${THEME_BASE(theme)}${mob ? '-celular' : ''}.webp`;
@@ -575,7 +585,7 @@ function render() {
   bindCharts();
   if (page === 'avisos') bindAvisos();
   if (page === 'academias') bindGyms();
-  bindExtras(); markSeen(); bindErp();
+  bindExtras(); markSeen(); bindErp(); if (typeof erpTemaRefine === 'function') erpTemaRefine();
   document.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { document.body.classList.remove('erp-menu-open'); page = b.dataset.p; openU = null; if (fl.startsWith('plan:')) fl = 'todos'; logTab(); render(); window.scrollTo(0, 0); }));
   document.querySelectorAll('[data-per]').forEach((b) => (b.onclick = () => { period = Number(b.dataset.per); render(); }));
   document.querySelectorAll('[data-tema]').forEach((b) => (b.onclick = () => { const y = (document.scrollingElement || document.documentElement).scrollTop; setTheme(b.dataset.tema); render(); (document.scrollingElement || document.documentElement).scrollTop = y; const tb = document.querySelector('[data-temabtn]'); if (tb) tb.focus(); }));
