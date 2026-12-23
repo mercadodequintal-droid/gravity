@@ -136,12 +136,12 @@ const PAL = {
   claro: { line: '#6f9e6b', heat: '111,158,107', prev: '#b4b7ba', axis: '#8a8d91', grid: 'rgba(0,0,0,.06)', mark: '#6b6e72', dot: '#ffffff', bad: '#e8775f', cohT: ['#ffffff', '#2b2b2b'] },
   escuro: { line: '#8db38a', heat: '141,179,138', prev: '#5d5c58', axis: '#8a857c', grid: 'rgba(255,255,255,.06)', mark: '#a39d93', dot: '#2c2d2a', bad: '#fa8d70', cohT: ['#1c1d1b', '#ece6dd'] },
   // 17/12: temas Sinapse (referências GPT, temas.css). Amarelo oficial #FDF305.
-  'graphite-escuro': { line: '#E7DF77', heat: '231,223,119', prev: '#6b6d72', axis: '#8f939b', grid: 'rgba(255,255,255,.06)', mark: '#BDC0C7', dot: '#242528', bad: '#FF9488', cohT: ['#111214', '#F5F5F5'] },
-  'graphite-claro': { line: '#343639', heat: '52,54,57', prev: '#b3b8bf', axis: '#6b717b', grid: 'rgba(0,0,0,.06)', mark: '#515863', dot: '#FDF305', bad: '#AF3029', cohT: ['#ffffff', '#202124'] },
-  'titanium-claro': { line: '#1565C0', heat: '21,101,192', prev: '#a9b6c6', axis: '#5f6f84', grid: 'rgba(16,32,56,.06)', mark: '#495B71', dot: '#ffffff', bad: '#B32C35', cohT: ['#ffffff', '#192638'] },
+  'graphite-escuro': { line: '#D7CE60', heat: '215,206,96', prev: '#6b6d72', axis: '#a9adb3', grid: 'rgba(255,255,255,.06)', mark: '#CFD2D6', dot: '#2B2E33', bad: '#D86C64', cohT: ['#111214', '#F5F5F5'] },
+  'graphite-claro': { kline: '#E3DC63', line: '#58646A', heat: '88,100,106', prev: '#b3b8bf', axis: '#6b717b', grid: 'rgba(0,0,0,.06)', mark: '#575C61', dot: '#FFFFFF', bad: '#D86C64', cohT: ['#ffffff', '#202124'] },
+  'titanium-claro': { line: '#3986DA', heat: '57,134,218', prev: '#a9b6c6', axis: '#5f6f84', grid: 'rgba(16,32,56,.06)', mark: '#516781', dot: '#ffffff', bad: '#D86C64', cohT: ['#ffffff', '#192638'] },
 };
 // 04/12: o dono tirou o Dourado da escolha (as cores dele continuam em PAL.gravity, sem botão).
-const THEMES = [['graphite-escuro', 'Graphite escuro', '#17181A', '#FDF305'], ['graphite-claro', 'Graphite claro', '#F1F3F5', '#111214'], ['titanium-claro', 'Titanium claro', '#F5F7FA', '#1565C0']];
+const THEMES = [['titanium-claro', 'Marinho refinado', '#152C49', '#ACD5FF'], ['graphite-claro', 'Grafite Carbono', '#252627', '#EFE89A'], ['graphite-escuro', 'Black Edition', '#060709', '#FDF305']];
 const THEME_BASE = (t) => (t === 'graphite-claro' || t === 'titanium-claro' ? 'claro' : 'escuro');
 // 04/12: o painel abre no Escuro (pedido do dono). A chave nova (gp-tema2) faz todo mundo começar no Escuro uma vez.
 // 17/12: três temas Sinapse. Escolha antiga Claro/Escuro vira o Graphite correspondente; sem escolha, segue o sistema.
@@ -230,9 +230,9 @@ function lineChart(id, labels, cur, prev, opts) {
   const pc = cur.map((v, i) => [X0(i), Y(v)]), span = hi - lo, step = span > 160 ? 50 : span > 80 ? 20 : span > 40 ? 10 : 5;
   let g = ''; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) g += `<line x1="0" x2="${W}" y1="${Y(v).toFixed(0)}" y2="${Y(v).toFixed(0)}" stroke="${C().grid}"/><text x="${W + 8}" y="${(Y(v) + 4).toFixed(0)}" font-size="10" fill="${C().axis}">${v}</text>`;
   const dd = smooth(pc);
-  let s = `<defs><linearGradient id="ga${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C().line}" stop-opacity=".28"/><stop offset="1" stop-color="${C().line}" stop-opacity="0"/></linearGradient></defs>${g}<path d="${dd} L${pc[n - 1][0]},${Hh} L${pc[0][0]},${Hh} Z" fill="url(#ga${id})"/>`;
+  let s = `<defs><linearGradient id="ga${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C().line}" stop-opacity=".16"/><stop offset="1" stop-color="${C().line}" stop-opacity="0"/></linearGradient></defs>${g}<path d="${dd} L${pc[n - 1][0]},${Hh} L${pc[0][0]},${Hh} Z" fill="url(#ga${id})"/>`;
   if (prev && prev.length === n) s += `<path d="${smooth(prev.map((v, i) => [X0(i), Y(v)]))}" fill="none" stroke="${C().prev}" stroke-width="1.6" stroke-dasharray="4 5"/>`;
-  s += `<path d="${dd}" fill="none" stroke="${C().line}" stroke-width="2.6" stroke-linecap="round"/>`;
+  s += `<path d="${dd}" fill="none" stroke="${C().line}" stroke-width="2.3" stroke-linecap="round"/>`;
   if (opts.dots) s += pc.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="${C().line}"/>`).join('');
   (opts.marks || []).forEach(([i, lab], k) => { const x = X0(i); s += `<line x1="${x}" x2="${x}" y1="0" y2="${Hh}" stroke="rgba(${C().heat},.45)" stroke-dasharray="2 4"/><rect x="${x - 4}" y="${-2 + (k % 3) * 13}" width="8" height="8" rx="2" transform="rotate(45 ${x} ${2 + (k % 3) * 13})" fill="${C().line}"/><text x="${x + 8}" y="${6 + (k % 3) * 13}" font-size="10.5" fill="${C().mark}">${esc(lab)}</text>`; });
   const every = Math.max(1, Math.ceil(n / 8));
@@ -267,7 +267,7 @@ function delta(cur, prev, unit, invert) {
 }
 const KIC = [[/Ativos|Compartilham/, 'usuarios'], [/Treinos|Séries/, 'treinos'], [/Duração/, 'relogio'], [/Recordes/, 'trofeu'], [/Esforço/, 'raio'], [/Peso|Sono/, 'saude'], [/Pagam/, 'moeda']];
 const kic = (lab) => { const f = KIC.find(([re]) => re.test(lab)); return f ? `<span class="kic">${svgI(f[1])}</span>` : ''; };
-const kpi = (lab, val, unit, dl, note, sp, bad) => `<div class="tile kpi s3">${kic(lab)}<div class="kl">${lab}</div><div class="kv"><b>${val}</b><span>${unit}</span></div><div class="kd">${dl}<small>${note}</small></div><div class="ks">${spark(sp, bad ? C().bad : C().line)}</div></div>`;
+const kpi = (lab, val, unit, dl, note, sp, bad) => `<div class="tile kpi s3">${kic(lab)}<div class="kl">${lab}</div><div class="kv"><b>${val}</b><span>${unit}</span></div><div class="kd">${dl}<small>${note}</small></div><div class="ks">${spark(sp, bad ? C().bad : (C().kline || C().line))}</div></div>`;
 function weeklySeries(f, n) { const out = []; for (let i = n - 1; i >= 0; i--) out.push(f(iso(Date.now() - (i * 7 + 6) * D), iso(Date.now() - i * 7 * D)) || 0); return out; }
 
 // ---------- VISÃO GERAL ----------
