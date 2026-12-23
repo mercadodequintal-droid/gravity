@@ -649,3 +649,12 @@ html[data-sinapse-theme] .tile.kpi .kic{background:var(--erp-kpi-icbg);color:var
 html[data-sinapse-theme="titanium-claro"] .me{background:#E5F1FF;color:#1659A8}
 html[data-sinapse-theme="graphite-claro"] .me{background:#F0F0EF;color:#242628}
 html[data-sinapse-theme="graphite-escuro"] .me{background:#41444A;color:#E9E38D}
+/* barra de rolagem fina e discreta (menu e páginas) */
+html[data-sinapse-theme] .side,html[data-sinapse-theme] .side *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--erp-side-text) 22%,transparent) transparent}
+html[data-sinapse-theme] .side ::-webkit-scrollbar,html[data-sinapse-theme] .side::-webkit-scrollbar{width:4px;height:4px}
+html[data-sinapse-theme] .side ::-webkit-scrollbar-track,html[data-sinapse-theme] .side::-webkit-scrollbar-track{background:transparent}
+html[data-sinapse-theme] .side ::-webkit-scrollbar-thumb,html[data-sinapse-theme] .side::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--erp-side-text) 22%,transparent);border-radius:4px}
+html[data-sinapse-theme] .side:hover::-webkit-scrollbar-thumb,html[data-sinapse-theme] .side :hover::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--erp-side-text) 38%,transparent)}
+html[data-sinapse-theme] ::-webkit-scrollbar-button{display:none;height:0}
+html[data-sinapse-theme]{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--erp-muted) 35%,transparent) transparent}
+html[data-sinapse-theme]::-webkit-scrollbar{width:8px}html[data-sinapse-theme]::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--erp-muted) 35%,transparent);border-radius:8px;border:2px solid var(--erp-bg)}html[data-sinapse-theme]::-webkit-scrollbar-track{background:transparent}
