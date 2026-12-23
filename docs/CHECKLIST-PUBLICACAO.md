@@ -75,6 +75,6 @@ Se a IA encontrar uma nova brecha de segurança ou de processo, **apresenta ao d
 | 23/12/2026 | painel 23/12 (2) — barra de rolagem fina (só painel.css; app continua 0.65.0) | **Viktor** (branch `erp-barra-rolagem-2026-12-23`, PR #11, juntado na `main` em 23/12 com "pode juntar" do dono, `72fc7bf`) | `174a9b5` | dono ("manda pros dois" + "confirmo") |
 | 23/12/2026 | painel 23/12 (2) | público (só painel.css; GH Actions ok) | `09c5e9f` | dono ("manda pros dois" + "confirmo") |
 | 23/12/2026 | painel 23/12 (3) — seis temas do kit: Pulso, Olimpo, Mach, Aurora, Áurea, Tsuru, com banners (só painel; app continua 0.65.0) | **Viktor** (branch `erp-temas-kit-2026-12-23`, PR #12, aguardando "pode juntar") | `63e630a` | dono ("manda pros dois" + "confirmo") |
-| 23/12/2026 | painel 23/12 (3) | público (painel.js, erp.js, painel.html, painel.css, painel-temas.css, painel-assets/temas/) | (ver histórico) | dono ("manda pros dois" + "confirmo") |
+| 23/12/2026 | painel 23/12 (3) | público (painel.js, erp.js, painel.html, painel.css, painel-temas.css, painel-assets/temas/; GH Actions ok) | `4cabe6e` | dono ("manda pros dois" + "confirmo") |
 
 **Pendente:** a tag `v0.60.0` (commit `412dc73`) foi criada localmente, mas o envio da tag ao GitHub foi recusado pelo ambiente; precisa ser enviada quando houver permissão.
