@@ -71,6 +71,6 @@ Se a IA encontrar uma nova brecha de segurança ou de processo, **apresenta ao d
 | 22/12/2026 | painel 22/12 (2) — Apps da Sinapse e Planos e módulos (só painel; app continua 0.65.0) | **Viktor** (branch `erp-apps-planos-2026-12-22`, PR #9, juntado na `main` em 22/12 com "pode juntar" do dono, `b0db8eb`) | `5bc8bb6` | dono ("manda pros dois" + "confirmo") |
 | 22/12/2026 | painel 22/12 (2) | público (só painel.js, painel.css, erp.js; GH Actions ok) | `87441db` | dono ("manda pros dois" + "confirmo") |
 | 23/12/2026 | painel 23/12 — temas Menu A: Marinho refinado, Grafite Carbono, Black Edition (só painel; app continua 0.65.0) | **Viktor** (branch `erp-temas-menu-a-2026-12-23`, PR #10, aguardando "pode juntar") | `ee1b247` | dono ("manda pros dois" + "confirmo") |
-| 23/12/2026 | painel 23/12 | público (só painel.js, painel.css) | (ver histórico) | dono ("manda pros dois" + "confirmo") |
+| 23/12/2026 | painel 23/12 | público (só painel.js, painel.css; GH Actions ok) | `a2c291f` | dono ("manda pros dois" + "confirmo") |
 
 **Pendente:** a tag `v0.60.0` (commit `412dc73`) foi criada localmente, mas o envio da tag ao GitHub foi recusado pelo ambiente; precisa ser enviada quando houver permissão.
