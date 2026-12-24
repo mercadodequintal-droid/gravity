@@ -1,0 +1,56 @@
+/* Efeitos leves dos banners (24/12): Pulso (lab 0), Olimpo (1), Aurora (3), Tsuru (5).
+   Só opacity, transform/scale/translate (compositor). O banner real fica em .fxb .fx-img (ver erpFxBanner em erp.js). */
+html[data-lab] .cover.fx-on::after{background-image:none!important}
+html[data-lab] .erp-hello .cover.fx-on{background-image:none!important}
+.fxb{position:absolute;overflow:hidden;pointer-events:none;z-index:-1}
+.fxb.fxb-ini{inset:0;z-index:-2}
+.fxb>div{position:absolute;inset:0}
+.fx-img{will-change:transform}
+
+/* ---------- PULSO: ondular + respirar + feixe de luz ---------- */
+[data-fx~="ondula"] .fx-img{inset:-4% -3%!important;animation:fx-ondula 9s cubic-bezier(.45,.05,.35,1) infinite}
+@keyframes fx-ondula{0%,100%{transform:translate3d(0,0,0) scale(1,1)}25%{transform:translate3d(-1.2%,.8%,0) scale(1.012,.955)}50%{transform:translate3d(.4%,-.6%,0) scale(.995,1.05)}75%{transform:translate3d(1.2%,.5%,0) scale(1.01,.97)}}
+.fx-respira{background-repeat:no-repeat;filter:brightness(1.7) saturate(1.35);opacity:0;animation:fx-respira 7s cubic-bezier(.45,.05,.35,1) infinite;will-change:opacity}
+[data-fx~="ondula"] .fx-respira{inset:-4% -3%!important;animation:fx-respira 7s cubic-bezier(.45,.05,.35,1) infinite,fx-ondula 9s cubic-bezier(.45,.05,.35,1) infinite}
+@keyframes fx-respira{0%,100%{opacity:0}40%{opacity:.55}60%{opacity:.4}}
+.fx-feixe{inset:0 -40%!important;background:linear-gradient(100deg,transparent 40%,var(--fx-feixe,#9FFFF0) 49%,#ffffff 50%,var(--fx-feixe,#9FFFF0) 51%,transparent 60%);mix-blend-mode:overlay;opacity:.9;transform:translate3d(-60%,0,0);animation:fx-feixe 8s cubic-bezier(.6,0,.4,1) infinite;will-change:transform}
+@keyframes fx-feixe{0%,55%{transform:translate3d(-60%,0,0)}85%,100%{transform:translate3d(60%,0,0)}}
+
+/* ---------- OLIMPO: aproximação lenta + brilho dourado + fragmentos flutuando ---------- */
+[data-fx~="zoom"] .fx-img{animation:fx-zoom 32s ease-in-out infinite alternate;transform-origin:70% 40%}
+@keyframes fx-zoom{from{transform:scale(1)}to{transform:scale(1.07)}}
+html[data-lab="1"] .fx-feixe{--fx-feixe:#FFD98A;mix-blend-mode:soft-light;opacity:1;animation-duration:10s}
+.fx-fragmentos i{position:absolute;display:block;width:9px;height:7px;background:linear-gradient(135deg,#F4EBDD,#C9B59A);border-radius:2px 5px 3px 6px;box-shadow:0 1px 2px #0002;opacity:0;animation:fx-frag 14s linear infinite;will-change:transform,opacity}
+.fx-fragmentos i:nth-child(1){left:74%;top:40%;animation-delay:0s}
+.fx-fragmentos i:nth-child(2){left:80%;top:22%;width:6px;height:5px;animation-delay:-2s;animation-duration:12s}
+.fx-fragmentos i:nth-child(3){left:86%;top:48%;width:12px;height:9px;animation-delay:-5s;animation-duration:17s}
+.fx-fragmentos i:nth-child(4){left:70%;top:62%;width:5px;height:5px;animation-delay:-7s}
+.fx-fragmentos i:nth-child(5){left:91%;top:30%;animation-delay:-9s;animation-duration:15s}
+.fx-fragmentos i:nth-child(6){left:78%;top:70%;width:7px;height:6px;animation-delay:-11s;animation-duration:13s}
+.fx-fragmentos i:nth-child(7){left:95%;top:55%;width:10px;height:8px;animation-delay:-3.5s;animation-duration:18s}
+.fx-fragmentos i:nth-child(8){left:66%;top:28%;width:4px;height:4px;animation-delay:-6.5s;animation-duration:11s}
+.fx-fragmentos i:nth-child(9){left:84%;top:12%;width:8px;height:6px;animation-delay:-12.5s;animation-duration:16s}
+@keyframes fx-frag{0%{opacity:0;transform:translate3d(0,0,0) rotate(0deg)}12%{opacity:.95}80%{opacity:.8}100%{opacity:0;transform:translate3d(60px,-46px,0) rotate(160deg)}}
+
+/* ---------- AURORA e TSURU: brilho do anel/sol (posição por tela em --fx-x/--fx-y) ---------- */
+.fx-brilho{left:calc(var(--fx-x,60%) - var(--fx-s,24%)/2)!important;top:var(--fx-y,40%)!important;right:auto!important;bottom:auto!important;width:var(--fx-s,24%);aspect-ratio:1;translate:0 -50%;border-radius:50%;will-change:opacity,scale}
+html[data-lab="3"] .fx-brilho{background:radial-gradient(circle,#FFF6E000 34%,#FFF3D8E6 46%,#FFD9C0AA 52%,#FFC6B000 66%);mix-blend-mode:screen;animation:fx-brilho-a 4.8s cubic-bezier(.45,.05,.35,1) infinite}
+@keyframes fx-brilho-a{0%,100%{opacity:.25;scale:.94}42%{opacity:1;scale:1.08}60%{opacity:.8;scale:1.05}}
+html[data-lab="5"] .fx-brilho{background:radial-gradient(circle,#FF7A4A00 30%,#FF6A3ACC 44%,#FF8A5A66 54%,#FF8A5A00 70%);mix-blend-mode:screen;animation:fx-brilho-t 5.5s cubic-bezier(.45,.05,.35,1) infinite}
+@keyframes fx-brilho-t{0%,100%{opacity:.15;scale:.96}45%{opacity:.85;scale:1.1}62%{opacity:.65;scale:1.06}}
+
+/* AURORA: nuvens deslizando + cintilar na água */
+.fx-nuvens{inset:-10% -30% 45% -30%!important;background:radial-gradient(ellipse 22% 60% at 20% 50%,#FFE6F5B3,transparent 70%),radial-gradient(ellipse 18% 50% at 55% 40%,#F6D4EE99,transparent 70%),radial-gradient(ellipse 24% 55% at 85% 55%,#FFE9F4A6,transparent 70%);mix-blend-mode:screen;opacity:.75;animation:fx-nuvens 38s linear infinite alternate;will-change:transform}
+@keyframes fx-nuvens{from{transform:translate3d(-8%,0,0)}to{transform:translate3d(8%,0,0)}}
+.fx-agua{top:72%!important;inset-inline:-20%!important;background:repeating-linear-gradient(90deg,transparent 0 22px,#FFFFFFB0 24px,transparent 27px 52px,#FFF1D099 54px,transparent 56px 90px);-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mix-blend-mode:soft-light;animation:fx-agua 6s linear infinite,fx-agua-o 3.4s ease-in-out infinite;will-change:transform,opacity}
+@keyframes fx-agua{from{transform:translate3d(0,0,0)}to{transform:translate3d(90px,0,0)}}
+@keyframes fx-agua-o{0%,100%{opacity:.35}50%{opacity:.9}}
+
+/* TSURU: névoa passando nas montanhas + leve voo */
+.fx-nevoa{inset:40% -40% -5% -40%!important;background:radial-gradient(ellipse 20% 45% at 15% 60%,#FFFFFFD9,transparent 70%),radial-gradient(ellipse 26% 40% at 50% 70%,#F7F3EACC,transparent 70%),radial-gradient(ellipse 18% 50% at 82% 55%,#FFFFFFC7,transparent 70%);animation:fx-nevoa 30s linear infinite alternate;will-change:transform;opacity:.85}
+@keyframes fx-nevoa{from{transform:translate3d(-12%,0,0)}to{transform:translate3d(12%,0,0)}}
+[data-fx~="voo"] .fx-img{inset:-3% -1%!important;animation:fx-voo 8s cubic-bezier(.45,.05,.35,1) infinite}
+@keyframes fx-voo{0%,100%{transform:translate3d(0,1.2%,0) scale(1.01)}50%{transform:translate3d(0,-1.4%,0) scale(1.025)}}
+
+/* Quem pede menos movimento no sistema: banners parados, sem camadas extras */
+@media (prefers-reduced-motion:reduce){.fxb *{animation:none!important}.fx-feixe,.fx-respira,.fx-fragmentos{display:none}}

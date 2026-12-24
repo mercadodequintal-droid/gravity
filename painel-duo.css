@@ -1,0 +1,215 @@
+/* Temas MARÉ (html[data-duo="0"]) e ÓRBITA (html[data-duo="1"]) — pacote Sinapse-Mare-Orbita-Claude, 24/12.
+   Cores de codigo/cores.json; recortes adaptados de mare-inicio.css, orbita-inicio.css e internas.css.
+   Fora das cinco rotas (body[data-duo-route]) só valem as cores e o menu; telas e navegação não mudam. */
+@font-face{font-family:Bodoni;font-weight:500;font-display:swap;src:url(painel-assets/bodoni-moda-500.ttf) format("truetype")}
+
+/* ---------- cores ---------- */
+html[data-duo="0"][data-sinapse-theme]{--erp-bg:#FFFAF3;--erp-side:#2A2035;--side:#2A2035;--erp-card:#FFFAF3;--erp-border:#DFDBD5;--erp-text:#122D47;--erp-muted:#52677A;--erp-primary:#165377;--erp-on-primary:#FFFFFF;--erp-selected:#165377;--erp-on-selected:#FFFFFF;--erp-selected-text:#FFFFFF;--erp-series:#165377;--erp-link:#165377;--erp-focus:#165377;--erp-icon:#165377;--erp-success:#12634E;--erp-danger:#B23B2B;--erp-warning:#8A5500;--erp-surface-2:#EFECE7;--bg:#FFFAF3;--card:#FFFAF3;--t:#122D47;--t1:#122D47;--t2:#52677A;--t3:#52677A;--line:#DFDBD5;--wash:#EFECE7;--a:#165377;--ok:#12634E;--bad:#B23B2B;--warn:#8A5500;--erp-nav-stripe:#FFF3A0;--erp-nav-active:#FFFFFF12;font-variant-numeric:tabular-nums}
+html[data-duo="1"][data-sinapse-theme]{--erp-bg:#10111E;--erp-side:#101924;--side:#101924;--erp-card:#1D1F34;--erp-border:#33334E;--erp-text:#FAF0E7;--erp-muted:#BCBAD6;--erp-primary:#F6BF9C;--erp-on-primary:#17172D;--erp-selected:#F6BF9C;--erp-on-selected:#17172D;--erp-selected-text:#17172D;--erp-series:#F6BF9C;--erp-link:#F6BF9C;--erp-focus:#F6BF9C;--erp-icon:#F6BF9C;--erp-success:#75D79B;--erp-danger:#FF9488;--erp-warning:#FFD17D;--erp-surface-2:#1D1F34;--bg:#10111E;--card:#1D1F34;--t:#FAF0E7;--t1:#FAF0E7;--t2:#BCBAD6;--t3:#BCBAD6;--line:#33334E;--wash:#1D1F34;--a:#F6BF9C;--ok:#75D79B;--bad:#FF9488;--warn:#FFD17D;--erp-nav-stripe:#FFF3A0;--erp-nav-active:#FFFFFF12;font-variant-numeric:tabular-nums}
+/* Órbita: menu #2A2035 no Início e #101924 nas internas (diferença mantida do pacote). */
+html[data-duo="1"] body[data-duo-route="inicio"]{--erp-side:#2A2035;--side:#2A2035}
+html[data-duo] body .side{background:var(--erp-side);color:#F3EEF7}
+
+/* ---------- menu: seleção A (traço 2 × 17 px, #FFF3A0, fundo #FFFFFF12 → transparente) ---------- */
+html[data-duo] .side .erp-sub a.on{background:linear-gradient(90deg,#FFFFFF12,transparent);box-shadow:none;position:relative;color:#fff}
+html[data-duo] .side .erp-sub a.on::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);height:17px;width:2px;border-radius:5px;background:#FFF3A0}
+html[data-duo] .side :focus-visible{outline:2px solid #FFF3A0;outline-offset:2px}
+
+/* ---------- casca das cinco rotas ---------- */
+html[data-duo] body[data-duo-route] main{padding:0;gap:0}
+html[data-duo] body[data-duo-route] main>.top{padding:12px 28px;min-height:0;position:relative;z-index:5}
+html[data-duo] body[data-duo-route] main>.top h1,html[data-duo] body[data-duo-route] main>.top .crumb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html[data-duo] body[data-duo-route] main>.top{justify-content:flex-end}
+html[data-duo] body[data-duo-route] main>.bento{padding:0 28px 40px}
+html[data-duo] body[data-duo-route] main>.bento.duo-bento{padding:0}
+html[data-duo] [data-duo-sim] label,html[data-duo] .duo-orb label,html[data-duo] .duo-guide label{font:700 10px Manrope;letter-spacing:.17em;text-transform:uppercase}
+html[data-duo] .duo-quick{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+
+/* ---------- MARÉ · Início ---------- */
+html[data-duo] .duo-tide{grid-column:1/-1;margin:0 -28px;position:relative;overflow:hidden;min-height:max(640px,calc(100vh - 62px));background:linear-gradient(#96C4D8,#F9D8B1 48%,#ED9479 70%);color:#132E41;font:16px Manrope}
+.duo-tide .duo-waves{position:absolute;bottom:0;left:0;width:100%;height:63%}
+.duo-tide .duo-sun{position:absolute;width:380px;height:380px;left:40%;top:33%;border-radius:50%;background:linear-gradient(#FFFEDC,#FF9957);box-shadow:0 0 100px #FFD269,0 0 0 30px #fff2,0 0 0 65px #fff2,0 0 0 100px #fff1}
+.duo-tide .duo-intro{position:absolute;left:5%;top:7%;z-index:2;pointer-events:none}
+.duo-tide h1{font:500 clamp(55px,4.6vw,88px)/1.01 Bodoni,Georgia,serif;letter-spacing:-.05em;margin:54px 0 24px;color:inherit;text-transform:none}
+.duo-tide h1 em{font-style:italic}
+.duo-tide .duo-money{position:absolute;right:5%;top:10%;text-align:right;z-index:2}
+.duo-tide .duo-money strong{display:block;font:300 61px Manrope;letter-spacing:-.06em;margin-top:20px}
+.duo-tide .duo-money p{margin:6px 0 0;opacity:.8}
+.duo-tide .duo-slide{position:absolute;left:5%;width:90%;bottom:12%;z-index:2;color:#fff;display:flex;align-items:center;justify-content:space-between;text-align:center;text-shadow:0 1px 6px #001633;background:linear-gradient(transparent,#101837a6 25%,#101837a6 75%,transparent);padding:20px 0}
+.duo-tide .duo-slide>div:first-child{text-align:left}.duo-tide .duo-slide>div:last-child{text-align:right}
+.duo-tide .duo-slide b{display:block;font:400 28px Manrope;margin-top:6px}
+.duo-tide .duo-slide>div:nth-child(2){width:52%;font-size:14px}
+.duo-tide .duo-slide small{display:block;font-size:13px;opacity:.9}
+.duo-tide input[type=range]{display:block;width:100%;accent-color:#FFDFAD;cursor:ew-resize;margin:12px 0}
+.duo-tide input[type=range]:disabled{cursor:default;opacity:.5}
+.duo-tide .duo-go{position:absolute;right:5%;bottom:2%;z-index:2;color:#fff;background:none;border:1px solid;border-radius:42px;padding:14px 26px;font:14px Manrope;cursor:pointer}
+.duo-tide .duo-go:hover,.duo-tide .duo-go:focus-visible{box-shadow:0 0 0 4px #9993}
+html[data-duo="0"] body[data-duo-route="inicio"] .bento>.duo-quick{margin-top:20px}
+
+/* ---------- ÓRBITA · Início (59% financeiro, 41% operação) ---------- */
+html[data-duo] .duo-orb{grid-column:1/-1;margin:0 -28px;display:grid;grid-template-columns:59% 41%;background:#10111E;color:#F9EFE3;font:15px Manrope;min-height:calc(100vh - 62px)}
+.duo-orb label{color:#D7CBFF}
+.duo-orb .duo-sky{background:radial-gradient(ellipse at 40% 45%,#342C60,#151529 59%,#10111E);padding:48px 50px;display:flex;flex-direction:column;justify-content:space-between}
+.duo-orb .duo-wheel{display:grid;place-items:center;margin:0 -35px}
+.duo-orb .duo-wheel>*{grid-area:1/1;text-align:center}
+.duo-orb .duo-wheel svg{width:100%;max-height:675px}
+.duo-orb .duo-wheel h2{font:500 43px/1.05 Bodoni,Georgia,serif;letter-spacing:-.05em;margin:14px 0;color:inherit}
+.duo-orb small{display:block;font:13px Manrope;opacity:.72;margin-top:6px}
+.duo-orb .duo-nums{display:flex;justify-content:space-between;gap:20px}
+.duo-orb .duo-nums strong{font:400 39px Manrope;display:block;letter-spacing:-.055em;margin-top:10px}
+.duo-orb .duo-diary{padding:48px 46px;border-left:1px solid #FFFFFF17}
+.duo-orb .duo-diary h2{font:500 54px/1.05 Bodoni,Georgia,serif;letter-spacing:-.05em;margin:56px 0 44px;color:inherit}
+.duo-orb .duo-diary em{color:#FFC89E}
+.duo-orb .duo-todos button{display:flex;align-items:center;gap:17px;border:0;border-top:1px solid #8885;width:100%;text-align:left;padding:21px 0;background:none;color:inherit;font:15px Manrope;cursor:pointer}
+.duo-orb .duo-todos button:hover,.duo-orb .duo-todos button:focus-visible{background:#8881}
+.duo-orb .duo-todos u{text-decoration:none;opacity:.6;font-size:13px}
+.duo-orb .duo-todos i{margin-left:auto;font:20px Manrope;font-style:normal}
+.duo-orb .duo-empty{opacity:.75;border-top:1px solid #8885;padding:21px 0;margin:0}
+.duo-orb .duo-more{margin-top:34px;border:1px solid currentColor;border-radius:40px;padding:14px 24px;font:600 14px Manrope;background:none;color:inherit;cursor:pointer}
+.duo-orb .duo-atalhos .duo-quick{margin-top:26px}
+.duo-orb .duo-atalhos .btn{background:transparent;color:#F9EFE3;border-color:#FFFFFF33}
+.duo-orb .duo-atalhos .btn.pri{background:#F6BF9C;color:#17172D;border-color:#F6BF9C}
+html[data-duo] body[data-duo-route="inicio"] .bento>.tile{margin-top:20px}
+
+/* ---------- telas internas ---------- */
+html[data-duo] .bento.duo-bento{display:block;min-height:calc(100vh - 62px);font:14px Manrope}
+.duo-guide{position:relative;overflow:hidden;isolation:isolate}
+.duo-guide h1{font:500 54px/1.08 Bodoni,Georgia,serif;letter-spacing:-.05em;color:inherit;margin:15px 0 10px;text-transform:none}
+.duo-guide p{font:14px/1.55 Manrope;margin:0;max-width:435px}
+.duo-guide .duo-measures{display:flex}
+.duo-guide .duo-measures button{flex:1;cursor:pointer;border:none;background:none;border-left:1px solid #ffffff38;font:13px Manrope;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:inherit;min-width:0}
+.duo-guide .duo-measures button:first-child{border-left:none}
+.duo-guide .duo-measures button:hover:not(:disabled),.duo-guide .duo-measures button:focus-visible{background:#ffffff12}
+.duo-guide .duo-measures button:disabled{cursor:default}
+.duo-guide .duo-measures b{font:500 24px Bodoni,Georgia,serif;font-variant-numeric:tabular-nums}
+.duo-guide .duo-measures small{font-size:11px;opacity:.85}
+.duo-guide .duo-measures span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.duo-guide .duo-none{margin:auto;opacity:.8}
+.duo-guide .duo-mandala strong{display:block;font:500 50px Bodoni,Georgia,serif;letter-spacing:-.05em}
+.duo-guide .duo-mandala small{font:13px Manrope}
+.duo-main{padding:0 26px 35px}
+.duo-main>.duo-quick{padding:23px 0 12px}
+.duo-main>.tile.s12{background:none;border:0;box-shadow:none;padding:12px 0;min-width:0;overflow:auto}
+.duo-main .erp-tools{margin-bottom:19px}
+.duo-main .erp-tbl td,.duo-main .erp-tbl th{font-variant-numeric:tabular-nums}
+.duo-flash{outline:2px solid #EDAB6A;outline-offset:2px;transition:outline-color 1.6s}
+@media (prefers-reduced-motion:reduce){.duo-flash{transition:none}}
+
+/* Maré: cabeçalho panorâmico de 341 px; conteúdo em fundo claro */
+html[data-duo="0"] .duo-guide{height:341px;background:linear-gradient(#A0CAE0,#FFDBB5 57%,#EFAB8C);color:#122D47}
+html[data-duo="0"] .duo-sea,html[data-duo="0"] .duo-sea svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+html[data-duo="0"] .duo-sea svg{z-index:1}
+html[data-duo="0"] .duo-solar{position:absolute;left:48%;width:175px;height:175px;border-radius:50%;background:linear-gradient(#FFFEDC,#FF975C);box-shadow:0 0 50px #FFDE8A,0 0 0 18px #fff2,0 0 0 38px #fff2,0 0 0 58px #fff1}
+html[data-duo="0"] .duo-headline{position:absolute;left:4%;top:28px}
+html[data-duo="0"] .duo-mandala{position:absolute;right:4%;top:28px;text-align:right}
+html[data-duo="0"] .duo-mandala svg{display:none}
+html[data-duo="0"] .duo-measures{position:absolute;bottom:0;width:100%;height:99px;color:#fff;background:linear-gradient(transparent,#121936e6 38%,#121936);padding:20px 15px 9px;box-sizing:border-box}
+html[data-duo="0"] body[data-duo-route="receber"] .duo-measures b{font-size:22px}
+html[data-duo="0"] .duo-main .erp-kb{grid-template-columns:repeat(6,minmax(172px,1fr))}
+html[data-duo="0"] .duo-main .erp-col{border-radius:13px;background:#EFECE7}
+html[data-duo="0"] .duo-main .erp-card{padding:12px;background:#FFFAF3}
+html[data-duo="0"] .duo-main .erp-class{background:linear-gradient(130deg,#EFECE7,#FFFAF3);border-color:#DFDBD5;border-left:3px solid #165377}
+
+/* Órbita: 34% contexto fixo na rolagem + 66% operação */
+html[data-duo="1"] .bento.duo-bento{display:grid;grid-template-columns:34% 66%;align-items:start;background:#10111E}
+html[data-duo="1"] .duo-guide{height:calc(100vh - 62px);min-height:640px;position:sticky;top:0;overflow-y:auto;background:radial-gradient(ellipse at 38% 47%,#312A55,#17172D 55%,#10111E);border-right:1px solid #33334E;display:flex;flex-direction:column;justify-content:space-evenly;padding:16px 0;color:#FAF0E7}
+html[data-duo="1"] .duo-sea{display:none}
+html[data-duo="1"] .duo-headline{margin:0 8%}
+html[data-duo="1"] .duo-headline h1{font-size:42px}
+html[data-duo="1"] .duo-guide label{color:#D8CAFF}
+html[data-duo="1"] .duo-mandala{display:grid;place-items:center;text-align:center}
+html[data-duo="1"] .duo-mandala>*{grid-area:1/1}
+html[data-duo="1"] .duo-mandala svg{width:98%;max-height:45vh}
+html[data-duo="1"] .duo-mandala strong{color:#FFD3B1}
+html[data-duo="1"] body[data-duo-route="receber"] .duo-mandala strong{font-size:29px}
+html[data-duo="1"] .duo-measures{margin:0 7%;display:grid;grid-template-columns:1fr 1fr;gap:0 25px}
+html[data-duo="1"] .duo-measures button{border:none;border-top:1px solid #33334E;padding:10px 0;flex-direction:row;justify-content:space-between;font-size:12px}
+html[data-duo="1"] body[data-duo-route="receber"] .duo-measures button{flex-direction:column;align-items:flex-start}
+html[data-duo="1"] .duo-measures b{color:#FFD3B1}
+html[data-duo="1"] .duo-main .erp-kb{grid-template-columns:repeat(3,1fr)}
+html[data-duo="1"] .duo-main .erp-col{border-radius:13px;background:#1D1F34}
+html[data-duo="1"] .duo-main .erp-card{padding:12px;background:#10111E}
+html[data-duo="1"] .duo-main .erp-class{background:linear-gradient(130deg,#1D1F34,#10111E);border-color:#33334E;border-left:3px solid #F6BF9C}
+html[data-duo="1"] .duo-main .erp-tbl :is(td,th){white-space:normal;padding:11px 5px;font-size:12px}
+
+/* ---------- notebook pequeno (1366 × 768) ---------- */
+@media (max-height:800px){.duo-tide .duo-sun{width:300px;height:300px}.duo-tide .duo-money strong{font-size:52px}.duo-orb .duo-diary h2{margin:30px 0 26px}.duo-orb .duo-todos button{padding:15px 0}}
+
+/* ---------- tablet e celular: resumo em cima, operação embaixo, nada escondido ---------- */
+@media (max-width:1050px){
+  html[data-duo] .duo-orb{grid-template-columns:1fr}
+  .duo-orb .duo-diary{border-left:0;border-top:1px solid #FFFFFF17}
+  html[data-duo="1"] .bento.duo-bento{display:block}
+  html[data-duo="1"] .duo-guide{position:relative;height:auto;min-height:0;padding:28px 0;gap:22px}
+  html[data-duo="1"] .duo-mandala svg{max-height:340px;width:min(98%,420px)}
+  html[data-duo="1"] .duo-main .erp-kb{grid-template-columns:repeat(2,minmax(220px,1fr))}
+  html[data-duo="0"] .duo-main .erp-kb{grid-template-columns:repeat(3,minmax(200px,1fr))}
+}
+@media (max-width:720px){
+  html[data-duo] body[data-duo-route] main>.top{padding:10px 14px}
+  html[data-duo] body[data-duo-route] main>.bento{padding:0 14px 90px}
+  html[data-duo] .duo-tide,html[data-duo] .duo-orb{margin:0 -14px}
+  /* Maré Início: empilhado, sem posições absolutas */
+  html[data-duo] .duo-tide{min-height:0;display:flex;flex-direction:column;padding:26px 18px 22px;gap:18px}
+  .duo-tide .duo-intro,.duo-tide .duo-money,.duo-tide .duo-slide,.duo-tide .duo-go{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto}
+  .duo-tide h1{font-size:44px;margin:16px 0 0}
+  .duo-tide .duo-money{text-align:left}.duo-tide .duo-money strong{font-size:44px;margin-top:8px}
+  .duo-tide .duo-sun{width:190px;height:190px;left:auto;right:-40px;top:150px}
+  .duo-tide .duo-waves{height:58%}
+  .duo-tide .duo-slide{margin-top:120px;flex-wrap:wrap;gap:10px;padding:16px 10px;border-radius:14px;background:#101837b3}
+  .duo-tide .duo-slide>div:nth-child(2){order:3;width:100%}
+  .duo-tide .duo-slide b{font-size:22px}
+  .duo-tide .duo-go{align-self:flex-start}
+  /* Órbita Início */
+  .duo-orb .duo-sky,.duo-orb .duo-diary{padding:26px 18px}
+  .duo-orb .duo-wheel{margin:0 -10px}
+  .duo-orb .duo-wheel h2{font-size:32px}
+  .duo-orb .duo-nums{flex-wrap:wrap}.duo-orb .duo-nums strong{font-size:30px}
+  .duo-orb .duo-diary h2{font-size:40px;margin:20px 0 22px}
+  /* internas */
+  html[data-duo] body[data-duo-route] main>.bento.duo-bento{padding:0}
+  html[data-duo="0"] .duo-guide{height:auto;min-height:330px;padding-bottom:0;display:flex;flex-direction:column}
+  html[data-duo="0"] .duo-headline,html[data-duo="0"] .duo-mandala{position:relative;left:auto;right:auto;top:auto;margin:22px 16px 0}
+  html[data-duo="0"] .duo-mandala{text-align:left;margin-top:10px}
+  html[data-duo="0"] .duo-guide h1{font-size:40px}
+  html[data-duo="0"] .duo-mandala strong{font-size:38px}
+  html[data-duo="0"] .duo-solar{width:110px;height:110px;left:auto;right:8%}
+  html[data-duo="0"] .duo-measures{position:relative;height:auto;margin-top:60px;display:grid;grid-template-columns:repeat(3,1fr);padding:12px 6px}
+  html[data-duo="0"] body[data-duo-route="receber"] .duo-measures{grid-template-columns:1fr 1fr}
+  html[data-duo="0"] .duo-measures button{border-left:0;padding:8px 2px}
+  html[data-duo="1"] .duo-headline h1{font-size:34px}
+  .duo-main{padding:0 14px 90px}
+  html[data-duo] .duo-main .erp-kb{grid-template-columns:repeat(6,minmax(220px,1fr))}
+}
+/* detalhes das referências: iniciais, numeração das etapas, dias da semana e aulas */
+html[data-duo] .duo-main td[data-initials]:before{content:attr(data-initials);float:left;margin-right:11px;background:var(--wash);color:var(--a);width:34px;line-height:34px;text-align:center;font-size:12px;border-radius:50%;font-weight:700}
+html[data-duo] .duo-main td[data-initials]{min-width:190px}
+html[data-duo="1"] .duo-main td[data-initials]:before{display:none}
+html[data-duo] .duo-main .erp-colh[data-order] b::before{content:attr(data-order) '  ';opacity:.6;font-weight:500;white-space:pre}
+html[data-duo] body[data-duo-route="aulas"] .duo-main .erp-chips{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+html[data-duo] body[data-duo-route="aulas"] .duo-main .erp-chips button{justify-content:center}
+html[data-duo] .duo-main .erp-class-h{flex-wrap:wrap}
+html[data-duo] .duo-main .erp-class-h b{font:600 16px Manrope;color:var(--a)}
+html[data-duo] .duo-main .erp-prog i{background:var(--a)}
+html[data-duo="1"] .bento.duo-bento{grid-template-columns:34% minmax(0,1fr)}
+html[data-duo] .duo-main{min-width:0}
+@media (max-width:720px){html[data-duo] body[data-duo-route="aulas"] .duo-main .erp-chips{grid-template-columns:repeat(3,1fr)}}
+
+/* ---------- animações leves (24/12, v2): só opacity, scale e rotate (compositor), sem redesenhar o SVG ---------- */
+/* Maré: sol mais expressivo — o próprio sol "acende" (scale) e duas camadas de brilho de cores diferentes se alternam com força */
+.duo-tide .duo-sun,html[data-duo="0"] .duo-solar{animation:duo-sol-corpo 3.2s cubic-bezier(.45,.05,.35,1) infinite;will-change:scale}
+.duo-tide .duo-sun::before,.duo-tide .duo-sun::after,html[data-duo="0"] .duo-solar::before,html[data-duo="0"] .duo-solar::after{content:'';position:absolute;inset:-48%;border-radius:50%;pointer-events:none;will-change:opacity,scale}
+.duo-tide .duo-sun::before,html[data-duo="0"] .duo-solar::before{background:radial-gradient(circle,#FF8A3D00 28%,#FF8A3DD9 44%,#FF6F3A66 55%,#FF6F3A00 72%);animation:duo-sol-a 3.2s cubic-bezier(.45,.05,.35,1) infinite}
+.duo-tide .duo-sun::after,html[data-duo="0"] .duo-solar::after{background:radial-gradient(circle,#FFFDE8 0%,#FFF1B8F2 30%,#FFE08A99 46%,#FFD26900 68%);animation:duo-sol-b 3.2s cubic-bezier(.45,.05,.35,1) infinite}
+@keyframes duo-sol-corpo{0%,100%{scale:.97}40%{scale:1.04}}
+@keyframes duo-sol-b{0%{opacity:.05;scale:.82}40%{opacity:1;scale:1.12}58%{opacity:.85;scale:1.08}100%{opacity:.05;scale:.82}}
+@keyframes duo-sol-a{0%{opacity:.95;scale:1.16}32%{opacity:.1;scale:.9}64%{opacity:.25;scale:.96}100%{opacity:.95;scale:1.16}}
+/* Órbita: giro contínuo (rotate) + respiração irregular (scale e opacity) na mesma camada composta; o arco fica parado */
+.duo-wheel,.duo-mandala{position:relative}
+.duo-wheel .duo-rays,html[data-duo="1"] .duo-mandala .duo-rays{animation:duo-giro 140s linear infinite,duo-respira 11s cubic-bezier(.45,.05,.35,1) infinite;transform-origin:50% 50%;will-change:rotate,scale,opacity;backface-visibility:hidden}
+html[data-duo="1"] .duo-mandala .duo-rays{animation:duo-giro-r 180s linear infinite,duo-respira 13s cubic-bezier(.45,.05,.35,1) infinite}
+@keyframes duo-giro{from{rotate:0deg}to{rotate:360deg}}
+@keyframes duo-giro-r{from{rotate:360deg}to{rotate:0deg}}
+@keyframes duo-respira{0%{scale:1;opacity:.82}27%{scale:1.025;opacity:1}46%{scale:1.012;opacity:.9}71%{scale:.988;opacity:.72}100%{scale:1;opacity:.82}}
+html[data-duo="0"] .duo-mandala svg{display:none}
+@media (prefers-reduced-motion:reduce){.duo-sun,.duo-solar,.duo-sun::before,.duo-sun::after,.duo-solar::before,.duo-solar::after,.duo-rays{animation:none!important}}
